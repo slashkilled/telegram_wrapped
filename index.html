@@ -184,12 +184,15 @@
       padding: 20px 14px 76px;
     }
 
-    /* Плеер сидит в правом верхнем углу, как отмечено на скриншоте */
+    /* Плеер сидит в правом верхнем углу и подгоняется по высоте под титульную табличку */
     .detached-right-player {
+      --player-gap: 12px;
+      --player-meta-pad-y: 10px;
       position: fixed;
       top: 20px;
       right: 0;
       width: 225px;
+      min-height: 256px;
       z-index: 25;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -197,7 +200,8 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      gap: var(--player-gap);
       font-size: 12px;
       user-select: none;
     }
@@ -207,6 +211,8 @@
       left: 0;
       top: 0;
       width: 260px;
+      min-height: 0;
+      justify-content: flex-start;
       border-right: 1px solid var(--border);
     }
 
@@ -216,6 +222,7 @@
         right: auto;
         top: auto;
         width: auto;
+        min-height: 0;
         max-width: 1040px;
         margin: 14px 14px 0;
         border-right: 1px solid var(--border);
@@ -262,7 +269,7 @@
     .player-meta {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: var(--player-meta-pad-y) 10px;
     }
 
     .player-track-line {
@@ -1274,6 +1281,8 @@
     (function initRetroPlayer() {
       const playerEl = document.getElementById("ipodPlayer");
       const dragHandle = document.getElementById("playerDragHandle");
+      const titleBoxEl = document.querySelector(".title-box");
+      const homeScreenEl = document.getElementById("homeScreen");
       const audio = new Audio();
       audio.preload = "metadata";
       audio.volume = 0.22;
@@ -1295,6 +1304,41 @@
       const volPct = document.getElementById("volPct");
       const addBtn = document.getElementById("playerAddBtn");
       const fileInput = document.getElementById("playerFileInput");
+
+      function syncPlayerToTitleBox() {
+        if (!playerEl || playerEl.classList.contains("free-drag")) return;
+        if (window.innerWidth <= 820) {
+          playerEl.style.minHeight = "";
+          playerEl.style.top = "";
+          playerEl.style.setProperty("--player-gap", "10px");
+          playerEl.style.setProperty("--player-meta-pad-y", "8px");
+          return;
+        }
+        const playerTop = 20;
+        playerEl.style.top = `${playerTop}px`;
+        if (titleBoxEl && homeScreenEl && !homeScreenEl.classList.contains("hidden")) {
+          const rect = titleBoxEl.getBoundingClientRect();
+          const targetBottom = Math.max(rect.bottom, playerTop + 260);
+          const desiredHeight = Math.round(targetBottom - playerTop);
+          playerEl.style.minHeight = `${desiredHeight}px`;
+          const extra = Math.max(0, desiredHeight - 260);
+          const gapPx = Math.min(20, 10 + extra * 0.08);
+          const metaPadPx = Math.min(16, 8 + extra * 0.06);
+          playerEl.style.setProperty("--player-gap", `${gapPx.toFixed(1)}px`);
+          playerEl.style.setProperty("--player-meta-pad-y", `${metaPadPx.toFixed(1)}px`);
+        } else {
+          playerEl.style.minHeight = "";
+          playerEl.style.setProperty("--player-gap", "10px");
+          playerEl.style.setProperty("--player-meta-pad-y", "8px");
+        }
+      }
+
+      syncPlayerToTitleBox();
+      window.addEventListener("resize", syncPlayerToTitleBox);
+      if (typeof ResizeObserver !== "undefined" && titleBoxEl) {
+        const ro = new ResizeObserver(syncPlayerToTitleBox);
+        ro.observe(titleBoxEl);
+      }
 
       let dragging = false;
       let startX = 0;
@@ -1920,6 +1964,7 @@
         currentStats = analyzeExport(parsedData, selectedYear);
         renderStats(currentStats);
       }
+      window.dispatchEvent(new Event("resize"));
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -2000,6 +2045,7 @@
           homeScreenBody.style.display = "none";
           dashboard.classList.add("visible");
           renderEmptyPreview();
+          window.dispatchEvent(new Event("resize"));
         }, 80);
       });
     });
@@ -2010,6 +2056,7 @@
         homeScreen.classList.remove("hidden");
         homeScreenBody.style.display = "";
         statusLine.textContent = "";
+        window.dispatchEvent(new Event("resize"));
       }, 80);
     });
 
@@ -2108,6 +2155,7 @@
       homeScreenBody.style.display = "none";
       dashboard.classList.add("visible");
       statusLine.textContent = `OK: ${fileName}`;
+      window.dispatchEvent(new Event("resize"));
     }
 
     function updateDecBanner(s) {
