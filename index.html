@@ -178,60 +178,70 @@
     .wrap {
       position: relative;
       z-index: 2;
-      max-width: min(1040px, calc(100vw - 260px));
+      max-width: 100%;
       margin: 0 auto;
-      padding: 20px 14px 76px;
+      padding: 16px 0 76px 14px;
     }
 
-    @media (max-width: 980px) {
-      .wrap {
-        max-width: 1040px;
-      }
+    .lower-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding-right: 14px;
     }
 
+    /* Верхняя сетка: слева шапка + титульник, справа крупный плеер до края страницы */
     .header-hero-band {
-      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1026px) minmax(290px, 1fr);
+      gap: 12px;
+      align-items: stretch;
       margin-bottom: 16px;
     }
 
-    /* Компактный плеер справа сбоку у правого края экрана */
+    .header-hero-left {
+      min-width: 0;
+    }
+
     .detached-right-player {
-      position: fixed;
-      top: 20px;
-      right: 16px;
-      width: 216px;
-      z-index: 25;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 10px;
+      border-right: none;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 11px;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
       user-select: none;
+      z-index: 25;
+      min-height: 100%;
     }
 
     .detached-right-player.free-drag {
-      right: auto;
+      position: fixed;
       left: 0;
       top: 0;
+      width: 320px;
+      min-height: 0;
+      border-right: 1px solid var(--border);
     }
 
-    @media (max-width: 980px) {
-      .detached-right-player:not(.free-drag) {
-        position: static;
-        right: auto;
-        top: auto;
-        width: 240px;
-        margin-top: 12px;
-        margin-left: auto;
+    @media (max-width: 1180px) {
+      .wrap {
+        padding: 16px 14px 76px;
       }
-    }
 
-    @media (max-width: 600px) {
+      .lower-wrap {
+        padding-right: 0;
+      }
+
+      .header-hero-band {
+        grid-template-columns: 1fr;
+      }
+
       .detached-right-player:not(.free-drag) {
-        width: 100%;
-        margin-left: 0;
+        border-right: 1px solid var(--border);
+        min-height: 0;
       }
     }
 
@@ -240,10 +250,10 @@
       justify-content: space-between;
       align-items: center;
       color: var(--muted);
-      font-size: 10px;
+      font-size: 11.5px;
       letter-spacing: 0.05em;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 5px;
+      padding-bottom: 8px;
       cursor: grab;
       touch-action: none;
     }
@@ -254,16 +264,16 @@
 
     .player-drag-grip {
       color: var(--soft);
-      margin-right: 4px;
+      margin-right: 5px;
     }
 
     .player-load-btn {
       background: var(--surface-2);
       color: var(--soft);
       border: 1px solid var(--border);
-      padding: 0 5px;
+      padding: 1px 7px;
       font-family: inherit;
-      font-size: 10px;
+      font-size: 11px;
       cursor: pointer;
     }
 
@@ -275,11 +285,12 @@
     .player-meta {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 7px 8px;
+      padding: 10px 12px;
     }
 
     .player-track-line {
       color: var(--text);
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -288,19 +299,19 @@
 
     .player-artist-line {
       color: var(--soft);
-      font-size: 10.5px;
-      margin-top: 2px;
+      font-size: 12px;
+      margin-top: 3px;
     }
 
     .player-seek-wrap {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .player-bar-track {
       position: relative;
-      height: 7px;
+      height: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border-hi);
       cursor: pointer;
@@ -315,23 +326,23 @@
     .player-times {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 11px;
       color: var(--muted);
     }
 
     .player-controls {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      gap: 8px;
     }
 
     .p-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 4px 3px;
+      padding: 7px 6px;
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -345,8 +356,8 @@
     .player-vol-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 10px;
+      gap: 8px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
@@ -354,7 +365,7 @@
       flex: 1;
       accent-color: var(--accent);
       cursor: pointer;
-      height: 4px;
+      height: 6px;
     }
 
     .top-panel {
@@ -472,7 +483,7 @@
     .title-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 22px 18px;
+      padding: 20px 18px;
     }
 
     .big-ascii-title {
@@ -992,200 +1003,204 @@
     </div>
   </div>
 
-  <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
-    <div class="player-top-bar" id="playerDragHandle" title="Drag player">
-      <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
-      <div>
-        <span id="playerIndexLbl">1/5</span>
-        <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
-        <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
-      </div>
-    </div>
-
-    <div class="player-meta">
-      <div class="player-track-line" id="playerTrackTitle">Newlove</div>
-      <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
-    </div>
-
-    <div class="player-seek-wrap">
-      <div class="player-bar-track" id="playerSeekTrack" title="Seek">
-        <div class="player-bar-fill" id="playerSeekFill"></div>
-      </div>
-      <div class="player-times">
-        <span id="playerCurTime">00:00</span>
-        <span id="playerDurTime">00:00</span>
-      </div>
-    </div>
-
-    <div class="player-controls">
-      <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
-      <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
-      <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
-    </div>
-
-    <div class="player-vol-row">
-      <span id="volLbl">VOL</span>
-      <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
-      <span id="volPct">22%</span>
-    </div>
-  </aside>
-
   <div class="wrap" id="mainWrap">
     <div class="header-hero-band" id="headerHeroBand">
-      <div class="top-panel">
-        <div class="top-left">
-          <div class="local-mode-label">LOCAL_MODE</div>
-          <div class="theme-menu" aria-label="Theme menu">
-            <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
-            <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
+      <div class="header-hero-left">
+        <div class="top-panel">
+          <div class="top-left">
+            <div class="local-mode-label">LOCAL_MODE</div>
+            <div class="theme-menu" aria-label="Theme menu">
+              <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
+              <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
+            </div>
+          </div>
+          <div class="top-right">
+            <div class="lang-switch" aria-label="Language switch">
+              <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
+                <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                  <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
+                  <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
+                  <rect x="0" y="7" width="15" height="3" fill="#c83737" />
+                </svg>
+              </button>
+              <span class="lang-slash">/</span>
+              <button class="lang-btn" type="button" data-lang="en" title="English">
+                <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                  <rect x="0" y="0" width="15" height="1" fill="#c83737" />
+                  <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
+                  <rect x="0" y="2" width="15" height="1" fill="#c83737" />
+                  <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
+                  <rect x="0" y="4" width="15" height="1" fill="#c83737" />
+                  <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
+                  <rect x="0" y="6" width="15" height="1" fill="#c83737" />
+                  <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
+                  <rect x="0" y="8" width="15" height="1" fill="#c83737" />
+                  <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
+                  <rect x="0" y="0" width="7" height="5" fill="#25468a" />
+                  <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
+                  <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
+                </svg>
+              </button>
+            </div>
+            <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
           </div>
         </div>
-        <div class="top-right">
-          <div class="lang-switch" aria-label="Language switch">
-            <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
-              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-                <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
-                <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
-                <rect x="0" y="7" width="15" height="3" fill="#c83737" />
-              </svg>
-            </button>
-            <span class="lang-slash">/</span>
-            <button class="lang-btn" type="button" data-lang="en" title="English">
-              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-                <rect x="0" y="0" width="15" height="1" fill="#c83737" />
-                <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
-                <rect x="0" y="2" width="15" height="1" fill="#c83737" />
-                <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
-                <rect x="0" y="4" width="15" height="1" fill="#c83737" />
-                <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
-                <rect x="0" y="6" width="15" height="1" fill="#c83737" />
-                <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
-                <rect x="0" y="8" width="15" height="1" fill="#c83737" />
-                <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
-                <rect x="0" y="0" width="7" height="5" fill="#25468a" />
-                <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
-                <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
-                <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
-                <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
-                <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
-                <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
-                <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
-                <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
-              </svg>
-            </button>
-          </div>
-          <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
-        </div>
-      </div>
 
-      <div id="homeScreen">
-        <div class="title-box">
-          <pre class="big-ascii-title">
+        <div id="homeScreen">
+          <div class="title-box">
+            <pre class="big-ascii-title">
 ████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
 ╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
    ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
    ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
    ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
    ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
-          <div class="sub-tag">//telegram_wrapped</div>
-          <p class="desc-small" id="heroDesc"></p>
+            <div class="sub-tag">//telegram_wrapped</div>
+            <p class="desc-small" id="heroDesc"></p>
+          </div>
         </div>
       </div>
+
+      <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
+        <div class="player-top-bar" id="playerDragHandle" title="Drag player">
+          <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
+          <div>
+            <span id="playerIndexLbl">1/5</span>
+            <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
+            <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
+          </div>
+        </div>
+
+        <div class="player-meta">
+          <div class="player-track-line" id="playerTrackTitle">Newlove</div>
+          <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
+        </div>
+
+        <div class="player-seek-wrap">
+          <div class="player-bar-track" id="playerSeekTrack" title="Seek">
+            <div class="player-bar-fill" id="playerSeekFill"></div>
+          </div>
+          <div class="player-times">
+            <span id="playerCurTime">00:00</span>
+            <span id="playerDurTime">00:00</span>
+          </div>
+        </div>
+
+        <div class="player-controls">
+          <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
+          <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
+          <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
+        </div>
+
+        <div class="player-vol-row">
+          <span id="volLbl">VOL</span>
+          <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
+          <span id="volPct">22%</span>
+        </div>
+      </aside>
     </div>
 
-    <div id="homeScreenBody">
-      <div class="dropzone" id="dropzone">
-        <div class="dz-head">[ DROP_ZONE ]</div>
-        <div class="dz-sub" id="dzSub"></div>
-        <div class="btn-row">
-          <button class="btn" type="button" id="pickBtn"></button>
-          <button class="btn" type="button" id="previewBtn"></button>
+    <div class="lower-wrap">
+      <div id="homeScreenBody">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-head">[ DROP_ZONE ]</div>
+          <div class="dz-sub" id="dzSub"></div>
+          <div class="btn-row">
+            <button class="btn" type="button" id="pickBtn"></button>
+            <button class="btn" type="button" id="previewBtn"></button>
+          </div>
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
         </div>
-        <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+
+        <details class="help-box" open>
+          <summary id="helpSummary"></summary>
+          <ol>
+            <li id="step1"></li>
+            <li id="step2">
+              <span id="step2Text"></span>
+              <button class="btn-mini" type="button" id="showScreensBtn"></button>
+            </li>
+            <li id="step3"></li>
+          </ol>
+          <div class="media-note" id="mediaNote"></div>
+        </details>
+
+        <p class="privacy-note" id="privacyNote"></p>
+
+        <div class="status-line" id="statusLine"></div>
       </div>
 
-      <details class="help-box" open>
-        <summary id="helpSummary"></summary>
-        <ol>
-          <li id="step1"></li>
-          <li id="step2">
-            <span id="step2Text"></span>
-            <button class="btn-mini" type="button" id="showScreensBtn"></button>
-          </li>
-          <li id="step3"></li>
-        </ol>
-        <div class="media-note" id="mediaNote"></div>
-      </details>
+      <div id="dashboard">
+        <div class="pre-dec-banner" id="preDecBanner"></div>
 
-      <p class="privacy-note" id="privacyNote"></p>
-
-      <div class="status-line" id="statusLine"></div>
-    </div>
-
-    <div id="dashboard">
-      <div class="pre-dec-banner" id="preDecBanner"></div>
-
-      <div class="controls-bar">
-        <div class="controls-left">
-          <button class="btn" type="button" id="backBtn"></button>
-          <div class="year-tabs" id="yearTabs"></div>
-        </div>
-        <button class="btn" type="button" id="pngBtn"></button>
-      </div>
-
-      <div id="statsArea">
-        <div class="grid-4">
-          <div class="card">
-            <div class="card-title" id="lblTotalMsgs"></div>
-            <div class="big-val" id="valTotalMsgs">0</div>
-            <div class="sub-val" id="subTotalMsgs">—</div>
+        <div class="controls-bar">
+          <div class="controls-left">
+            <button class="btn" type="button" id="backBtn"></button>
+            <div class="year-tabs" id="yearTabs"></div>
           </div>
-          <div class="card">
-            <div class="card-title" id="lblActiveChats"></div>
-            <div class="big-val" id="valActiveChats">0</div>
-            <div class="sub-val" id="subActiveChats">—</div>
-          </div>
-          <div class="card">
-            <div class="card-title" id="lblPeakHour"></div>
-            <div class="big-val" id="valPeakHour">—</div>
-            <div class="sub-val" id="subPeakHour">—</div>
-          </div>
-          <div class="card">
-            <div class="card-title" id="lblMedia"></div>
-            <div class="big-val" id="valMedia">0</div>
-            <div class="sub-val" id="subMedia">—</div>
-          </div>
+          <button class="btn" type="button" id="pngBtn"></button>
         </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title" id="lblTopChats"></div>
-            <ul class="chat-list" id="topChatsList"></ul>
+        <div id="statsArea">
+          <div class="grid-4">
+            <div class="card">
+              <div class="card-title" id="lblTotalMsgs"></div>
+              <div class="big-val" id="valTotalMsgs">0</div>
+              <div class="sub-val" id="subTotalMsgs">—</div>
+            </div>
+            <div class="card">
+              <div class="card-title" id="lblActiveChats"></div>
+              <div class="big-val" id="valActiveChats">0</div>
+              <div class="sub-val" id="subActiveChats">—</div>
+            </div>
+            <div class="card">
+              <div class="card-title" id="lblPeakHour"></div>
+              <div class="big-val" id="valPeakHour">—</div>
+              <div class="sub-val" id="subPeakHour">—</div>
+            </div>
+            <div class="card">
+              <div class="card-title" id="lblMedia"></div>
+              <div class="big-val" id="valMedia">0</div>
+              <div class="sub-val" id="subMedia">—</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" id="lblTopChats"></div>
+              <ul class="chat-list" id="topChatsList"></ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title" id="lblAchievements"></div>
+              <div class="chips" id="achChips"></div>
+
+              <div class="card-title" style="margin-top: 14px;" id="lblBestDay"></div>
+              <div class="sub-val" id="valBestDay" style="color: var(--text);">—</div>
+
+              <div class="card-title" style="margin-top: 14px;" id="lblTopWords"></div>
+              <div class="chips" id="wordChips"></div>
+
+              <div class="card-title" style="margin-top: 14px;" id="lblTopEmojis"></div>
+              <div class="chips" id="emojiChips"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 12px;">
+            <div class="card-title" id="lblHours"></div>
+            <div class="bars" id="hoursChart"></div>
           </div>
 
           <div class="card">
-            <div class="card-title" id="lblAchievements"></div>
-            <div class="chips" id="achChips"></div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblBestDay"></div>
-            <div class="sub-val" id="valBestDay" style="color: var(--text);">—</div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblTopWords"></div>
-            <div class="chips" id="wordChips"></div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblTopEmojis"></div>
-            <div class="chips" id="emojiChips"></div>
+            <div class="card-title" id="lblMonths"></div>
+            <div class="months" id="monthsGrid"></div>
           </div>
-        </div>
-
-        <div class="card" style="margin-bottom: 12px;">
-          <div class="card-title" id="lblHours"></div>
-          <div class="bars" id="hoursChart"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title" id="lblMonths"></div>
-          <div class="months" id="monthsGrid"></div>
         </div>
       </div>
     </div>
