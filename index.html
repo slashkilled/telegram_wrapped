@@ -175,46 +175,35 @@
       100% { opacity: 0; transform: scale(2.9, 2.4); filter: blur(14px); }
     }
 
-    .wrap {
+    /* Вся страница: слева все главные таблички, справа плеер вплотную к правому краю */
+    .page-layout {
       position: relative;
       z-index: 2;
-      max-width: 100%;
-      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1040px) minmax(280px, 1fr);
+      gap: 12px;
+      align-items: start;
+      min-height: 100vh;
       padding: 16px 0 76px 14px;
     }
 
-    .lower-wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding-right: 14px;
-    }
-
-    /* Верхняя сетка: слева шапка + титульник, справа крупный плеер до края страницы */
-    .header-hero-band {
-      display: grid;
-      grid-template-columns: minmax(0, 1026px) minmax(290px, 1fr);
-      gap: 12px;
-      align-items: stretch;
-      margin-bottom: 16px;
-    }
-
-    .header-hero-left {
+    .main-column {
       min-width: 0;
     }
 
     .detached-right-player {
+      position: sticky;
+      top: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-right: none;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 12px;
       font-size: 12.5px;
       user-select: none;
       z-index: 25;
-      min-height: 100%;
     }
 
     .detached-right-player.free-drag {
@@ -222,26 +211,18 @@
       left: 0;
       top: 0;
       width: 320px;
-      min-height: 0;
       border-right: 1px solid var(--border);
     }
 
     @media (max-width: 1180px) {
-      .wrap {
+      .page-layout {
+        grid-template-columns: 1fr;
         padding: 16px 14px 76px;
       }
 
-      .lower-wrap {
-        padding-right: 0;
-      }
-
-      .header-hero-band {
-        grid-template-columns: 1fr;
-      }
-
       .detached-right-player:not(.free-drag) {
+        position: static;
         border-right: 1px solid var(--border);
-        min-height: 0;
       }
     }
 
@@ -484,6 +465,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 20px 18px;
+      margin-bottom: 16px;
     }
 
     .big-ascii-title {
@@ -1003,110 +985,68 @@
     </div>
   </div>
 
-  <div class="wrap" id="mainWrap">
-    <div class="header-hero-band" id="headerHeroBand">
-      <div class="header-hero-left">
-        <div class="top-panel">
-          <div class="top-left">
-            <div class="local-mode-label">LOCAL_MODE</div>
-            <div class="theme-menu" aria-label="Theme menu">
-              <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
-              <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
-            </div>
-          </div>
-          <div class="top-right">
-            <div class="lang-switch" aria-label="Language switch">
-              <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
-                <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-                  <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
-                  <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
-                  <rect x="0" y="7" width="15" height="3" fill="#c83737" />
-                </svg>
-              </button>
-              <span class="lang-slash">/</span>
-              <button class="lang-btn" type="button" data-lang="en" title="English">
-                <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-                  <rect x="0" y="0" width="15" height="1" fill="#c83737" />
-                  <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
-                  <rect x="0" y="2" width="15" height="1" fill="#c83737" />
-                  <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
-                  <rect x="0" y="4" width="15" height="1" fill="#c83737" />
-                  <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
-                  <rect x="0" y="6" width="15" height="1" fill="#c83737" />
-                  <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
-                  <rect x="0" y="8" width="15" height="1" fill="#c83737" />
-                  <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
-                  <rect x="0" y="0" width="7" height="5" fill="#25468a" />
-                  <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
-                  <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
-                </svg>
-              </button>
-            </div>
-            <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
+  <div class="page-layout" id="mainWrap">
+    <div class="main-column">
+      <div class="top-panel">
+        <div class="top-left">
+          <div class="local-mode-label">LOCAL_MODE</div>
+          <div class="theme-menu" aria-label="Theme menu">
+            <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
+            <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
           </div>
         </div>
+        <div class="top-right">
+          <div class="lang-switch" aria-label="Language switch">
+            <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
+              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
+                <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
+                <rect x="0" y="7" width="15" height="3" fill="#c83737" />
+              </svg>
+            </button>
+            <span class="lang-slash">/</span>
+            <button class="lang-btn" type="button" data-lang="en" title="English">
+              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                <rect x="0" y="0" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="2" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="4" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="6" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="8" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="0" width="7" height="5" fill="#25468a" />
+                <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
+                <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
+                <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
+                <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
+                <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
+              </svg>
+            </button>
+          </div>
+          <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
+        </div>
+      </div>
 
-        <div id="homeScreen">
-          <div class="title-box">
-            <pre class="big-ascii-title">
+      <div id="homeScreen">
+        <div class="title-box">
+          <pre class="big-ascii-title">
 ████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
 ╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
    ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
    ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
    ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
    ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
-            <div class="sub-tag">//telegram_wrapped</div>
-            <p class="desc-small" id="heroDesc"></p>
-          </div>
+          <div class="sub-tag">//telegram_wrapped</div>
+          <p class="desc-small" id="heroDesc"></p>
         </div>
       </div>
 
-      <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
-        <div class="player-top-bar" id="playerDragHandle" title="Drag player">
-          <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
-          <div>
-            <span id="playerIndexLbl">1/5</span>
-            <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
-            <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
-          </div>
-        </div>
-
-        <div class="player-meta">
-          <div class="player-track-line" id="playerTrackTitle">Newlove</div>
-          <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
-        </div>
-
-        <div class="player-seek-wrap">
-          <div class="player-bar-track" id="playerSeekTrack" title="Seek">
-            <div class="player-bar-fill" id="playerSeekFill"></div>
-          </div>
-          <div class="player-times">
-            <span id="playerCurTime">00:00</span>
-            <span id="playerDurTime">00:00</span>
-          </div>
-        </div>
-
-        <div class="player-controls">
-          <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
-          <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
-          <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
-        </div>
-
-        <div class="player-vol-row">
-          <span id="volLbl">VOL</span>
-          <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
-          <span id="volPct">22%</span>
-        </div>
-      </aside>
-    </div>
-
-    <div class="lower-wrap">
       <div id="homeScreenBody">
         <div class="dropzone" id="dropzone">
           <div class="dz-head">[ DROP_ZONE ]</div>
@@ -1204,6 +1144,44 @@
         </div>
       </div>
     </div>
+
+    <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
+      <div class="player-top-bar" id="playerDragHandle" title="Drag player">
+        <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
+        <div>
+          <span id="playerIndexLbl">1/5</span>
+          <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
+          <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
+        </div>
+      </div>
+
+      <div class="player-meta">
+        <div class="player-track-line" id="playerTrackTitle">Newlove</div>
+        <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
+      </div>
+
+      <div class="player-seek-wrap">
+        <div class="player-bar-track" id="playerSeekTrack" title="Seek">
+          <div class="player-bar-fill" id="playerSeekFill"></div>
+        </div>
+        <div class="player-times">
+          <span id="playerCurTime">00:00</span>
+          <span id="playerDurTime">00:00</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
+        <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
+        <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
+      </div>
+
+      <div class="player-vol-row">
+        <span id="volLbl">VOL</span>
+        <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
+        <span id="volPct">22%</span>
+      </div>
+    </aside>
   </div>
 
   <script>
@@ -1224,1416 +1202,4 @@
         backBtn: "<- НА ГЛАВНУЮ",
         pngBtn: "[ СКАЧАТЬ PNG ]",
         allTime: "ВСЁ ВРЕМЯ",
-        preDecBanner: "В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.",
-        lblTotalMsgs: "СООБЩЕНИЙ",
-        lblActiveChats: "АКТИВНЫХ ЧАТОВ",
-        lblPeakHour: "ПИКОВЫЙ ЧАС",
-        lblMedia: "МЕДИА",
-        lblTopChats: "ТОП-8 ЧАТОВ",
-        lblAchievements: "МЕТКИ ПЕРИОДА",
-        lblBestDay: "РЕКОРДНЫЙ ДЕНЬ",
-        lblTopWords: "ЧАСТЫЕ СЛОВА",
-        lblTopEmojis: "ТОП-10 ЭМОДЗИ",
-        lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
-        lblMonths: "ПО МЕСЯЦАМ",
-        pmTag: "ЧАТЫ",
-        grpTag: "ГРУППЫ",
-        msgsWord: "сообщений",
-        perDaySuffix: "сообщений/день",
-        charsWord: "симв.",
-        noData: "НЕТ ДАННЫХ",
-        noEmoji: "НЕТ ЭМОДЗИ",
-        loaderProc: "ОБРАБОТКА result.json",
-        loaderPreview: "ОТКРЫТИЕ ПРЕВЬЮ КАРТОЧЕК",
-        badJson: "Ошибка парсинга JSON. Проверь файл result.json.",
-        monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
-      },
-      en: {
-        heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
-        dzSub: "Drag and drop result.json from file explorer here or select it via button",
-        pickBtn: "[ CHOOSE FILE ]",
-        previewBtn: "[ PREVIEW ]",
-        helpSummary: "[?] HOW TO EXPORT result.json FROM TELEGRAM DESKTOP",
-        step1: "Open Telegram Desktop -> Settings -> Advanced -> Export Telegram data.",
-        step2Text: "Check the boxes for video messages, voice messages, personal chats, private and public chats and groups as needed.",
-        showScreensBtn: "[ SHOW ]",
-        step3: "Select Machine-readable JSON at the bottom, click Export, and load the generated result.json here.",
-        mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
-        privacyNote: "Privacy notice: all result.json processing runs locally inside your browser. This tool does not upload your messages to external servers and is not built to collect data.",
-        modalTitle: "EXPORT SETTINGS SCREENSHOTS",
-        backBtn: "<- HOME",
-        pngBtn: "[ SAVE PNG ]",
-        allTime: "ALL_TIME",
-        preDecBanner: "The loaded file contains data prior to December 1. A full annual Wrapped opens starting in December each year.",
-        lblTotalMsgs: "MESSAGES",
-        lblActiveChats: "ACTIVE CHATS",
-        lblPeakHour: "PEAK HOUR",
-        lblMedia: "MEDIA",
-        lblTopChats: "TOP-8 CHATS",
-        lblAchievements: "PERIOD TAGS",
-        lblBestDay: "TOP DAY",
-        lblTopWords: "TOP WORDS",
-        lblTopEmojis: "TOP-10 EMOJI",
-        lblHours: "HOURLY ACTIVITY [00..23]",
-        lblMonths: "BY MONTH",
-        pmTag: "CHATS",
-        grpTag: "GROUPS",
-        msgsWord: "messages",
-        perDaySuffix: "messages/day",
-        charsWord: "chars",
-        noData: "NO DATA",
-        noEmoji: "NO EMOJI",
-        loaderProc: "PROCESSING result.json",
-        loaderPreview: "OPENING CARD PREVIEW",
-        badJson: "JSON parse error. Check your result.json file.",
-        monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-      }
-    };
-
-    const sewerslvtTracks = [
-      { title: "Newlove", artist: "Sewerslvt", src: "audio/Newlove.mp3" },
-      { title: "Hopelessness", artist: "Sewerslvt", src: "audio/Hopelessness.mp3" },
-      { title: "This Fleeting Feeling", artist: "Sewerslvt", src: "audio/This Fleeting Feeling.mp3" },
-      { title: "Slowdeath", artist: "Sewerslvt", src: "audio/Slowdeath.mp3" },
-      { title: "Ruined Snowy Day", artist: "Sewerslvt", src: "audio/Ruined Snowy Day.mp3" }
-    ];
-
-    (function initRetroPlayer() {
-      const playerEl = document.getElementById("ipodPlayer");
-      const dragHandle = document.getElementById("playerDragHandle");
-      const audio = new Audio();
-      audio.preload = "metadata";
-      audio.volume = 0.22;
-
-      let playlist = [...sewerslvtTracks];
-      let trackIdx = 0;
-
-      const titleEl = document.getElementById("playerTrackTitle");
-      const artistEl = document.getElementById("playerArtist");
-      const indexEl = document.getElementById("playerIndexLbl");
-      const seekTrack = document.getElementById("playerSeekTrack");
-      const seekFill = document.getElementById("playerSeekFill");
-      const curTimeEl = document.getElementById("playerCurTime");
-      const durTimeEl = document.getElementById("playerDurTime");
-      const playPauseBtn = document.getElementById("playPauseBtn");
-      const prevBtn = document.getElementById("prevTrackBtn");
-      const nextBtn = document.getElementById("nextTrackBtn");
-      const volSlider = document.getElementById("volSlider");
-      const volPct = document.getElementById("volPct");
-      const addBtn = document.getElementById("playerAddBtn");
-      const fileInput = document.getElementById("playerFileInput");
-
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let originLeft = 0;
-      let originTop = 0;
-
-      dragHandle.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button")) return;
-        const rect = playerEl.getBoundingClientRect();
-        playerEl.classList.add("free-drag");
-        originLeft = rect.left;
-        originTop = rect.top;
-        playerEl.style.transform = `translate3d(${originLeft}px, ${originTop}px, 0)`;
-        startX = e.clientX;
-        startY = e.clientY;
-        dragging = true;
-        dragHandle.setPointerCapture(e.pointerId);
-      });
-
-      dragHandle.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const maxX = Math.max(0, window.innerWidth - playerEl.offsetWidth);
-        const maxY = Math.max(0, window.innerHeight - playerEl.offsetHeight);
-        const nextX = Math.max(0, Math.min(maxX, originLeft + dx));
-        const nextY = Math.max(0, Math.min(maxY, originTop + dy));
-        playerEl.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)`;
-      });
-
-      function stopDragging(e) {
-        if (!dragging) return;
-        dragging = false;
-        if (e && dragHandle.hasPointerCapture && dragHandle.hasPointerCapture(e.pointerId)) {
-          dragHandle.releasePointerCapture(e.pointerId);
-        }
-      }
-
-      dragHandle.addEventListener("pointerup", stopDragging);
-      dragHandle.addEventListener("pointercancel", stopDragging);
-
-      function fmtSec(sec) {
-        if (!Number.isFinite(sec) || sec < 0) return "00:00";
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
-        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      }
-
-      function syncUi() {
-        const item = playlist[trackIdx] || { title: "—", artist: "Sewerslvt" };
-        titleEl.textContent = item.title;
-        artistEl.textContent = `— ${item.artist}`;
-        indexEl.textContent = `${trackIdx + 1}/${playlist.length}`;
-        playPauseBtn.textContent = audio.paused ? "[▶]" : "[||]";
-      }
-
-      function loadTrack(idx, autoPlay = false) {
-        if (!playlist.length) return;
-        trackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
-        const item = playlist[trackIdx];
-        audio.src = item.src;
-        seekFill.style.width = "0%";
-        curTimeEl.textContent = "00:00";
-        durTimeEl.textContent = "00:00";
-        syncUi();
-        if (autoPlay) {
-          audio.play().then(syncUi).catch(() => syncUi());
-        }
-      }
-
-      playPauseBtn.addEventListener("click", () => {
-        if (!audio.src && playlist.length) {
-          audio.src = playlist[trackIdx].src;
-        }
-        if (audio.paused) {
-          audio.play().then(syncUi).catch(() => syncUi());
-        } else {
-          audio.pause();
-          syncUi();
-        }
-      });
-
-      prevBtn.addEventListener("click", () => {
-        loadTrack(trackIdx - 1, !audio.paused);
-      });
-
-      nextBtn.addEventListener("click", () => {
-        loadTrack(trackIdx + 1, !audio.paused);
-      });
-
-      seekTrack.addEventListener("click", (e) => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        const rect = seekTrack.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        audio.currentTime = ratio * audio.duration;
-      });
-
-      volSlider.addEventListener("input", () => {
-        const v = Number(volSlider.value);
-        audio.volume = v;
-        volPct.textContent = `${Math.round(v * 100)}%`;
-      });
-
-      addBtn.addEventListener("click", () => fileInput.click());
-
-      fileInput.addEventListener("change", () => {
-        const files = [...(fileInput.files || [])];
-        if (!files.length) return;
-        const loaded = files.map((f) => ({
-          title: f.name.replace(/\.[^.]+$/, ""),
-          artist: "Sewerslvt",
-          src: URL.createObjectURL(f)
-        }));
-        playlist = loaded;
-        loadTrack(0, true);
-      });
-
-      audio.addEventListener("loadedmetadata", () => {
-        durTimeEl.textContent = fmtSec(audio.duration);
-      });
-
-      audio.addEventListener("timeupdate", () => {
-        curTimeEl.textContent = fmtSec(audio.currentTime);
-        if (Number.isFinite(audio.duration) && audio.duration > 0) {
-          seekFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
-        }
-      });
-
-      audio.addEventListener("ended", () => {
-        loadTrack(trackIdx + 1, true);
-      });
-
-      audio.addEventListener("play", syncUi);
-      audio.addEventListener("pause", syncUi);
-
-      loadTrack(0, false);
-    })();
-
-    const themePalette = {
-      rust: {
-        dash: "152, 114, 62",
-        art: "198, 152, 88",
-        warmRgb: [158, 118, 66],
-        softWhiteRgb: [215, 200, 178],
-        darkRgb: [22, 16, 10]
-      },
-      gray: {
-        dash: "104, 110, 122",
-        art: "150, 158, 172",
-        warmRgb: [122, 128, 140],
-        softWhiteRgb: [195, 200, 210],
-        darkRgb: [14, 16, 20]
-      }
-    };
-
-    let currentLang = "ru";
-    let currentTheme = "rust";
-    let isCrtAnimating = false;
-    let isYearSnapping = false;
-    let parsedData = null;
-    let availableYears = [];
-    let selectedYear = 2026;
-    let currentStats = null;
-    let isPreviewMode = false;
-
-    const crtOverlay = document.getElementById("crtOverlay");
-    const homeScreen = document.getElementById("homeScreen");
-    const homeScreenBody = document.getElementById("homeScreenBody");
-    const dashboard = document.getElementById("dashboard");
-    const statsArea = document.getElementById("statsArea");
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("fileInput");
-    const pickBtn = document.getElementById("pickBtn");
-    const previewBtn = document.getElementById("previewBtn");
-    const backBtn = document.getElementById("backBtn");
-    const pngBtn = document.getElementById("pngBtn");
-    const statusLine = document.getElementById("statusLine");
-    const yearTabs = document.getElementById("yearTabs");
-    const preDecBanner = document.getElementById("preDecBanner");
-    const loaderWrap = document.getElementById("loaderWrap");
-    const loaderTitle = document.getElementById("loaderTitle");
-    const loaderSub = document.getElementById("loaderSub");
-    const loaderBar = document.getElementById("loaderBar");
-    const screensModal = document.getElementById("screensModal");
-    const showScreensBtn = document.getElementById("showScreensBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-
-    const nonRepeatingPatternPool = [
-      [
-        "              /           ",
-        "             /  /\\        ",
-        "         /\\ /  /  \\   /\\  ",
-        "     <--/  /  /    \\-/  \\ ",
-        "       /  /  / /\\   \\/  / ",
-        "   /\\ /  /  / /  \\  /  /  ",
-        "  /  /  /  / /    \\/  /   ",
-        "  \\ /  /  / / /\\  /  /    ",
-        "   /  /  / / /  \\/  /     ",
-        "  /  /  / / /   /  /      ",
-        "  `-'  / / /   /  /       ",
-        "      / / /   /  /        ",
-        "     / / /   /  /         ",
-        "      / /   /  /          ",
-        "       /   /  /           ",
-        "          /  /            ",
-        "            /             "
-      ],
-      [
-        "           /\\   /         ",
-        "          /  \\ /  /\\      ",
-        "      /\\ / /\\ \\/ /  \\     ",
-        "  <--/  / /  \\  / /\\ \\--> ",
-        "    /  / / /\\ \\/ /  \\ \\   ",
-        "   /  / / /  \\  / /\\ \\ \\  ",
-        "  /  / / / /\\ \\/ /  \\ \\ \\ ",
-        "  `-' / / /  \\/ / /\\ \\ `-'",
-        "     / / / /\\  / /  \\ \\   ",
-        "    / / / /  \\/ / /\\ \\ \\  ",
-        "   / / / /   / / /  \\ \\   ",
-        "  / / / /   / / /    \\ \\  ",
-        "   / / /   / / /      \\   ",
-        "    / /   / / /           ",
-        "     /   / / /            ",
-        "        / / /             ",
-        "         / /              "
-      ],
-      [
-        "            |             ",
-        "           /|\\   /|       ",
-        "       /\\ / | \\-/ | /\\    ",
-        "   <--/  /  |  \\/ |/  \\-->",
-        "     /  /   |  /| |   /   ",
-        "    /  /  .-+-. / |  /    ",
-        "   /  /  / / \\ /  | / /   ",
-        "  /  /  / /   /   |/ /    ",
-        "  `-'  / /   /\\   | /     ",
-        "      / /   /  \\  |/      ",
-        "     / /   / /\\ \\ /       ",
-        "    / /   / /  \\ /        ",
-        "   / /   / /    /         ",
-        "  / /   / /    /|         ",
-        "   /   / /      |         ",
-        "      / /       v         ",
-        "       /                  "
-      ],
-      [
-        "         .-^-.   .-^-.    ",
-        "        /  |  \\ /  |  \\   ",
-        "   <---<   +---X---+   >-->",
-        "        \\  |  / \\  |  /   ",
-        "         '-v-'   '-v-'    ",
-        "          /|\\     /|\\     ",
-        "         / | \\   / | \\    ",
-        "        /  |  \\ /  |  \\   ",
-        "       /  /+\\  X  /+\\  \\  ",
-        "          | |  |  | |     ",
-        "         /  |  |  |  \\    ",
-        "        v   |  v  |   v   ",
-        "            /     \\       ",
-        "           /       \\      ",
-        "          /         \\     ",
-        "         v           v    "
-      ],
-      [
-        "       \\     |     /      ",
-        "        \\   /|\\   /       ",
-        "      ---\\-/ | \\-/---     ",
-        "        /  \\ | /  \\       ",
-        "       /    \\|/    \\      ",
-        "      <---<  *  >--->     ",
-        "       \\    /|\\    /      ",
-        "        \\  / | \\  /       ",
-        "      ---/-- | --\\---     ",
-        "        /   \\|/   \\       ",
-        "       /  /\\ | /\\  \\      ",
-        "      /  /  \\|/  \\  \\     ",
-        "     v  /    |    \\  v    ",
-        "       /     v     \\      ",
-        "      /             \\     ",
-        "     v               v    "
-      ],
-      [
-        "          /\\   /\\         ",
-        "         /  \\ /  \\        ",
-        "    <---<    X    >--->   ",
-        "         \\  / \\  /        ",
-        "          \\/   \\/         ",
-        "         /|     |\\        ",
-        "        / |\\   /| \\       ",
-        "       /  | \\-/ |  \\      ",
-        "      /  /+\\ | /+\\  \\     ",
-        "     /  / |  X  | \\  \\    ",
-        "    <--<  | / \\ |  >-->   ",
-        "        \\ |/   \\| /       ",
-        "         \\|     |/        ",
-        "         /       \\        ",
-        "        /         \\       ",
-        "       v           v      "
-      ]
-    ];
-
-    const usedPatternIndices = new Set();
-
-    function pickNeverRepeatingPattern() {
-      if (usedPatternIndices.size >= nonRepeatingPatternPool.length) {
-        usedPatternIndices.clear();
-      }
-      const candidates = [];
-      for (let i = 0; i < nonRepeatingPatternPool.length; i++) {
-        if (!usedPatternIndices.has(i)) candidates.push(i);
-      }
-      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
-      usedPatternIndices.add(chosenIdx);
-      return nonRepeatingPatternPool[chosenIdx];
-    }
-
-    (function initWallpaperEngine() {
-      const canvas = document.getElementById("bgCanvas");
-      const ctx = canvas.getContext("2d");
-
-      const noiseCanvas = document.createElement("canvas");
-      const noiseCtx = noiseCanvas.getContext("2d");
-
-      const pixelScale = 2;
-      let width = 0;
-      let height = 0;
-      let nw = 0;
-      let nh = 0;
-      let imgData = null;
-      let upwardBands = [];
-      let floaters = [];
-
-      function buildUpwardBands() {
-        const bandH = 16;
-        const count = Math.ceil(height / bandH) + 4;
-        upwardBands = Array.from({ length: count }, (_, idx) => ({
-          y: idx * bandH,
-          h: bandH,
-          dark: idx % 2 === 0
-        }));
-      }
-
-      function randomFloater(spawnEdge = true, existingList = floaters) {
-        const lines = pickNeverRepeatingPattern();
-        const boxW = 235;
-        const boxH = lines.length * 13;
-
-        for (let attempt = 0; attempt < 24; attempt++) {
-          let x = Math.random() * Math.max(100, width - boxW);
-          let y = Math.random() * Math.max(100, height - boxH);
-          if (spawnEdge) {
-            const side = Math.floor(Math.random() * 4);
-            if (side === 0) { x = -boxW - 30; y = Math.random() * height; }
-            else if (side === 1) { x = width + 30; y = Math.random() * height; }
-            else if (side === 2) { x = Math.random() * width; y = -boxH - 30; }
-            else { x = Math.random() * width; y = height + 30; }
-          }
-
-          const cx = x + boxW * 0.5;
-          const cy = y + boxH * 0.5;
-          const collides = existingList.some((other) => {
-            if (!other) return false;
-            const ocx = other.x + other.w * 0.5;
-            const ocy = other.y + other.h * 0.5;
-            return Math.hypot(cx - ocx, cy - ocy) < 310;
-          });
-
-          if (!collides || attempt === 23) {
-            const targetX = (Math.random() * 0.7 + 0.15) * width;
-            const targetY = (Math.random() * 0.7 + 0.15) * height;
-            const angle = Math.atan2(targetY - cy, targetX - cx);
-            const speed = 0.14 + Math.random() * 0.09;
-            return {
-              lines,
-              w: boxW,
-              h: boxH,
-              x,
-              y,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              alpha: 0.18 + Math.random() * 0.07,
-              size: 11
-            };
-          }
-        }
-      }
-
-      function renderSubtleFilmGrain(pal) {
-        if (!imgData) return;
-        const data = imgData.data;
-        const [wr, wg, wb] = pal.warmRgb;
-        const [sr, sg, sb] = pal.softWhiteRgb;
-        const [dr, dg, db] = pal.darkRgb;
-
-        for (let i = 0; i < data.length; i += 4) {
-          const r = Math.random();
-          if (r < 0.015) {
-            data[i] = sr;
-            data[i + 1] = sg;
-            data[i + 2] = sb;
-            data[i + 3] = Math.floor(8 + Math.random() * 12);
-          } else if (r < 0.14) {
-            data[i] = wr;
-            data[i + 1] = wg;
-            data[i + 2] = wb;
-            data[i + 3] = Math.floor(7 + Math.random() * 14);
-          } else if (r < 0.28) {
-            data[i] = dr;
-            data[i + 1] = dg;
-            data[i + 2] = db;
-            data[i + 3] = Math.floor(10 + Math.random() * 16);
-          } else {
-            data[i + 3] = 0;
-          }
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-      }
-
-      function drawGrainLayer() {
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
-        ctx.restore();
-      }
-
-      function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        nw = Math.max(1, Math.ceil(width / pixelScale));
-        nh = Math.max(1, Math.ceil(height / pixelScale));
-        noiseCanvas.width = nw;
-        noiseCanvas.height = nh;
-        imgData = noiseCtx.createImageData(nw, nh);
-        renderSubtleFilmGrain(themePalette[currentTheme] || themePalette.rust);
-        buildUpwardBands();
-        if (!floaters.length) {
-          const initial = [];
-          for (let i = 0; i < 3; i++) {
-            initial.push(randomFloater(false, initial));
-          }
-          floaters = initial;
-        }
-      }
-
-      resize();
-      window.addEventListener("resize", resize);
-
-      let frameCounter = 0;
-      function draw() {
-        frameCounter++;
-        ctx.clearRect(0, 0, width, height);
-        const pal = themePalette[currentTheme] || themePalette.rust;
-
-        if (frameCounter % 6 === 0) {
-          renderSubtleFilmGrain(pal);
-        }
-        drawGrainLayer();
-
-        ctx.font = 'bold 13px Consolas, monospace';
-        ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
-        const stepX = 16;
-        const stepY = 10;
-        for (let y = 0; y < height + stepY; y += stepY) {
-          for (let x = 0; x < width + stepX; x += stepX) {
-            ctx.fillText("-", x, y);
-          }
-        }
-
-        for (let i = 0; i < floaters.length; i++) {
-          const f = floaters[i];
-          f.x += f.vx;
-          f.y += f.vy;
-
-          for (let j = 0; j < floaters.length; j++) {
-            if (i === j) continue;
-            const other = floaters[j];
-            const dx = (f.x + f.w * 0.5) - (other.x + other.w * 0.5);
-            const dy = (f.y + f.h * 0.5) - (other.y + other.h * 0.5);
-            const dist = Math.hypot(dx, dy) || 1;
-            const minDist = 295;
-            if (dist < minDist) {
-              const push = ((minDist - dist) / minDist) * 0.012;
-              f.vx += (dx / dist) * push;
-              f.vy += (dy / dist) * push;
-            }
-          }
-
-          if (f.x < -f.w - 70 || f.x > width + 70 || f.y < -f.h - 70 || f.y > height + 70) {
-            floaters[i] = randomFloater(true, floaters);
-            continue;
-          }
-
-          ctx.font = `${f.size}px Consolas, monospace`;
-          ctx.fillStyle = `rgba(${pal.art}, ${f.alpha.toFixed(3)})`;
-          f.lines.forEach((line, rowIdx) => {
-            ctx.fillText(line, f.x, f.y + rowIdx * (f.size + 2));
-          });
-        }
-
-        const upwardSpeed = 0.14;
-        const bandH = 16;
-        const totalBandSpan = upwardBands.length * bandH;
-        for (const band of upwardBands) {
-          band.y -= upwardSpeed;
-          if (band.y < -band.h) {
-            band.y += totalBandSpan;
-          }
-          if (band.dark) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
-            ctx.fillRect(0, band.y, width, band.h);
-          }
-        }
-
-        requestAnimationFrame(draw);
-      }
-
-      requestAnimationFrame(draw);
-    })();
-
-    function runTvTransition(midCallback, holdMs = 75) {
-      if (isCrtAnimating) {
-        midCallback();
-        return;
-      }
-      isCrtAnimating = true;
-      crtOverlay.classList.remove("opening", "closing");
-      void crtOverlay.offsetWidth;
-      crtOverlay.classList.add("closing");
-
-      setTimeout(() => {
-        midCallback();
-        setTimeout(() => {
-          crtOverlay.classList.remove("closing");
-          void crtOverlay.offsetWidth;
-          crtOverlay.classList.add("opening");
-          setTimeout(() => {
-            crtOverlay.classList.remove("opening");
-            isCrtAnimating = false;
-          }, 460);
-        }, holdMs);
-      }, 440);
-    }
-
-    function runYearSnapTransition(updateCallback) {
-      if (isYearSnapping) {
-        updateCallback();
-        return;
-      }
-      isYearSnapping = true;
-      statsArea.classList.add("snap-out");
-
-      setTimeout(() => {
-        updateCallback();
-        statsArea.classList.remove("snap-out");
-        statsArea.classList.add("snap-in-prep");
-        void statsArea.offsetWidth;
-        statsArea.classList.remove("snap-in-prep");
-        setTimeout(() => {
-          isYearSnapping = false;
-        }, 150);
-      }, 135);
-    }
-
-    function applyTheme(themeName) {
-      currentTheme = themeName;
-      document.body.setAttribute("data-theme", themeName);
-      document.querySelectorAll(".theme-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.themeChoice === themeName);
-      });
-    }
-
-    document.querySelectorAll(".theme-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const chosen = btn.dataset.themeChoice;
-        if (chosen === currentTheme) return;
-        runTvTransition(() => {
-          applyTheme(chosen);
-        }, 120);
-      });
-    });
-
-    function applyTranslations() {
-      const t = i18n[currentLang];
-      document.documentElement.lang = currentLang;
-      document.getElementById("heroDesc").textContent = t.heroDesc;
-      document.getElementById("dzSub").textContent = t.dzSub;
-      pickBtn.textContent = t.pickBtn;
-      previewBtn.textContent = t.previewBtn;
-      document.getElementById("helpSummary").textContent = t.helpSummary;
-      document.getElementById("step1").textContent = t.step1;
-      document.getElementById("step2Text").textContent = t.step2Text;
-      showScreensBtn.textContent = t.showScreensBtn;
-      document.getElementById("step3").textContent = t.step3;
-      document.getElementById("mediaNote").textContent = t.mediaNote;
-      document.getElementById("privacyNote").textContent = t.privacyNote;
-      document.getElementById("modalTitle").textContent = t.modalTitle;
-      backBtn.textContent = t.backBtn;
-      pngBtn.textContent = t.pngBtn;
-      preDecBanner.textContent = t.preDecBanner;
-
-      document.getElementById("lblTotalMsgs").textContent = t.lblTotalMsgs;
-      document.getElementById("lblActiveChats").textContent = t.lblActiveChats;
-      document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
-      document.getElementById("lblMedia").textContent = t.lblMedia;
-      document.getElementById("lblTopChats").textContent = t.lblTopChats;
-      document.getElementById("lblAchievements").textContent = t.lblAchievements;
-      document.getElementById("lblBestDay").textContent = t.lblBestDay;
-      document.getElementById("lblTopWords").textContent = t.lblTopWords;
-      document.getElementById("lblTopEmojis").textContent = t.lblTopEmojis;
-      document.getElementById("lblHours").textContent = t.lblHours;
-      document.getElementById("lblMonths").textContent = t.lblMonths;
-
-      document.querySelectorAll(".lang-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.lang === currentLang);
-      });
-
-      if (isPreviewMode) {
-        renderEmptyPreview();
-      } else if (parsedData) {
-        renderYearTabs();
-        currentStats = analyzeExport(parsedData, selectedYear);
-        renderStats(currentStats);
-      }
-    }
-
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextLang = btn.dataset.lang;
-        if (nextLang === currentLang) return;
-        runTvTransition(() => {
-          currentLang = nextLang;
-          applyTranslations();
-        }, 160);
-      });
-    });
-
-    showScreensBtn.addEventListener("click", () => {
-      screensModal.classList.add("open");
-      screensModal.setAttribute("aria-hidden", "false");
-    });
-
-    closeModalBtn.addEventListener("click", () => {
-      screensModal.classList.remove("open");
-      screensModal.setAttribute("aria-hidden", "true");
-    });
-
-    screensModal.addEventListener("click", (e) => {
-      if (e.target === screensModal) {
-        screensModal.classList.remove("open");
-        screensModal.setAttribute("aria-hidden", "true");
-      }
-    });
-
-    pickBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      fileInput.click();
-    });
-
-    dropzone.addEventListener("click", () => fileInput.click());
-
-    ["dragenter", "dragover"].forEach((evName) => {
-      window.addEventListener(evName, (e) => {
-        e.preventDefault();
-        if (dropzone.contains(e.target) || e.target === dropzone) {
-          dropzone.classList.add("dragover");
-        }
-      });
-    });
-
-    window.addEventListener("dragleave", (e) => {
-      if (!dropzone.contains(e.relatedTarget)) {
-        dropzone.classList.remove("dragover");
-      }
-    });
-
-    window.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      const files = e.dataTransfer?.files;
-      if (files && files.length > 0) {
-        handleFile(files[0]);
-      }
-    });
-
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files && fileInput.files.length > 0) {
-        handleFile(fileInput.files[0]);
-      }
-    });
-
-    previewBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const t = i18n[currentLang];
-      playProgress(t.loaderPreview, "PREVIEW_LAYOUT", 1400, () => {
-        runTvTransition(() => {
-          isPreviewMode = true;
-          parsedData = null;
-          yearTabs.innerHTML = "";
-          preDecBanner.classList.remove("show");
-          homeScreen.classList.add("hidden");
-          homeScreenBody.style.display = "none";
-          dashboard.classList.add("visible");
-          renderEmptyPreview();
-        }, 80);
-      });
-    });
-
-    backBtn.addEventListener("click", () => {
-      runTvTransition(() => {
-        dashboard.classList.remove("visible");
-        homeScreen.classList.remove("hidden");
-        homeScreenBody.style.display = "";
-        statusLine.textContent = "";
-      }, 80);
-    });
-
-    pngBtn.addEventListener("click", () => {
-      if (currentStats) exportPng(currentStats);
-    });
-
-    function playProgress(title, sub, durationMs, done) {
-      loaderTitle.textContent = title;
-      loaderSub.textContent = sub;
-      loaderWrap.classList.add("active");
-      const total = 24;
-      const start = performance.now();
-
-      const iv = setInterval(() => {
-        const p = Math.min(1, (performance.now() - start) / Math.max(400, durationMs - 200));
-        const n = Math.round(p * total);
-        loaderBar.textContent = `[${"#".repeat(n)}${".".repeat(total - n)}] ${Math.round(p * 100)}%`;
-        if (p >= 1) clearInterval(iv);
-      }, 60);
-
-      setTimeout(() => {
-        clearInterval(iv);
-        loaderBar.textContent = `[${"#".repeat(total)}] 100%`;
-        loaderWrap.classList.remove("active");
-        done();
-      }, durationMs);
-    }
-
-    function handleFile(file) {
-      const t = i18n[currentLang];
-      statusLine.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const json = JSON.parse(reader.result);
-          playProgress(t.loaderProc, file.name, 2000, () => {
-            runTvTransition(() => {
-              isPreviewMode = false;
-              initData(json, file.name);
-            }, 80);
-          });
-        } catch (err) {
-          console.error(err);
-          statusLine.textContent = t.badJson;
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function parseDate(msg) {
-      if (msg.date_unixtime) {
-        const n = Number(msg.date_unixtime);
-        if (!Number.isNaN(n) && n > 0) return new Date(n * 1000);
-      }
-      if (msg.date) {
-        const d = new Date(msg.date);
-        if (!Number.isNaN(d.getTime())) return d;
-      }
-      return null;
-    }
-
-    function extractText(field) {
-      if (!field) return "";
-      if (typeof field === "string") return field;
-      if (Array.isArray(field)) {
-        return field.map((x) => (typeof x === "string" ? x : x?.text || "")).join("");
-      }
-      return "";
-    }
-
-    function initData(json, fileName) {
-      parsedData = json;
-      const list = json?.chats?.list || (Array.isArray(json?.chats) ? json.chats : []);
-      const years = new Set();
-
-      for (const chat of list) {
-        for (const msg of chat.messages || []) {
-          if (msg.type !== "message") continue;
-          const dt = parseDate(msg);
-          if (dt) years.add(dt.getFullYear());
-        }
-      }
-
-      availableYears = [...years].sort((a, b) => b - a);
-      if (availableYears.includes(2026)) selectedYear = 2026;
-      else if (availableYears.length) selectedYear = availableYears[0];
-      else selectedYear = "all";
-
-      renderYearTabs();
-      currentStats = analyzeExport(parsedData, selectedYear);
-      renderStats(currentStats);
-      updateDecBanner(currentStats);
-
-      homeScreen.classList.add("hidden");
-      homeScreenBody.style.display = "none";
-      dashboard.classList.add("visible");
-      statusLine.textContent = `OK: ${fileName}`;
-    }
-
-    function updateDecBanner(s) {
-      const dec1 = new Date(new Date().getFullYear(), 11, 1);
-      if (s.earliestDate && s.earliestDate < dec1 && new Date() < dec1) {
-        preDecBanner.classList.add("show");
-      } else {
-        preDecBanner.classList.remove("show");
-      }
-    }
-
-    function renderYearTabs() {
-      const t = i18n[currentLang];
-      yearTabs.innerHTML = "";
-      const orderedTabs = ["all", ...availableYears];
-      orderedTabs.forEach((yr) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "year-btn" + (yr === selectedYear ? " active" : "");
-        b.textContent = yr === "all" ? t.allTime : String(yr);
-        b.addEventListener("click", () => {
-          if (yr === selectedYear) return;
-          runYearSnapTransition(() => {
-            selectedYear = yr;
-            renderYearTabs();
-            currentStats = analyzeExport(parsedData, selectedYear);
-            renderStats(currentStats);
-            updateDecBanner(currentStats);
-          });
-        });
-        yearTabs.appendChild(b);
-      });
-    }
-
-    function formatRecordDayText(dayKey, isAllTime) {
-      const t = i18n[currentLang];
-      const [yStr, mStr, dStr] = dayKey.split("-");
-      const yearNum = Number(yStr);
-      const monthIdx = Math.max(0, Math.min(11, Number(mStr) - 1));
-      const dayNum = Number(dStr);
-      const monthWord = t.monthsWords[monthIdx];
-      if (isAllTime) {
-        return currentLang === "ru"
-          ? `${yearNum} ${dayNum} ${monthWord}`
-          : `${yearNum} ${monthWord} ${dayNum}`;
-      }
-      return currentLang === "ru"
-        ? `${dayNum} ${monthWord}`
-        : `${monthWord} ${dayNum}`;
-    }
-
-    const stopWords = new Set([
-      "это", "как", "так", "что", "для", "или", "но", "да", "нет", "не", "на", "в", "с", "по", "из", "у", "к", "о",
-      "же", "бы", "ли", "вот", "там", "тут", "ну", "ок", "ага", "угу", "просто", "вообще", "типа", "если", "когда",
-      "меня", "мне", "мной", "ты", "тебя", "тебе", "он", "она", "они", "мы", "вы", "их", "его", "её", "ее", "был",
-      "была", "было", "были", "буду", "будет", "будут", "есть", "уже", "ещё", "еще", "тоже", "даже", "только",
-      "очень", "надо", "можно", "кстати", "короче", "щас", "сейчас", "потом", "сегодня", "завтра", "вчера",
-      "the", "and", "for", "that", "with", "you", "this", "are", "was", "have", "not", "but", "from", "they", "what"
-    ]);
-
-    function analyzeExport(data, targetYear) {
-      const t = i18n[currentLang];
-      const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
-      const chatMap = new Map();
-      const hours = Array(24).fill(0);
-      const months = Array(12).fill(0);
-      const dayMap = new Map();
-      const wordMap = new Map();
-      const emojiMap = new Map();
-
-      let totalMsgs = 0;
-      let totalChars = 0;
-      let voiceCount = 0;
-      let videoMsgCount = 0;
-      let videoFileCount = 0;
-      let photoCount = 0;
-      let stickerCount = 0;
-      let pmCount = 0;
-      let grpCount = 0;
-      let earliestDate = null;
-
-      const emojiRe = /\p{Extended_Pictographic}/gu;
-
-      for (const chat of list) {
-        const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
-        const isPm = chat.type === "personal_chat";
-        let inPeriod = 0;
-
-        for (const msg of chat.messages || []) {
-          if (msg.type !== "message") continue;
-          const dt = parseDate(msg);
-          if (!dt) continue;
-          if (!earliestDate || dt < earliestDate) earliestDate = dt;
-          if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
-
-          totalMsgs++;
-          inPeriod++;
-          hours[dt.getHours()]++;
-          months[dt.getMonth()]++;
-
-          const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-          dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
-
-          if (msg.media_type === "voice_message") voiceCount++;
-          else if (msg.media_type === "video_message") videoMsgCount++;
-          else if (msg.media_type === "video" || msg.file_name?.match(/\.(mp4|mov|mkv|webm)$/i)) videoFileCount++;
-          else if (msg.photo) photoCount++;
-          else if (msg.sticker_emoji || msg.media_type === "sticker") {
-            stickerCount++;
-            if (msg.sticker_emoji) emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
-          }
-
-          const txt = extractText(msg.text);
-          if (txt) {
-            totalChars += txt.length;
-            const ems = txt.match(emojiRe);
-            if (ems) {
-              for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
-            }
-            const words = txt.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
-            for (const w of words) {
-              if (!stopWords.has(w)) wordMap.set(w, (wordMap.get(w) || 0) + 1);
-            }
-          }
-        }
-
-        if (inPeriod > 0) {
-          if (isPm) pmCount++;
-          else grpCount++;
-          const prev = chatMap.get(name);
-          chatMap.set(name, {
-            count: (prev ? prev.count : 0) + inPeriod,
-            type: isPm ? t.pmTag : t.grpTag
-          });
-        }
-      }
-
-      const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
-      const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-
-      let peakHour = 0;
-      for (let h = 1; h < 24; h++) {
-        if (hours[h] > hours[peakHour]) peakHour = h;
-      }
-
-      let bestDay = null;
-      for (const [day, count] of dayMap.entries()) {
-        if (!bestDay || count > bestDay.count) bestDay = { day, count };
-      }
-
-      const hasPhotos = photoCount > 0;
-      const hasVideos = videoMsgCount + videoFileCount > 0;
-      const tags = [];
-      if (totalMsgs >= 10000) tags.push(currentLang === "ru" ? "10 000+ сообщений" : "10,000+ messages");
-      else if (totalMsgs >= 2000) tags.push(currentLang === "ru" ? "2 000+ сообщений" : "2,000+ messages");
-
-      if (voiceCount > 0) {
-        tags.push(currentLang === "ru" ? `Голосовых: ${voiceCount}` : `Voice messages: ${voiceCount}`);
-      }
-      if (videoMsgCount > 0) {
-        tags.push(currentLang === "ru" ? `Кружочков: ${videoMsgCount}` : `Video messages: ${videoMsgCount}`);
-      }
-      if (stickerCount > 0) {
-        tags.push(currentLang === "ru" ? `Стикеров: ${stickerCount}` : `Stickers: ${stickerCount}`);
-      }
-      if (hasPhotos) {
-        tags.push(currentLang === "ru" ? `Фото: ${photoCount}` : `Photos: ${photoCount}`);
-      }
-      if (hasVideos) {
-        const vidTotal = videoMsgCount + videoFileCount;
-        tags.push(currentLang === "ru" ? `Видео: ${vidTotal}` : `Videos: ${vidTotal}`);
-      }
-      if (!tags.length) {
-        tags.push(currentLang === "ru" ? "Активность зафиксирована" : "Activity log");
-      }
-
-      return {
-        targetYear,
-        earliestDate,
-        totalMsgs,
-        activeDays: dayMap.size,
-        activeChats: chatMap.size,
-        pmCount,
-        grpCount,
-        peakHour,
-        peakHourCount: hours[peakHour],
-        voiceCount,
-        videoMsgCount,
-        videoFileCount,
-        photoCount,
-        stickerCount,
-        hasPhotos,
-        hasVideos,
-        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
-        bestDay,
-        topChats,
-        topWords,
-        topEmojis,
-        hours,
-        months,
-        tags
-      };
-    }
-
-    function renderStats(s) {
-      const t = i18n[currentLang];
-      document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
-      const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
-      document.getElementById("subTotalMsgs").textContent = `~${perDay} ${t.perDaySuffix} · ${s.avgLen} ${t.charsWord}`;
-
-      document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
-      document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
-
-      document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
-      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`;
-
-      if (s.hasPhotos || s.hasVideos) {
-        const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = currentLang === "ru"
-          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
-          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
-      } else {
-        const sum = s.voiceCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = currentLang === "ru"
-          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
-          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
-      }
-
-      const ul = document.getElementById("topChatsList");
-      ul.innerHTML = "";
-      s.topChats.forEach(([name, info], idx) => {
-        const li = document.createElement("li");
-        li.className = "chat-item";
-        li.innerHTML = `
-          <div class="chat-left">
-            <span>#${idx + 1}</span>
-            <span class="chat-name">${escapeHtml(name)}</span>
-            <span class="chat-tag">${info.type}</span>
-          </div>
-          <span class="chat-num">${info.count.toLocaleString("ru-RU")} ${t.msgsWord}</span>
-        `;
-        ul.appendChild(li);
-      });
-
-      const achEl = document.getElementById("achChips");
-      achEl.innerHTML = "";
-      s.tags.forEach((tg) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = tg;
-        achEl.appendChild(d);
-      });
-
-      document.getElementById("valBestDay").textContent = s.bestDay
-        ? `${formatRecordDayText(s.bestDay.day, s.targetYear === "all")} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
-        : t.noData;
-
-      const wEl = document.getElementById("wordChips");
-      wEl.innerHTML = "";
-      s.topWords.forEach(([w, c]) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = `${w}: ${c}`;
-        wEl.appendChild(d);
-      });
-
-      const eEl = document.getElementById("emojiChips");
-      eEl.innerHTML = "";
-      if (s.topEmojis.length) {
-        s.topEmojis.forEach(([em, c]) => {
-          const d = document.createElement("div");
-          d.className = "chip";
-          d.textContent = `${em} ${c}`;
-          eEl.appendChild(d);
-        });
-      } else {
-        eEl.innerHTML = `<div class="chip">${t.noEmoji}</div>`;
-      }
-
-      const hChart = document.getElementById("hoursChart");
-      hChart.innerHTML = "";
-      const maxH = Math.max(...s.hours, 1);
-      s.hours.forEach((val, h) => {
-        const pct = Math.max(2, Math.round((val / maxH) * 100));
-        const col = document.createElement("div");
-        col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val} ${t.msgsWord}`;
-        col.innerHTML = `
-          <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        `;
-        hChart.appendChild(col);
-      });
-
-      const mGrid = document.getElementById("monthsGrid");
-      mGrid.innerHTML = "";
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      const maxM = Math.max(...s.months, 1);
-      s.months.forEach((val, i) => {
-        const box = document.createElement("div");
-        box.className = "m-box" + (val === maxM && val > 0 ? " best" : "");
-        box.innerHTML = `<div class="m-name">${mNames[i]}</div><div class="m-num">${val.toLocaleString("ru-RU")}</div>`;
-        mGrid.appendChild(box);
-      });
-    }
-
-    function renderEmptyPreview() {
-      currentStats = null;
-      const t = i18n[currentLang];
-      document.getElementById("valTotalMsgs").textContent = "—";
-      document.getElementById("subTotalMsgs").textContent = "—";
-      document.getElementById("valActiveChats").textContent = "—";
-      document.getElementById("subActiveChats").textContent = "—";
-      document.getElementById("valPeakHour").textContent = "—";
-      document.getElementById("subPeakHour").textContent = "—";
-      document.getElementById("valMedia").textContent = "—";
-      document.getElementById("subMedia").textContent = "—";
-      document.getElementById("valBestDay").textContent = "—";
-
-      document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
-        <li class="chat-item">
-          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">—</span><span class="chat-tag">—</span></div>
-          <span class="chat-num">—</span>
-        </li>
-      `).join("");
-
-      document.getElementById("achChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("wordChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("emojiChips").innerHTML = `<div class="chip">—</div>`;
-
-      document.getElementById("hoursChart").innerHTML = Array.from({ length: 24 }, (_, h) => `
-        <div class="bar-col">
-          <div class="bar" style="height:4%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        </div>
-      `).join("");
-
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
-        <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
-      `).join("");
-      statusLine.textContent = t.previewBtn;
-    }
-
-    function exportPng(s) {
-      const t = i18n[currentLang];
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext("2d");
-
-      const isRust = currentTheme === "rust";
-      ctx.fillStyle = isRust ? "#0c0906" : "#07080a";
-      ctx.fillRect(0, 0, 1080, 1350);
-
-      ctx.font = "bold 13px Consolas, monospace";
-      ctx.textBaseline = "top";
-      for (let y = 0; y < 1350; y += 10) {
-        if (Math.floor(y / 16) % 2 === 0) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-          ctx.fillRect(0, y, 1080, 16);
-        }
-        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
-        for (let x = 0; x < 1080; x += 16) {
-          ctx.fillText("-", x, y);
-        }
-      }
-
-      ctx.font = "11px Consolas, monospace";
-      ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.16)" : "rgba(150, 158, 172, 0.16)";
-      nonRepeatingPatternPool[3].forEach((ln, idx) => {
-        ctx.fillText(ln, 760, 105 + idx * 13);
-      });
-
-      ctx.strokeStyle = isRust ? "rgba(212, 166, 98, 0.45)" : "rgba(172, 180, 196, 0.38)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 36, 1008, 1278);
-
-      const yearLabel = s.targetYear === "all"
-        ? t.allTime
-        : (currentLang === "ru" ? `${s.targetYear} ГОД` : `YEAR ${s.targetYear}`);
-
-      ctx.fillStyle = isRust ? "#c4934b" : "#9198a6";
-      ctx.font = "bold 22px monospace";
-      ctx.fillText(`//telegram_wrapped // ${yearLabel}`, 76, 86);
-
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "bold 50px monospace";
-      ctx.fillText(`TG WRAPPED · ${yearLabel}`, 76, 144);
-
-      const totalMedia = s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount;
-      const blocks = [
-        [t.lblTotalMsgs, `${s.totalMsgs.toLocaleString("ru-RU")}`],
-        [t.lblActiveChats, String(s.activeChats)],
-        [t.lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
-        [t.lblMedia, String(totalMedia)]
-      ];
-
-      blocks.forEach(([label, val], i) => {
-        const x = 76 + (i % 2) * 474;
-        const y = 192 + Math.floor(i / 2) * 164;
-        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
-        ctx.fillRect(x, y, 444, 142);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 444, 142);
-
-        ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-        ctx.font = "18px monospace";
-        ctx.fillText(label, x + 22, y + 24);
-        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 40px monospace";
-        ctx.fillText(val, x + 22, y + 66);
-      });
-
-      s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 556 + idx * 66;
-        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
-        ctx.fillRect(76, y, 928, 54);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(76, y, 928, 54);
-
-        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 22px monospace";
-        const shortN = name.length > 30 ? name.slice(0, 30) + "..." : name;
-        ctx.fillText(`#${idx + 1} ${shortN} [${info.type}]`, 96, y + 16);
-
-        ctx.fillStyle = isRust ? "#a8916b" : "#969da8";
-        ctx.fillText(`${info.count.toLocaleString("ru-RU")} ${t.msgsWord}`, 730, y + 16);
-      });
-
-      const extrasY = 922;
-      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
-      ctx.fillRect(76, extrasY, 560, 250);
-      ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
-      ctx.strokeRect(76, extrasY, 560, 250);
-
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-5 СЛОВ" : "TOP-5 WORDS", 98, extrasY + 22);
-
-      const top5Words = s.topWords.slice(0, 5);
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "21px monospace";
-      if (top5Words.length) {
-        top5Words.forEach(([w, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${w} — ${c}`, 98, extrasY + 62 + idx * 36);
-        });
-      } else {
-        ctx.fillText(t.noData, 98, extrasY + 66);
-      }
-
-      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
-      ctx.fillRect(656, extrasY, 348, 250);
-      ctx.strokeRect(656, extrasY, 348, 250);
-
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-3 ЭМОДЗИ" : "TOP-3 EMOJI", 678, extrasY + 22);
-
-      const top3Emojis = s.topEmojis.slice(0, 3);
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "24px monospace";
-      if (top3Emojis.length) {
-        top3Emojis.forEach(([em, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${em}  ×${c}`, 678, extrasY + 68 + idx * 48);
-        });
-      } else {
-        ctx.font = "21px monospace";
-        ctx.fillText(t.noEmoji, 678, extrasY + 68);
-      }
-
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-      ctx.font = "19px monospace";
-      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, 76, 1245);
-
-      const link = document.createElement("a");
-      link.download = `tg-wrapped-${s.targetYear}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    applyTranslations();
-  </script>
-</body>
-</html>
+        preDecBanner: "В загруженном файле есть данные до 1 декабря. Полно
