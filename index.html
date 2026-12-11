@@ -6,7 +6,7 @@
   <title>TG WRAPPED // telegram_wrapped</title>
   <style>
     :root,
-    [data-theme="wallpaper"] {
+    [data-theme="rust"] {
       --bg: #0c0906;
       --surface: rgba(17, 13, 9, 0.78);
       --surface-2: rgba(25, 19, 14, 0.84);
@@ -14,10 +14,11 @@
       --border-hi: rgba(212, 166, 98, 0.5);
       --text: #d4be95;
       --muted: #7d6c50;
+      --privacy-muted: #584c38;
       --soft: #a8916b;
       --accent: #c4934b;
       --local-green: #58b970;
-      --beam: #d8b77e;
+      --beam: #e2c792;
     }
 
     [data-theme="gray"] {
@@ -28,10 +29,11 @@
       --border-hi: rgba(172, 180, 196, 0.44);
       --text: #c9cfd9;
       --muted: #6e7480;
+      --privacy-muted: #4b5059;
       --soft: #969da8;
       --accent: #9198a6;
       --local-green: #58b970;
-      --beam: #d0d6e0;
+      --beam: #dce2ec;
     }
 
     * { box-sizing: border-box; }
@@ -57,14 +59,14 @@
       pointer-events: none;
     }
 
-    /* Эффект выключения / включения старого ТВ */
+    /* Эффект выключения / включения старого ТВ в стиле референса (только язык, тема, переход экран/врап) */
     .crt-shut-overlay {
       position: fixed;
       inset: 0;
       z-index: 80;
       pointer-events: none;
       opacity: 0;
-      background: #040404;
+      background: #030304;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -74,52 +76,53 @@
       width: 100%;
       height: 2px;
       background: var(--beam);
-      box-shadow: 0 0 16px var(--beam), 0 0 32px rgba(200, 175, 130, 0.24);
-      transform: scaleX(0);
+      box-shadow: 0 0 10px var(--beam), 0 0 28px rgba(220, 195, 145, 0.45);
+      transform: scaleX(0) scaleY(1);
       opacity: 0;
     }
 
     .crt-shut-overlay.closing {
       opacity: 1;
-      animation: crtOverlayClose 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+      animation: tvPowerOffBg 0.36s cubic-bezier(0.85, 0, 1, 1) forwards;
     }
 
     .crt-shut-overlay.closing .crt-beam {
       opacity: 1;
-      animation: crtBeamClose 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+      animation: tvPowerOffBeam 0.36s cubic-bezier(0.85, 0, 1, 1) forwards;
     }
 
     .crt-shut-overlay.opening {
       opacity: 1;
-      animation: crtOverlayOpen 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: tvPowerOnBg 0.38s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
     }
 
     .crt-shut-overlay.opening .crt-beam {
       opacity: 1;
-      animation: crtBeamOpen 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: tvPowerOnBeam 0.38s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
     }
 
-    @keyframes crtOverlayClose {
-      0% { background: rgba(4, 4, 5, 0); }
-      55% { background: rgba(4, 4, 5, 0.92); }
-      100% { background: rgba(4, 4, 5, 1); }
+    @keyframes tvPowerOffBg {
+      0% { background: rgba(3, 3, 4, 0); }
+      68% { background: rgba(3, 3, 4, 0.94); }
+      100% { background: rgba(3, 3, 4, 1); }
     }
 
-    @keyframes crtBeamClose {
-      0% { transform: scaleX(0.08) scaleY(160); opacity: 0.25; }
-      60% { transform: scaleX(1) scaleY(1); opacity: 1; }
-      100% { transform: scaleX(0) scaleY(1); opacity: 0; }
+    @keyframes tvPowerOffBeam {
+      0% { transform: scaleX(0.02) scaleY(260); opacity: 0.15; }
+      68% { transform: scaleX(1) scaleY(1.1); opacity: 1; }
+      88% { transform: scaleX(0.32) scaleY(1); opacity: 1; }
+      100% { transform: scaleX(0) scaleY(0.4); opacity: 0; }
     }
 
-    @keyframes crtOverlayOpen {
-      0% { background: rgba(4, 4, 5, 1); }
-      100% { background: rgba(4, 4, 5, 0); }
+    @keyframes tvPowerOnBg {
+      0% { background: rgba(3, 3, 4, 1); }
+      100% { background: rgba(3, 3, 4, 0); }
     }
 
-    @keyframes crtBeamOpen {
-      0% { transform: scaleX(0) scaleY(1); opacity: 1; }
-      45% { transform: scaleX(1) scaleY(1.2); opacity: 1; }
-      100% { transform: scaleX(1) scaleY(220); opacity: 0; }
+    @keyframes tvPowerOnBeam {
+      0% { transform: scaleX(0) scaleY(0.6); opacity: 1; }
+      22% { transform: scaleX(1) scaleY(1.1); opacity: 1; }
+      100% { transform: scaleX(1) scaleY(260); opacity: 0; }
     }
 
     .wrap {
@@ -197,13 +200,14 @@
     }
 
     .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: transparent;
       border: none;
-      padding: 2px 4px;
+      padding: 2px 3px;
       cursor: pointer;
-      font-size: 15px;
-      line-height: 1;
-      opacity: 0.5;
+      opacity: 0.52;
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
@@ -211,6 +215,14 @@
     .lang-btn.active {
       opacity: 1;
       transform: scale(1.08);
+    }
+
+    .pixel-flag {
+      width: 20px;
+      height: 14px;
+      display: block;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
     }
 
     .lang-slash {
@@ -339,7 +351,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 14px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       font-size: 12.5px;
       color: var(--soft);
     }
@@ -364,6 +376,15 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
+    }
+
+    .privacy-note {
+      margin: 0 0 12px;
+      padding: 2px 4px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--privacy-muted);
+      max-width: 860px;
     }
 
     .status-line {
@@ -529,6 +550,23 @@
       color: var(--text);
       border-color: var(--border-hi);
       font-weight: 700;
+    }
+
+    /* Резкое смятение табличек в сторону и замена новыми при смене года */
+    #statsArea {
+      transition: transform 0.14s cubic-bezier(0.85, 0, 1, 1), opacity 0.12s ease;
+      will-change: transform, opacity;
+    }
+
+    #statsArea.snap-out {
+      opacity: 0;
+      transform: translateX(-64px) skewX(-6deg) scaleY(0.94);
+    }
+
+    #statsArea.snap-in-prep {
+      transition: none;
+      opacity: 0;
+      transform: translateX(64px) skewX(6deg) scaleY(0.94);
     }
 
     .grid-4 {
@@ -702,7 +740,7 @@
     }
   </style>
 </head>
-<body data-theme="wallpaper">
+<body data-theme="rust">
   <canvas id="bgCanvas"></canvas>
 
   <div class="crt-shut-overlay" id="crtOverlay" aria-hidden="true">
@@ -735,15 +773,43 @@
       <div class="top-left">
         <div class="local-mode-label">LOCAL_MODE</div>
         <div class="theme-menu" aria-label="Theme menu">
-          <button class="theme-btn active" type="button" data-theme-choice="wallpaper">WALLPAPER</button>
+          <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
           <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
         </div>
       </div>
       <div class="top-right">
         <div class="lang-switch" aria-label="Language switch">
-          <button class="lang-btn active" type="button" data-lang="ru" title="Русский">🇷🇺</button>
+          <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
+            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+              <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
+              <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
+              <rect x="0" y="7" width="15" height="3" fill="#c83737" />
+            </svg>
+          </button>
           <span class="lang-slash">/</span>
-          <button class="lang-btn" type="button" data-lang="en" title="English">🇺🇸</button>
+          <button class="lang-btn" type="button" data-lang="en" title="English">
+            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+              <rect x="0" y="0" width="15" height="1" fill="#c83737" />
+              <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
+              <rect x="0" y="2" width="15" height="1" fill="#c83737" />
+              <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
+              <rect x="0" y="4" width="15" height="1" fill="#c83737" />
+              <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
+              <rect x="0" y="6" width="15" height="1" fill="#c83737" />
+              <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
+              <rect x="0" y="8" width="15" height="1" fill="#c83737" />
+              <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
+              <rect x="0" y="0" width="7" height="5" fill="#25468a" />
+              <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
+              <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
+              <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
+              <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
+              <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
+              <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
+              <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
+              <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
+            </svg>
+          </button>
         </div>
         <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
       </div>
@@ -784,6 +850,8 @@
         </ol>
         <div class="media-note" id="mediaNote"></div>
       </details>
+
+      <p class="privacy-note" id="privacyNote"></p>
 
       <div class="status-line" id="statusLine"></div>
     </div>
@@ -870,10 +938,11 @@
         showScreensBtn: "[ ПОКАЗАТЬ ]",
         step3: "Внизу выбери формат Machine-readable JSON, нажми Экспортировать и загрузи сюда полученный result.json.",
         mediaNote: "Примечание: пункты Photos и Videos можно отметить или снять по своему выбору — от этого зависит время и размер выгрузки.",
+        privacyNote: "Политика конфиденциальности: весь анализ result.json выполняется локально прямо в твоём браузере. Утилита не загружает переписки на серверы и не создана для сбора данных.",
         modalTitle: "СКРИНШОТЫ НАСТРОЕК ЭКСПОРТА",
         backBtn: "<- НА ГЛАВНУЮ",
         pngBtn: "[ СКАЧАТЬ PNG ]",
-        allTime: "ALL_TIME",
+        allTime: "ВСЁ ВРЕМЯ",
         preDecBanner: "В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.",
         lblTotalMsgs: "СООБЩЕНИЙ",
         lblActiveChats: "АКТИВНЫХ ЧАТОВ",
@@ -883,16 +952,20 @@
         lblAchievements: "МЕТКИ ПЕРИОДА",
         lblBestDay: "РЕКОРДНЫЙ ДЕНЬ",
         lblTopWords: "ЧАСТЫЕ СЛОВА",
-        lblTopEmojis: "ТОП-5 ЭМОДЗИ",
+        lblTopEmojis: "ТОП-10 ЭМОДЗИ",
         lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
         lblMonths: "ПО МЕСЯЦАМ",
-        pmTag: "ЛС",
-        grpTag: "ЧАТ",
+        pmTag: "ЧАТЫ",
+        grpTag: "ГРУППЫ",
+        msgsWord: "сообщений",
+        perDaySuffix: "сообщений/день",
+        charsWord: "симв.",
         noData: "НЕТ ДАННЫХ",
         noEmoji: "НЕТ ЭМОДЗИ",
         loaderProc: "ОБРАБОТКА result.json",
         loaderPreview: "ОТКРЫТИЕ ПРЕВЬЮ КАРТОЧЕК",
-        badJson: "Ошибка парсинга JSON. Проверь файл result.json."
+        badJson: "Ошибка парсинга JSON. Проверь файл result.json.",
+        monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
       },
       en: {
         heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
@@ -905,6 +978,7 @@
         showScreensBtn: "[ SHOW ]",
         step3: "Select Machine-readable JSON at the bottom, click Export, and load the generated result.json here.",
         mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
+        privacyNote: "Privacy notice: all result.json processing runs locally inside your browser. This tool does not upload your messages to external servers and is not built to collect data.",
         modalTitle: "EXPORT SETTINGS SCREENSHOTS",
         backBtn: "<- HOME",
         pngBtn: "[ SAVE PNG ]",
@@ -918,21 +992,25 @@
         lblAchievements: "PERIOD TAGS",
         lblBestDay: "TOP DAY",
         lblTopWords: "TOP WORDS",
-        lblTopEmojis: "TOP-5 EMOJI",
+        lblTopEmojis: "TOP-10 EMOJI",
         lblHours: "HOURLY ACTIVITY [00..23]",
         lblMonths: "BY MONTH",
-        pmTag: "PM",
-        grpTag: "GRP",
+        pmTag: "CHATS",
+        grpTag: "GROUPS",
+        msgsWord: "messages",
+        perDaySuffix: "messages/day",
+        charsWord: "chars",
         noData: "NO DATA",
         noEmoji: "NO EMOJI",
         loaderProc: "PROCESSING result.json",
         loaderPreview: "OPENING CARD PREVIEW",
-        badJson: "JSON parse error. Check your result.json file."
+        badJson: "JSON parse error. Check your result.json file.",
+        monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
       }
     };
 
     const themePalette = {
-      wallpaper: {
+      rust: {
         dash: "152, 114, 62",
         art: "198, 152, 88",
         warmRgb: [158, 118, 66],
@@ -949,8 +1027,9 @@
     };
 
     let currentLang = "ru";
-    let currentTheme = "wallpaper";
+    let currentTheme = "rust";
     let isCrtAnimating = false;
+    let isYearSnapping = false;
     let parsedData = null;
     let availableYears = [];
     let selectedYear = 2026;
@@ -960,6 +1039,7 @@
     const crtOverlay = document.getElementById("crtOverlay");
     const homeScreen = document.getElementById("homeScreen");
     const dashboard = document.getElementById("dashboard");
+    const statsArea = document.getElementById("statsArea");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const pickBtn = document.getElementById("pickBtn");
@@ -977,7 +1057,136 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* Мягкая приглушённая пиксельная текстура с редкими тусклыми светлыми точками (без вырвиглазности), плотный пунктир, медленные чередующиеся полосы вверх и острые узоры без столкновений */
+    /* Никогда не повторяющиеся острые фрихенд-узоры + биоинженерные шипастые/нитевидные эскизы */
+    const nonRepeatingPatternPool = [
+      [
+        "              /           ",
+        "             /  /\\        ",
+        "         /\\ /  /  \\   /\\  ",
+        "     <--/  /  /    \\-/  \\ ",
+        "       /  /  / /\\   \\/  / ",
+        "   /\\ /  /  / /  \\  /  /  ",
+        "  /  /  /  / /    \\/  /   ",
+        "  \\ /  /  / / /\\  /  /    ",
+        "   /  /  / / /  \\/  /     ",
+        "  /  /  / / /   /  /      ",
+        "  `-'  / / /   /  /       ",
+        "      / / /   /  /        ",
+        "     / / /   /  /         ",
+        "      / /   /  /          ",
+        "       /   /  /           ",
+        "          /  /            ",
+        "            /             "
+      ],
+      [
+        "           /\\   /         ",
+        "          /  \\ /  /\\      ",
+        "      /\\ / /\\ \\/ /  \\     ",
+        "  <--/  / /  \\  / /\\ \\--> ",
+        "    /  / / /\\ \\/ /  \\ \\   ",
+        "   /  / / /  \\  / /\\ \\ \\  ",
+        "  /  / / / /\\ \\/ /  \\ \\ \\ ",
+        "  `-' / / /  \\/ / /\\ \\ `-'",
+        "     / / / /\\  / /  \\ \\   ",
+        "    / / / /  \\/ / /\\ \\ \\  ",
+        "   / / / /   / / /  \\ \\   ",
+        "  / / / /   / / /    \\ \\  ",
+        "   / / /   / / /      \\   ",
+        "    / /   / / /           ",
+        "     /   / / /            ",
+        "        / / /             ",
+        "         / /              "
+      ],
+      [
+        "            |             ",
+        "           /|\\   /|       ",
+        "       /\\ / | \\-/ | /\\    ",
+        "   <--/  /  |  \\/ |/  \\-->",
+        "     /  /   |  /| |   /   ",
+        "    /  /  .-+-. / |  /    ",
+        "   /  /  / / \\ /  | / /   ",
+        "  /  /  / /   /   |/ /    ",
+        "  `-'  / /   /\\   | /     ",
+        "      / /   /  \\  |/      ",
+        "     / /   / /\\ \\ /       ",
+        "    / /   / /  \\ /        ",
+        "   / /   / /    /         ",
+        "  / /   / /    /|         ",
+        "   /   / /      |         ",
+        "      / /       v         ",
+        "       /                  "
+      ],
+      [
+        "         .-^-.   .-^-.    ",
+        "        /  |  \\ /  |  \\   ",
+        "   <---<   +---X---+   >-->",
+        "        \\  |  / \\  |  /   ",
+        "         '-v-'   '-v-'    ",
+        "          /|\\     /|\\     ",
+        "         / | \\   / | \\    ",
+        "        /  |  \\ /  |  \\   ",
+        "       /  /+\\  X  /+\\  \\  ",
+        "          | |  |  | |     ",
+        "         /  |  |  |  \\    ",
+        "        v   |  v  |   v   ",
+        "            /     \\       ",
+        "           /       \\      ",
+        "          /         \\     ",
+        "         v           v    "
+      ],
+      [
+        "       \\     |     /      ",
+        "        \\   /|\\   /       ",
+        "      ---\\-/ | \\-/---     ",
+        "        /  \\ | /  \\       ",
+        "       /    \\|/    \\      ",
+        "      <---<  *  >--->     ",
+        "       \\    /|\\    /      ",
+        "        \\  / | \\  /       ",
+        "      ---/-- | --\\---     ",
+        "        /   \\|/   \\       ",
+        "       /  /\\ | /\\  \\      ",
+        "      /  /  \\|/  \\  \\     ",
+        "     v  /    |    \\  v    ",
+        "       /     v     \\      ",
+        "      /             \\     ",
+        "     v               v    "
+      ],
+      [
+        "          /\\   /\\         ",
+        "         /  \\ /  \\        ",
+        "    <---<    X    >--->   ",
+        "         \\  / \\  /        ",
+        "          \\/   \\/         ",
+        "         /|     |\\        ",
+        "        / |\\   /| \\       ",
+        "       /  | \\-/ |  \\      ",
+        "      /  /+\\ | /+\\  \\     ",
+        "     /  / |  X  | \\  \\    ",
+        "    <--<  | / \\ |  >-->   ",
+        "        \\ |/   \\| /       ",
+        "         \\|     |/        ",
+        "         /       \\        ",
+        "        /         \\       ",
+        "       v           v      "
+      ]
+    ];
+
+    const usedPatternIndices = new Set();
+
+    function pickNeverRepeatingPattern() {
+      if (usedPatternIndices.size >= nonRepeatingPatternPool.length) {
+        usedPatternIndices.clear();
+      }
+      const candidates = [];
+      for (let i = 0; i < nonRepeatingPatternPool.length; i++) {
+        if (!usedPatternIndices.has(i)) candidates.push(i);
+      }
+      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      usedPatternIndices.add(chosenIdx);
+      return nonRepeatingPatternPool[chosenIdx];
+    }
+
     (function initWallpaperEngine() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
@@ -985,67 +1194,7 @@
       const noiseCanvas = document.createElement("canvas");
       const noiseCtx = noiseCanvas.getContext("2d");
 
-      const chaoticFreehandArts = [
-        [
-          "              /           ",
-          "             /  /\\        ",
-          "         /\\ /  /  \\   /\\  ",
-          "     <--/  /  /    \\-/  \\ ",
-          "       /  /  / /\\   \\/  / ",
-          "   /\\ /  /  / /  \\  /  /  ",
-          "  /  /  /  / /    \\/  /   ",
-          "  \\ /  /  / / /\\  /  /    ",
-          "   /  /  / / /  \\/  /     ",
-          "  /  /  / / /   /  /      ",
-          "  `-'  / / /   /  /       ",
-          "      / / /   /  /        ",
-          "     / / /   /  /         ",
-          "      / /   /  /          ",
-          "       /   /  /           ",
-          "          /  /            ",
-          "            /             "
-        ],
-        [
-          "           /\\   /         ",
-          "          /  \\ /  /\\      ",
-          "      /\\ / /\\ \\/ /  \\     ",
-          "  <--/  / /  \\  / /\\ \\--> ",
-          "    /  / / /\\ \\/ /  \\ \\   ",
-          "   /  / / /  \\  / /\\ \\ \\  ",
-          "  /  / / / /\\ \\/ /  \\ \\ \\ ",
-          "  `-' / / /  \\/ / /\\ \\ `-'",
-          "     / / / /\\  / /  \\ \\   ",
-          "    / / / /  \\/ / /\\ \\ \\  ",
-          "   / / / /   / / /  \\ \\   ",
-          "  / / / /   / / /    \\ \\  ",
-          "   / / /   / / /      \\   ",
-          "    / /   / / /           ",
-          "     /   / / /            ",
-          "        / / /             ",
-          "         / /              "
-        ],
-        [
-          "            |             ",
-          "           /|\\   /|       ",
-          "       /\\ / | \\-/ | /\\    ",
-          "   <--/  /  |  \\/ |/  \\-->",
-          "     /  /   |  /| |   /   ",
-          "    /  /  .-+-. / |  /    ",
-          "   /  /  / / \\ /  | / /   ",
-          "  /  /  / /   /   |/ /    ",
-          "  `-'  / /   /\\   | /     ",
-          "      / /   /  \\  |/      ",
-          "     / /   / /\\ \\ /       ",
-          "    / /   / /  \\ /        ",
-          "   / /   / /    /         ",
-          "  / /   / /    /|         ",
-          "   /   / /      |         ",
-          "      / /       v         ",
-          "       /                  "
-        ]
-      ];
-
-      const pixelScale = 2; // мелкое, аккуратное зерно, близкое к масштабу на фото
+      const pixelScale = 2;
       let width = 0;
       let height = 0;
       let nw = 0;
@@ -1065,8 +1214,8 @@
       }
 
       function randomFloater(spawnEdge = true, existingList = floaters) {
-        const lines = chaoticFreehandArts[Math.floor(Math.random() * chaoticFreehandArts.length)];
-        const boxW = 230;
+        const lines = pickNeverRepeatingPattern();
+        const boxW = 235;
         const boxH = lines.length * 13;
 
         for (let attempt = 0; attempt < 24; attempt++) {
@@ -1119,19 +1268,16 @@
         for (let i = 0; i < data.length; i += 4) {
           const r = Math.random();
           if (r < 0.015) {
-            // очень редкие приглушённые беловатые пиксели, как на фото — не режут глаз
             data[i] = sr;
             data[i + 1] = sg;
             data[i + 2] = sb;
             data[i + 3] = Math.floor(8 + Math.random() * 12);
           } else if (r < 0.14) {
-            // мягкое тёплое зерно
             data[i] = wr;
             data[i + 1] = wg;
             data[i + 2] = wb;
             data[i + 3] = Math.floor(7 + Math.random() * 14);
           } else if (r < 0.28) {
-            // лёгкое затемнение
             data[i] = dr;
             data[i + 1] = dg;
             data[i + 2] = db;
@@ -1158,7 +1304,7 @@
         noiseCanvas.width = nw;
         noiseCanvas.height = nh;
         imgData = noiseCtx.createImageData(nw, nh);
-        renderSubtleFilmGrain(themePalette[currentTheme] || themePalette.wallpaper);
+        renderSubtleFilmGrain(themePalette[currentTheme] || themePalette.rust);
         buildUpwardBands();
         if (!floaters.length) {
           const initial = [];
@@ -1176,15 +1322,13 @@
       function draw() {
         frameCounter++;
         ctx.clearRect(0, 0, width, height);
-        const pal = themePalette[currentTheme] || themePalette.wallpaper;
+        const pal = themePalette[currentTheme] || themePalette.rust;
 
-        // 1. Медленное, спокойное обновление зерна (раз в 6 кадров, чтобы не мерцало слишком быстро)
         if (frameCounter % 6 === 0) {
           renderSubtleFilmGrain(pal);
         }
         drawGrainLayer();
 
-        // 2. Плотный пунктир - - - - - с дополнительными строчками по всему экрану
         ctx.font = 'bold 13px Consolas, monospace';
         ctx.textBaseline = "top";
         ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
@@ -1196,7 +1340,6 @@
           }
         }
 
-        // 3. 3 острых хаотичных фрихенд-узора без столкновений
         for (let i = 0; i < floaters.length; i++) {
           const f = floaters[i];
           f.x += f.vx;
@@ -1208,7 +1351,7 @@
             const dx = (f.x + f.w * 0.5) - (other.x + other.w * 0.5);
             const dy = (f.y + f.h * 0.5) - (other.y + other.h * 0.5);
             const dist = Math.hypot(dx, dy) || 1;
-            const minDist = 290;
+            const minDist = 295;
             if (dist < minDist) {
               const push = ((minDist - dist) / minDist) * 0.012;
               f.vx += (dx / dist) * push;
@@ -1228,7 +1371,6 @@
           });
         }
 
-        // 4. Медленный слой чередующихся полос, плывущий вверх
         const upwardSpeed = 0.14;
         const bandH = 16;
         const totalBandSpan = upwardBands.length * bandH;
@@ -1249,7 +1391,8 @@
       requestAnimationFrame(draw);
     })();
 
-    function runTvTransition(midCallback, holdMs = 120) {
+    /* Анимация выключения/включения ТВ в стиле видео [--D5C0ySHZg] — ТОЛЬКО при смене языка, темы и переходе между экранами */
+    function runTvTransition(midCallback, holdMs = 70) {
       if (isCrtAnimating) {
         midCallback();
         return;
@@ -1268,9 +1411,30 @@
           setTimeout(() => {
             crtOverlay.classList.remove("opening");
             isCrtAnimating = false;
-          }, 480);
+          }, 380);
         }, holdMs);
-      }, 450);
+      }, 360);
+    }
+
+    /* Резкое смятение табличек в сторону и замена новыми при смене года (без ТВ-анимации) */
+    function runYearSnapTransition(updateCallback) {
+      if (isYearSnapping) {
+        updateCallback();
+        return;
+      }
+      isYearSnapping = true;
+      statsArea.classList.add("snap-out");
+
+      setTimeout(() => {
+        updateCallback();
+        statsArea.classList.remove("snap-out");
+        statsArea.classList.add("snap-in-prep");
+        void statsArea.offsetWidth;
+        statsArea.classList.remove("snap-in-prep");
+        setTimeout(() => {
+          isYearSnapping = false;
+        }, 150);
+      }, 135);
     }
 
     function applyTheme(themeName) {
@@ -1287,7 +1451,7 @@
         if (chosen === currentTheme) return;
         runTvTransition(() => {
           applyTheme(chosen);
-        }, 250);
+        }, 120);
       });
     });
 
@@ -1304,6 +1468,7 @@
       showScreensBtn.textContent = t.showScreensBtn;
       document.getElementById("step3").textContent = t.step3;
       document.getElementById("mediaNote").textContent = t.mediaNote;
+      document.getElementById("privacyNote").textContent = t.privacyNote;
       document.getElementById("modalTitle").textContent = t.modalTitle;
       backBtn.textContent = t.backBtn;
       pngBtn.textContent = t.pngBtn;
@@ -1341,7 +1506,7 @@
         runTvTransition(() => {
           currentLang = nextLang;
           applyTranslations();
-        }, 500);
+        }, 160);
       });
     });
 
@@ -1402,7 +1567,7 @@
     previewBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const t = i18n[currentLang];
-      playProgress(t.loaderPreview, "PREVIEW_LAYOUT", 1600, () => {
+      playProgress(t.loaderPreview, "PREVIEW_LAYOUT", 1400, () => {
         runTvTransition(() => {
           isPreviewMode = true;
           parsedData = null;
@@ -1411,7 +1576,7 @@
           homeScreen.classList.add("hidden");
           dashboard.classList.add("visible");
           renderEmptyPreview();
-        });
+        }, 80);
       });
     });
 
@@ -1420,7 +1585,7 @@
         dashboard.classList.remove("visible");
         homeScreen.classList.remove("hidden");
         statusLine.textContent = "";
-      });
+      }, 80);
     });
 
     pngBtn.addEventListener("click", () => {
@@ -1456,11 +1621,11 @@
       reader.onload = () => {
         try {
           const json = JSON.parse(reader.result);
-          playProgress(t.loaderProc, file.name, 2200, () => {
+          playProgress(t.loaderProc, file.name, 2000, () => {
             runTvTransition(() => {
               isPreviewMode = false;
               initData(json, file.name);
-            });
+            }, 80);
           });
         } catch (err) {
           console.error(err);
@@ -1504,6 +1669,7 @@
         }
       }
 
+      /* Годы от ближнего к дальнему */
       availableYears = [...years].sort((a, b) => b - a);
       if (availableYears.includes(2026)) selectedYear = 2026;
       else if (availableYears.length) selectedYear = availableYears[0];
@@ -1528,26 +1694,45 @@
       }
     }
 
+    /* ALL_TIME левее всех, далее годы от ближнего к дальнему */
     function renderYearTabs() {
       const t = i18n[currentLang];
       yearTabs.innerHTML = "";
-      [...availableYears, "all"].forEach((yr) => {
+      const orderedTabs = ["all", ...availableYears];
+      orderedTabs.forEach((yr) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "year-btn" + (yr === selectedYear ? " active" : "");
         b.textContent = yr === "all" ? t.allTime : String(yr);
         b.addEventListener("click", () => {
           if (yr === selectedYear) return;
-          runTvTransition(() => {
+          runYearSnapTransition(() => {
             selectedYear = yr;
             renderYearTabs();
             currentStats = analyzeExport(parsedData, selectedYear);
             renderStats(currentStats);
             updateDecBanner(currentStats);
-          }, 120);
+          });
         });
         yearTabs.appendChild(b);
       });
+    }
+
+    function formatRecordDayText(dayKey, isAllTime) {
+      const t = i18n[currentLang];
+      const [yStr, mStr, dStr] = dayKey.split("-");
+      const yearNum = Number(yStr);
+      const monthIdx = Math.max(0, Math.min(11, Number(mStr) - 1));
+      const dayNum = Number(dStr);
+      const monthWord = t.monthsWords[monthIdx];
+      if (isAllTime) {
+        return currentLang === "ru"
+          ? `${yearNum} ${dayNum} ${monthWord}`
+          : `${yearNum} ${monthWord} ${dayNum}`;
+      }
+      return currentLang === "ru"
+        ? `${dayNum} ${monthWord}`
+        : `${monthWord} ${dayNum}`;
     }
 
     const stopWords = new Set([
@@ -1638,7 +1823,7 @@
 
       const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
       const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
 
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
@@ -1653,12 +1838,28 @@
       const hasPhotos = photoCount > 0;
       const hasVideos = videoMsgCount + videoFileCount > 0;
       const tags = [];
-      if (totalMsgs >= 10000) tags.push("10K+");
-      else if (totalMsgs >= 2000) tags.push("2K+");
-      if (voiceCount > 0) tags.push(`VOICE:${voiceCount}`);
-      if (videoMsgCount > 0) tags.push(`ROUND:${videoMsgCount}`);
-      if (stickerCount > 0) tags.push(`STICKER:${stickerCount}`);
-      if (!tags.length) tags.push("LOG");
+      if (totalMsgs >= 10000) tags.push(currentLang === "ru" ? "10 000+ сообщений" : "10,000+ messages");
+      else if (totalMsgs >= 2000) tags.push(currentLang === "ru" ? "2 000+ сообщений" : "2,000+ messages");
+
+      if (voiceCount > 0) {
+        tags.push(currentLang === "ru" ? `Голосовых: ${voiceCount}` : `Voice messages: ${voiceCount}`);
+      }
+      if (videoMsgCount > 0) {
+        tags.push(currentLang === "ru" ? `Кружочков: ${videoMsgCount}` : `Video messages: ${videoMsgCount}`);
+      }
+      if (stickerCount > 0) {
+        tags.push(currentLang === "ru" ? `Стикеров: ${stickerCount}` : `Stickers: ${stickerCount}`);
+      }
+      if (hasPhotos) {
+        tags.push(currentLang === "ru" ? `Фото: ${photoCount}` : `Photos: ${photoCount}`);
+      }
+      if (hasVideos) {
+        const vidTotal = videoMsgCount + videoFileCount;
+        tags.push(currentLang === "ru" ? `Видео: ${vidTotal}` : `Videos: ${vidTotal}`);
+      }
+      if (!tags.length) {
+        tags.push(currentLang === "ru" ? "Активность зафиксирована" : "Activity log");
+      }
 
       return {
         targetYear,
@@ -1692,25 +1893,27 @@
       const t = i18n[currentLang];
       document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
       const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
-      document.getElementById("subTotalMsgs").textContent = `~${perDay} / day · ${s.avgLen} ch`;
+      document.getElementById("subTotalMsgs").textContent = `~${perDay} ${t.perDaySuffix} · ${s.avgLen} ${t.charsWord}`;
 
       document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
       document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
 
       document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
-      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")}`;
+      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`;
 
+      /* Без аббревиатур V / S / P / VD */
       if (s.hasPhotos || s.hasVideos) {
         const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
         document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        const parts = [`V:${s.voiceCount}`, `S:${s.stickerCount}`];
-        if (s.hasPhotos) parts.push(`P:${s.photoCount}`);
-        if (s.hasVideos) parts.push(`VD:${s.videoMsgCount + s.videoFileCount}`);
-        document.getElementById("subMedia").textContent = parts.join(" · ");
+        document.getElementById("subMedia").textContent = currentLang === "ru"
+          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
+          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
       } else {
         const sum = s.voiceCount + s.stickerCount;
         document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = `V:${s.voiceCount} · S:${s.stickerCount}`;
+        document.getElementById("subMedia").textContent = currentLang === "ru"
+          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
+          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
       }
 
       const ul = document.getElementById("topChatsList");
@@ -1724,7 +1927,7 @@
             <span class="chat-name">${escapeHtml(name)}</span>
             <span class="chat-tag">${info.type}</span>
           </div>
-          <span class="chat-num">${info.count.toLocaleString("ru-RU")}</span>
+          <span class="chat-num">${info.count.toLocaleString("ru-RU")} ${t.msgsWord}</span>
         `;
         ul.appendChild(li);
       });
@@ -1739,7 +1942,7 @@
       });
 
       document.getElementById("valBestDay").textContent = s.bestDay
-        ? `${s.bestDay.day} (${s.bestDay.count.toLocaleString("ru-RU")})`
+        ? `${formatRecordDayText(s.bestDay.day, s.targetYear === "all")} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
         : t.noData;
 
       const wEl = document.getElementById("wordChips");
@@ -1771,7 +1974,7 @@
         const pct = Math.max(2, Math.round((val / maxH) * 100));
         const col = document.createElement("div");
         col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val}`;
+        col.title = `${String(h).padStart(2, "0")}:00 — ${val} ${t.msgsWord}`;
         col.innerHTML = `
           <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
           <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
@@ -1833,65 +2036,143 @@
       statusLine.textContent = t.previewBtn;
     }
 
+    /* Статичный фон в стиле страницы, год периода, топ-5 слов и топ-3 эмодзи на PNG */
     function exportPng(s) {
+      const t = i18n[currentLang];
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#0c0906";
+      const isRust = currentTheme === "rust";
+      ctx.fillStyle = isRust ? "#0c0906" : "#07080a";
       ctx.fillRect(0, 0, 1080, 1350);
-      ctx.strokeStyle = "#8a6d3b";
+
+      // Статичный пунктирный фон и полосы без анимации
+      ctx.font = "bold 13px Consolas, monospace";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
+      for (let y = 0; y < 1350; y += 10) {
+        if (Math.floor(y / 16) % 2 === 0) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+          ctx.fillRect(0, y, 1080, 16);
+        }
+        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
+        for (let x = 0; x < 1080; x += 16) {
+          ctx.fillText("-", x, y);
+        }
+      }
+
+      // Статичный узор сбоку
+      ctx.font = "11px Consolas, monospace";
+      ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.16)" : "rgba(150, 158, 172, 0.16)";
+      nonRepeatingPatternPool[3].forEach((ln, idx) => {
+        ctx.fillText(ln, 760, 105 + idx * 13);
+      });
+
+      ctx.strokeStyle = isRust ? "rgba(212, 166, 98, 0.45)" : "rgba(172, 180, 196, 0.38)";
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, 1008, 1278);
 
-      ctx.fillStyle = "#c4934b";
-      ctx.font = "bold 24px monospace";
-      ctx.fillText(`//telegram_wrapped // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 104);
+      const yearLabel = s.targetYear === "all"
+        ? t.allTime
+        : (currentLang === "ru" ? `${s.targetYear} ГОД` : `YEAR ${s.targetYear}`);
 
-      ctx.fillStyle = "#d4be95";
-      ctx.font = "bold 54px monospace";
-      ctx.fillText("TG WRAPPED", 76, 170);
+      ctx.fillStyle = isRust ? "#c4934b" : "#9198a6";
+      ctx.font = "bold 22px monospace";
+      ctx.fillText(`//telegram_wrapped // ${yearLabel}`, 76, 86);
 
+      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
+      ctx.font = "bold 50px monospace";
+      ctx.fillText(`TG WRAPPED · ${yearLabel}`, 76, 144);
+
+      const totalMedia = s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount;
       const blocks = [
-        [i18n[currentLang].lblTotalMsgs, s.totalMsgs.toLocaleString("ru-RU")],
-        [i18n[currentLang].lblActiveChats, String(s.activeChats)],
-        [i18n[currentLang].lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
-        [i18n[currentLang].lblMedia, String(s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount)]
+        [t.lblTotalMsgs, `${s.totalMsgs.toLocaleString("ru-RU")}`],
+        [t.lblActiveChats, String(s.activeChats)],
+        [t.lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
+        [t.lblMedia, String(totalMedia)]
       ];
 
       blocks.forEach(([label, val], i) => {
         const x = 76 + (i % 2) * 474;
-        const y = 228 + Math.floor(i / 2) * 186;
-        ctx.fillStyle = "#16110c";
-        ctx.fillRect(x, y, 444, 156);
-        ctx.strokeStyle = "#33281b";
+        const y = 192 + Math.floor(i / 2) * 164;
+        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
+        ctx.fillRect(x, y, 444, 142);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
         ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 444, 156);
+        ctx.strokeRect(x, y, 444, 142);
 
-        ctx.fillStyle = "#7d6c50";
-        ctx.font = "20px monospace";
-        ctx.fillText(label, x + 24, y + 48);
-        ctx.fillStyle = "#d4be95";
-        ctx.font = "bold 46px monospace";
-        ctx.fillText(val, x + 24, y + 116);
+        ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
+        ctx.font = "18px monospace";
+        ctx.fillText(label, x + 22, y + 24);
+        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
+        ctx.font = "bold 40px monospace";
+        ctx.fillText(val, x + 22, y + 66);
       });
 
       s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 720 + idx * 78;
-        ctx.fillStyle = "#16110c";
-        ctx.fillRect(76, y - 42, 928, 62);
-        ctx.fillStyle = "#d4be95";
-        ctx.font = "bold 26px monospace";
-        const shortN = name.length > 32 ? name.slice(0, 32) + "..." : name;
-        ctx.fillText(`#${idx + 1} ${shortN}`, 98, y);
-        ctx.fillStyle = "#a8916b";
-        ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
+        const y = 556 + idx * 66;
+        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
+        ctx.fillRect(76, y, 928, 54);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(76, y, 928, 54);
+
+        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
+        ctx.font = "bold 22px monospace";
+        const shortN = name.length > 30 ? name.slice(0, 30) + "..." : name;
+        ctx.fillText(`#${idx + 1} ${shortN} [${info.type}]`, 96, y + 16);
+
+        ctx.fillStyle = isRust ? "#a8916b" : "#969da8";
+        ctx.fillText(`${info.count.toLocaleString("ru-RU")} ${t.msgsWord}`, 730, y + 16);
       });
 
-      ctx.fillStyle = "#7d6c50";
-      ctx.font = "20px monospace";
-      ctx.fillText("LOCAL_MODE // tg: @slashkilled", 76, 1245);
+      // Топ-5 слов и топ-3 эмодзи
+      const extrasY = 922;
+      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
+      ctx.fillRect(76, extrasY, 560, 250);
+      ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
+      ctx.strokeRect(76, extrasY, 560, 250);
+
+      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText(currentLang === "ru" ? "ТОП-5 СЛОВ" : "TOP-5 WORDS", 98, extrasY + 22);
+
+      const top5Words = s.topWords.slice(0, 5);
+      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
+      ctx.font = "21px monospace";
+      if (top5Words.length) {
+        top5Words.forEach(([w, c], idx) => {
+          ctx.fillText(`${idx + 1}. ${w} — ${c}`, 98, extrasY + 62 + idx * 36);
+        });
+      } else {
+        ctx.fillText(t.noData, 98, extrasY + 66);
+      }
+
+      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
+      ctx.fillRect(656, extrasY, 348, 250);
+      ctx.strokeRect(656, extrasY, 348, 250);
+
+      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText(currentLang === "ru" ? "ТОП-3 ЭМОДЗИ" : "TOP-3 EMOJI", 678, extrasY + 22);
+
+      const top3Emojis = s.topEmojis.slice(0, 3);
+      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
+      ctx.font = "24px monospace";
+      if (top3Emojis.length) {
+        top3Emojis.forEach(([em, c], idx) => {
+          ctx.fillText(`${idx + 1}. ${em}  ×${c}`, 678, extrasY + 68 + idx * 48);
+        });
+      } else {
+        ctx.font = "21px monospace";
+        ctx.fillText(t.noEmoji, 678, extrasY + 68);
+      }
+
+      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
+      ctx.font = "19px monospace";
+      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, 76, 1245);
 
       const link = document.createElement("a");
       link.download = `tg-wrapped-${s.targetYear}.png`;
