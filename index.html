@@ -213,7 +213,6 @@
       margin-bottom: 18px;
     }
 
-    /* Центральная анимация загрузки после выбора файла */
     .loader-overlay {
       position: fixed;
       inset: 0;
@@ -287,7 +286,6 @@
       transition: width 2.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Экран Wrapped */
     #dashboard {
       display: none;
       opacity: 0;
@@ -320,7 +318,6 @@
       display: flex;
     }
 
-    /* Статичное верхнее меню годов */
     .controls-bar {
       position: sticky;
       top: 12px;
@@ -328,74 +325,3 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(17, 19, 28, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-    }
-
-    .controls-left {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .year-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .year-btn {
-      padding: 6px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.14s ease;
-    }
-
-    .year-btn.active {
-      background: rgba(0, 240, 181, 0.14);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* Резкий переход табличек при смене года */
-    #statsSwapContainer {
-      will-change: transform, opacity;
-    }
-
-    .swap-out {
-      animation: snapOutLeft 0.17s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-    }
-
-    .swap-in {
-      animation: snapInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes snapOutLeft {
-      0% { opacity: 1; transform: translateX(0) skewX(0deg); }
-      100% { opacity: 0; transform: translateX(-68px) skewX(-2deg); }
-    }
-
-    @keyframes snapInRight {
-      0% { opacity: 0; transform: translateX(72px) skewX(2deg); }
-      100% { opacity: 1; transform: translateX(0) skewX(0deg); }
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
