@@ -18,7 +18,9 @@
       --soft: #a8916b;
       --accent: #c4934b;
       --local-green: #58b970;
-      --beam: #e2c792;
+      --flare-core: #ffffff;
+      --flare-tint: rgba(196, 178, 255, 0.52);
+      --flare-warm: rgba(235, 195, 130, 0.28);
     }
 
     [data-theme="gray"] {
@@ -33,7 +35,9 @@
       --soft: #969da8;
       --accent: #9198a6;
       --local-green: #58b970;
-      --beam: #dce2ec;
+      --flare-core: #ffffff;
+      --flare-tint: rgba(182, 198, 255, 0.48);
+      --flare-warm: rgba(205, 215, 235, 0.24);
     }
 
     * { box-sizing: border-box; }
@@ -59,70 +63,118 @@
       pointer-events: none;
     }
 
-    /* Эффект выключения / включения старого ТВ в стиле референса (только язык, тема, переход экран/врап) */
+    /* Мягкий звёздный блик выключения / включения (только смена языка, темы и переход между экранами) */
     .crt-shut-overlay {
       position: fixed;
       inset: 0;
       z-index: 80;
       pointer-events: none;
       opacity: 0;
-      background: #030304;
+      background: #020204;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
-    .crt-beam {
-      width: 100%;
-      height: 2px;
-      background: var(--beam);
-      box-shadow: 0 0 10px var(--beam), 0 0 28px rgba(220, 195, 145, 0.45);
-      transform: scaleX(0) scaleY(1);
+    .crt-star {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       opacity: 0;
+      transform: scale(0.2);
+      filter: blur(2px);
+    }
+
+    /* Горизонтальный и вертикальный лучи звезды */
+    .crt-star::before {
+      content: "";
+      position: absolute;
+      width: 130vw;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        var(--flare-core) 0%,
+        var(--flare-core) 12%,
+        var(--flare-tint) 38%,
+        transparent 76%
+      );
+      box-shadow: 0 0 28px var(--flare-tint);
+    }
+
+    .crt-star::after {
+      content: "";
+      position: absolute;
+      width: 44px;
+      height: 54vh;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        var(--flare-core) 0%,
+        var(--flare-tint) 35%,
+        transparent 75%
+      );
+    }
+
+    .crt-halo {
+      position: absolute;
+      width: 340px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        var(--flare-core) 0%,
+        var(--flare-tint) 28%,
+        var(--flare-warm) 52%,
+        transparent 75%
+      );
+      filter: blur(10px);
     }
 
     .crt-shut-overlay.closing {
       opacity: 1;
-      animation: tvPowerOffBg 0.36s cubic-bezier(0.85, 0, 1, 1) forwards;
+      animation: starBgClose 0.44s cubic-bezier(0.75, 0, 0.9, 1) forwards;
     }
 
-    .crt-shut-overlay.closing .crt-beam {
-      opacity: 1;
-      animation: tvPowerOffBeam 0.36s cubic-bezier(0.85, 0, 1, 1) forwards;
+    .crt-shut-overlay.closing .crt-star {
+      animation: starBeamClose 0.44s cubic-bezier(0.75, 0, 0.9, 1) forwards;
     }
 
     .crt-shut-overlay.opening {
       opacity: 1;
-      animation: tvPowerOnBg 0.38s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+      animation: starBgOpen 0.46s cubic-bezier(0.14, 0.85, 0.25, 1) forwards;
     }
 
-    .crt-shut-overlay.opening .crt-beam {
-      opacity: 1;
-      animation: tvPowerOnBeam 0.38s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+    .crt-shut-overlay.opening .crt-star {
+      animation: starBeamOpen 0.46s cubic-bezier(0.14, 0.85, 0.25, 1) forwards;
     }
 
-    @keyframes tvPowerOffBg {
-      0% { background: rgba(3, 3, 4, 0); }
-      68% { background: rgba(3, 3, 4, 0.94); }
-      100% { background: rgba(3, 3, 4, 1); }
+    @keyframes starBgClose {
+      0% { background: rgba(2, 2, 4, 0); }
+      58% { background: rgba(2, 2, 4, 0.92); }
+      100% { background: rgba(2, 2, 4, 1); }
     }
 
-    @keyframes tvPowerOffBeam {
-      0% { transform: scaleX(0.02) scaleY(260); opacity: 0.15; }
-      68% { transform: scaleX(1) scaleY(1.1); opacity: 1; }
-      88% { transform: scaleX(0.32) scaleY(1); opacity: 1; }
-      100% { transform: scaleX(0) scaleY(0.4); opacity: 0; }
+    @keyframes starBeamClose {
+      0% { opacity: 0.15; transform: scale(2.8, 2.2); filter: blur(12px); }
+      55% { opacity: 1; transform: scale(1.15, 0.72); filter: blur(1.5px); }
+      82% { opacity: 1; transform: scale(0.55, 0.35); filter: blur(1px); }
+      100% { opacity: 0; transform: scale(0.04, 0.04); filter: blur(0px); }
     }
 
-    @keyframes tvPowerOnBg {
-      0% { background: rgba(3, 3, 4, 1); }
-      100% { background: rgba(3, 3, 4, 0); }
+    @keyframes starBgOpen {
+      0% { background: rgba(2, 2, 4, 1); }
+      100% { background: rgba(2, 2, 4, 0); }
     }
 
-    @keyframes tvPowerOnBeam {
-      0% { transform: scaleX(0) scaleY(0.6); opacity: 1; }
-      22% { transform: scaleX(1) scaleY(1.1); opacity: 1; }
-      100% { transform: scaleX(1) scaleY(260); opacity: 0; }
+    @keyframes starBeamOpen {
+      0% { opacity: 1; transform: scale(0.06, 0.06); filter: blur(0px); }
+      28% { opacity: 1; transform: scale(1.1, 0.78); filter: blur(1.5px); }
+      100% { opacity: 0; transform: scale(2.9, 2.4); filter: blur(14px); }
     }
 
     .wrap {
@@ -552,7 +604,6 @@
       font-weight: 700;
     }
 
-    /* Резкое смятение табличек в сторону и замена новыми при смене года */
     #statsArea {
       transition: transform 0.14s cubic-bezier(0.85, 0, 1, 1), opacity 0.12s ease;
       will-change: transform, opacity;
@@ -744,7 +795,9 @@
   <canvas id="bgCanvas"></canvas>
 
   <div class="crt-shut-overlay" id="crtOverlay" aria-hidden="true">
-    <div class="crt-beam"></div>
+    <div class="crt-star">
+      <div class="crt-halo"></div>
+    </div>
   </div>
 
   <div class="loader-box-wrap" id="loaderWrap" aria-hidden="true">
@@ -1057,7 +1110,6 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* Никогда не повторяющиеся острые фрихенд-узоры + биоинженерные шипастые/нитевидные эскизы */
     const nonRepeatingPatternPool = [
       [
         "              /           ",
@@ -1391,8 +1443,7 @@
       requestAnimationFrame(draw);
     })();
 
-    /* Анимация выключения/включения ТВ в стиле видео [--D5C0ySHZg] — ТОЛЬКО при смене языка, темы и переходе между экранами */
-    function runTvTransition(midCallback, holdMs = 70) {
+    function runTvTransition(midCallback, holdMs = 75) {
       if (isCrtAnimating) {
         midCallback();
         return;
@@ -1411,12 +1462,11 @@
           setTimeout(() => {
             crtOverlay.classList.remove("opening");
             isCrtAnimating = false;
-          }, 380);
+          }, 460);
         }, holdMs);
-      }, 360);
+      }, 440);
     }
 
-    /* Резкое смятение табличек в сторону и замена новыми при смене года (без ТВ-анимации) */
     function runYearSnapTransition(updateCallback) {
       if (isYearSnapping) {
         updateCallback();
@@ -1669,7 +1719,6 @@
         }
       }
 
-      /* Годы от ближнего к дальнему */
       availableYears = [...years].sort((a, b) => b - a);
       if (availableYears.includes(2026)) selectedYear = 2026;
       else if (availableYears.length) selectedYear = availableYears[0];
@@ -1694,7 +1743,6 @@
       }
     }
 
-    /* ALL_TIME левее всех, далее годы от ближнего к дальнему */
     function renderYearTabs() {
       const t = i18n[currentLang];
       yearTabs.innerHTML = "";
@@ -1901,7 +1949,6 @@
       document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
       document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`;
 
-      /* Без аббревиатур V / S / P / VD */
       if (s.hasPhotos || s.hasVideos) {
         const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
         document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
@@ -2036,7 +2083,6 @@
       statusLine.textContent = t.previewBtn;
     }
 
-    /* Статичный фон в стиле страницы, год периода, топ-5 слов и топ-3 эмодзи на PNG */
     function exportPng(s) {
       const t = i18n[currentLang];
       const canvas = document.createElement("canvas");
@@ -2048,10 +2094,8 @@
       ctx.fillStyle = isRust ? "#0c0906" : "#07080a";
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // Статичный пунктирный фон и полосы без анимации
       ctx.font = "bold 13px Consolas, monospace";
       ctx.textBaseline = "top";
-      ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
       for (let y = 0; y < 1350; y += 10) {
         if (Math.floor(y / 16) % 2 === 0) {
           ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -2063,7 +2107,6 @@
         }
       }
 
-      // Статичный узор сбоку
       ctx.font = "11px Consolas, monospace";
       ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.16)" : "rgba(150, 158, 172, 0.16)";
       nonRepeatingPatternPool[3].forEach((ln, idx) => {
@@ -2128,7 +2171,6 @@
         ctx.fillText(`${info.count.toLocaleString("ru-RU")} ${t.msgsWord}`, 730, y + 16);
       });
 
-      // Топ-5 слов и топ-3 эмодзи
       const extrasY = 922;
       ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
       ctx.fillRect(76, extrasY, 560, 250);
