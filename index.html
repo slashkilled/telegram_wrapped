@@ -3,82 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TG WRAPPED // Локальные итоги Telegram</title>
+  <title>TG_WRAPPED.EXE // ASCII TERMINAL EDITION</title>
   <style>
     :root {
-      --bg: #08090d;
-      --surface: #11131c;
-      --surface-2: #181b28;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-hi: rgba(0, 240, 181, 0.45);
-      --text: #eef1ff;
-      --muted: #848ca8;
-      --accent: #00f0b5;
-      --accent-2: #7c5cff;
-      --accent-3: #ff3e9d;
-      --warn: #ffbe3d;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --bg: #070706;
+      --panel: rgba(13, 13, 11, 0.9);
+      --panel-2: rgba(22, 21, 17, 0.92);
+      --line: #28261e;
+      --line-hi: #6e6442;
+      --fg: #d8d1b8;
+      --dim: #7b7560;
+      --amber: #c9a85c;
+      --phosphor: #9eb36b;
+      --alert: #d47a4a;
+      --mono: "Courier New", Consolas, Menlo, Monaco, monospace;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: var(--sans);
-      color: var(--text);
+      font-family: var(--mono);
+      color: var(--fg);
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 14%, rgba(0, 240, 181, 0.12), transparent 36%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       min-height: 100vh;
-      padding: 28px 16px 84px;
+      padding: 24px 14px 80px;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Фоновый ASCII-арт в стиле референса + CRT scanlines */
+    #asciiBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    .crt-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.34) 3px,
+        rgba(0, 0, 0, 0.34) 4px
+      );
     }
 
     .wrap {
-      max-width: 1080px;
+      position: relative;
+      z-index: 2;
+      max-width: 1060px;
       margin: 0 auto;
     }
 
-    .topbar {
+    .sys-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 32px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
+      padding: 10px 14px;
+      margin-bottom: 26px;
+      background: var(--panel);
+      border: 1px solid var(--line);
       font-size: 12px;
-      color: var(--muted);
+      color: var(--dim);
     }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(0, 240, 181, 0.08);
-      border: 1px solid rgba(0, 240, 181, 0.28);
-      color: var(--accent);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+    .sys-tag {
+      color: var(--phosphor);
     }
 
     #homeScreen {
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
     #homeScreen.hidden {
@@ -86,56 +91,69 @@
     }
 
     .hero {
-      text-align: center;
-      margin-bottom: 28px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 24px 20px;
+      margin-bottom: 18px;
+    }
+
+    .ascii-header {
+      margin: 0 0 12px;
+      font-size: clamp(10px, 1.8vw, 15px);
+      line-height: 1.15;
+      color: var(--amber);
+      white-space: pre;
+      overflow-x: auto;
     }
 
     h1 {
-      margin: 0 0 12px;
-      font-size: clamp(32px, 6vw, 56px);
-      line-height: 1.04;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #ffffff 30%, #9fb3ff 70%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0 0 10px;
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--fg);
     }
 
     .subtitle {
-      margin: 0 auto;
-      max-width: 640px;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.55;
+      margin: 0;
+      max-width: 720px;
+      color: var(--dim);
+      font-size: 13px;
+      line-height: 1.6;
     }
 
     .dropzone {
-      max-width: 720px;
-      margin: 26px auto 16px;
-      padding: 36px 24px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, rgba(24, 27, 40, 0.9), rgba(17, 19, 28, 0.95));
-      border: 1.5px dashed rgba(124, 92, 255, 0.5);
+      margin: 0 auto 16px;
+      padding: 28px 20px;
+      background: var(--panel);
+      border: 1px dashed var(--line-hi);
       text-align: center;
       cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 14px 40px rgba(0, 240, 181, 0.08);
+      border-color: var(--amber);
+      background: rgba(24, 22, 17, 0.96);
+    }
+
+    .dz-ascii {
+      font-size: 12px;
+      color: var(--amber);
+      margin-bottom: 8px;
     }
 
     .dz-title {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 700;
       margin-bottom: 6px;
+      color: var(--fg);
     }
 
     .dz-hint {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 18px;
+      color: var(--dim);
+      font-size: 12px;
+      margin-bottom: 16px;
     }
 
     .actions-row {
@@ -146,45 +164,47 @@
     }
 
     .btn {
-      padding: 11px 18px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-weight: 600;
-      font-size: 14px;
+      padding: 9px 15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: var(--panel-2);
+      color: var(--fg);
+      border: 1px solid var(--line-hi);
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: 0.12s ease;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-2), #5438dc);
-      color: #fff;
+    .btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: #1c1912;
     }
 
-    .btn-primary:hover { filter: brightness(1.1); }
-
-    .btn-ghost {
-      background: var(--surface-2);
-      border-color: var(--border);
-      color: var(--text);
+    .btn-accent {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
     }
 
-    .btn-ghost:hover { border-color: var(--border-hi); }
+    .btn-accent:hover {
+      background: rgba(158, 179, 107, 0.12);
+      color: #c7dc90;
+    }
 
     .how-to {
-      max-width: 720px;
-      margin: 0 auto 22px;
-      background: rgba(17, 19, 28, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
       padding: 14px 16px;
-      font-size: 13px;
-      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--dim);
     }
 
     .how-to summary {
       cursor: pointer;
-      color: var(--text);
-      font-weight: 600;
+      color: var(--amber);
+      font-weight: 700;
     }
 
     .how-to ol {
@@ -196,23 +216,22 @@
     .tip-note {
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(124, 92, 255, 0.1);
-      border: 1px solid rgba(124, 92, 255, 0.28);
-      color: #d7ceff;
-      font-size: 12.5px;
-      line-height: 1.5;
+      border-left: 2px solid var(--phosphor);
+      background: rgba(158, 179, 107, 0.06);
+      color: var(--fg);
+      font-size: 12px;
+      line-height: 1.55;
     }
 
     .status {
       text-align: center;
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--accent);
-      min-height: 22px;
-      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--phosphor);
+      min-height: 20px;
+      margin-bottom: 14px;
     }
 
+    /* Центральный терминальный оверлей загрузки */
     .loader-overlay {
       position: fixed;
       inset: 0;
@@ -220,10 +239,10 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(8, 9, 13, 0.86);
-      backdrop-filter: blur(10px);
+      background: rgba(5, 5, 4, 0.88);
+      backdrop-filter: blur(4px);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     .loader-overlay.active {
@@ -232,65 +251,48 @@
     }
 
     .loader-box {
-      width: min(92vw, 380px);
-      padding: 32px 26px;
-      border-radius: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 240, 181, 0.12);
-      text-align: center;
+      width: min(92vw, 420px);
+      padding: 24px 20px;
+      background: var(--bg);
+      border: 1px solid var(--amber);
+      text-align: left;
     }
 
-    .spinner-ring {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      background: conic-gradient(var(--accent) 0deg, var(--accent-2) 210deg, rgba(255, 255, 255, 0.08) 210deg);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-      animation: spinRing 0.95s linear infinite;
-    }
-
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
+    .loader-top {
+      color: var(--dim);
+      font-size: 11px;
+      margin-bottom: 12px;
     }
 
     .loader-title {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 700;
+      color: var(--amber);
       margin-bottom: 6px;
     }
 
     .loader-sub {
-      font-family: var(--mono);
       font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 16px;
+      color: var(--phosphor);
+      margin-bottom: 14px;
     }
 
-    .loader-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface-2);
+    .ascii-bar-wrap {
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--fg);
       overflow: hidden;
+      white-space: nowrap;
     }
 
-    .loader-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      transition: width 2.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
+    /* Дашборд итогов */
     #dashboard {
       display: none;
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
     #dashboard.visible {
@@ -304,14 +306,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      background: rgba(255, 190, 61, 0.1);
-      border: 1px solid rgba(255, 190, 61, 0.4);
-      color: #ffe29e;
-      font-size: 13.5px;
-      line-height: 1.45;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: rgba(212, 122, 74, 0.09);
+      border: 1px solid var(--alert);
+      color: #e8b392;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .pre-december-banner.show {
@@ -320,51 +321,47 @@
 
     .controls-bar {
       position: sticky;
-      top: 12px;
+      top: 10px;
       z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(17, 19, 28, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
+      gap: 10px;
+      background: rgba(12, 12, 10, 0.95);
+      border: 1px solid var(--line-hi);
+      padding: 10px 14px;
+      margin-bottom: 16px;
     }
 
     .controls-left {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .year-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .year-btn {
-      padding: 6px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
+      padding: 6px 10px;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 12px;
+      background: var(--panel-2);
+      color: var(--dim);
+      border: 1px solid var(--line);
       cursor: pointer;
-      transition: 0.14s ease;
     }
 
     .year-btn.active {
-      background: rgba(0, 240, 181, 0.14);
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--amber);
+      color: var(--amber);
       font-weight: 700;
+      background: rgba(201, 168, 92, 0.12);
     }
 
     #statsSwapContainer {
@@ -372,152 +369,147 @@
     }
 
     .swap-out {
-      animation: snapOutLeft 0.17s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+      animation: snapOutLeft 0.16s cubic-bezier(0.7, 0, 0.84, 0) forwards;
     }
 
     .swap-in {
-      animation: snapInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: snapInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes snapOutLeft {
-      0% { opacity: 1; transform: translateX(0) skewX(0deg); }
-      100% { opacity: 0; transform: translateX(-68px) skewX(-2deg); }
+      0% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateX(-64px); }
     }
 
     @keyframes snapInRight {
-      0% { opacity: 0; transform: translateX(72px) skewX(2deg); }
-      100% { opacity: 1; transform: translateX(0) skewX(0deg); }
+      0% { opacity: 0; transform: translateX(68px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
 
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 16px;
     }
 
     .card-label {
-      font-family: var(--mono);
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      letter-spacing: 0.06em;
+      color: var(--amber);
       margin-bottom: 8px;
     }
 
     .big-num {
-      font-size: 34px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.15;
     }
 
     .sub-num {
       margin-top: 6px;
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 12px;
+      color: var(--dim);
+      line-height: 1.45;
     }
 
     .list {
       list-style: none;
-      margin: 12px 0 0;
+      margin: 10px 0 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
     .list-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      font-size: 14px;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
     }
 
     .row-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
     .rank {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
+      color: var(--dim);
+      font-size: 11px;
     }
 
     .chat-name {
-      font-weight: 600;
+      font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .tag-type {
-      font-family: var(--mono);
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
+      padding: 1px 5px;
+      border: 1px solid var(--line);
+      color: var(--dim);
       flex-shrink: 0;
     }
 
     .row-val {
-      font-family: var(--mono);
+      color: var(--phosphor);
       font-weight: 700;
-      color: var(--accent);
       white-space: nowrap;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
+      padding: 5px 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--fg);
     }
 
     .chip.vibe {
-      border-color: rgba(124, 92, 255, 0.45);
-      background: rgba(124, 92, 255, 0.12);
+      border-color: var(--line-hi);
+      color: var(--amber);
     }
 
     .bars {
       display: grid;
       grid-template-columns: repeat(24, 1fr);
       align-items: end;
-      gap: 4px;
-      height: 155px;
-      margin-top: 16px;
-      padding-top: 10px;
-      border-bottom: 1px solid var(--border);
+      gap: 3px;
+      height: 150px;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-bottom: 1px solid var(--line);
     }
 
     .bar-col {
@@ -531,109 +523,114 @@
     .bar {
       width: 100%;
       min-height: 3px;
-      border-radius: 5px 5px 0 0;
-      background: linear-gradient(180deg, var(--accent), var(--accent-2));
-      transition: height 0.25s ease;
+      background: var(--line-hi);
+      transition: height 0.2s ease;
     }
 
     .bar.peak {
-      background: linear-gradient(180deg, var(--accent-3), #ff8a00);
-      box-shadow: 0 0 12px rgba(255, 62, 157, 0.45);
+      background: var(--amber);
     }
 
     .bar-lbl {
-      font-family: var(--mono);
       font-size: 10px;
-      color: var(--muted);
-      margin-top: 6px;
+      color: var(--dim);
+      margin-top: 5px;
       height: 12px;
     }
 
     .months {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
     }
 
     .m-card {
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 10px 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      padding: 8px 6px;
       text-align: center;
-      border: 1px solid transparent;
     }
 
     .m-card.best {
-      border-color: rgba(0, 240, 181, 0.45);
+      border-color: var(--phosphor);
     }
 
     .m-name {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
+      font-size: 10px;
+      color: var(--dim);
     }
 
     .m-val {
-      margin-top: 4px;
-      font-size: 15px;
+      margin-top: 3px;
+      font-size: 13px;
       font-weight: 700;
+      color: var(--fg);
     }
 
     footer {
-      margin-top: 42px;
+      margin-top: 34px;
       text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
     }
   </style>
 </head>
 <body>
+  <canvas id="asciiBg"></canvas>
+  <div class="crt-scanlines"></div>
+
   <div class="loader-overlay" id="loaderOverlay" aria-hidden="true">
     <div class="loader-box">
-      <div class="spinner-ring"></div>
-      <div class="loader-title" id="loaderTitle">Собираем итоги...</div>
-      <div class="loader-sub" id="loaderSub">Обрабатываем JSON локально</div>
-      <div class="loader-track">
-        <div class="loader-fill" id="loaderFill"></div>
-      </div>
+      <div class="loader-top">+----------------------------------------+</div>
+      <div class="loader-title" id="loaderTitle">>>> PARSING_EXPORT.JSON</div>
+      <div class="loader-sub" id="loaderSub">[LOCAL_MEMORY_ONLY]</div>
+      <div class="ascii-bar-wrap" id="asciiProgress">[....................] 0%</div>
+      <div class="loader-top" style="margin-top: 12px; margin-bottom: 0;">+----------------------------------------+</div>
     </div>
   </div>
 
   <div class="wrap">
-    <div class="topbar">
-      <div class="pill"><span class="dot"></span> 100% CLIENT-SIDE // ДАННЫЕ НЕ ПОКИДАЮТ БРАУЗЕР</div>
-      <div>TG WRAPPED // GITHUB PAGES EDITION</div>
+    <div class="sys-bar">
+      <div><span class="sys-tag">[LOCAL_MODE]</span> NO_SERVER // ZERO_UPLOAD</div>
+      <div>TTY: /DEV/TG_WRAPPED // ARCH: LEGACY_ASCII</div>
     </div>
 
     <div id="homeScreen">
       <div class="hero">
-        <h1>Итоги твоего Telegram</h1>
+        <pre class="ascii-header">
+  ████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
+  ╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
+     ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
+     ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
+     ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
+     ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
+        <h1>// TG_WRAPPED // ИТОГИ АККАУНТА</h1>
         <p class="subtitle">
-          Загрузи <code>result.json</code> из экспорта Telegram Desktop — после короткой анимации откроются твои главные чаты, пиковые часы, слова и карточка итогов.
+          Загрузи <code>result.json</code> из Telegram Desktop. Скрипт разберёт переписки прямо в браузере, прогонит анимацию чтения и выведет отчёт в символьном терминальном виде.
         </p>
       </div>
 
       <div class="dropzone" id="dropzone">
-        <div class="dz-title">Перетащи сюда файл <code>result.json</code></div>
-        <div class="dz-hint">Обработка идёт локально в браузере без отправки на сервер</div>
+        <div class="dz-ascii">[ DROP_ZONE: result.json ]</div>
+        <div class="dz-title">Перетащи сюда <code>result.json</code></div>
+        <div class="dz-hint">Данные остаются локально в памяти браузера</div>
         <div class="actions-row">
-          <button class="btn btn-primary" type="button" id="pickBtn">Выбрать result.json</button>
-          <button class="btn btn-ghost" type="button" id="demoBtn">Посмотреть демо</button>
+          <button class="btn btn-accent" type="button" id="pickBtn">[ ВЫБРАТЬ FILE ]</button>
+          <button class="btn" type="button" id="demoBtn">[ ЗАПУСТИТЬ DEMO ]</button>
         </div>
         <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
       </div>
 
       <details class="how-to" open>
-        <summary>Как выгрузить result.json из Telegram Desktop?</summary>
+        <summary>[?] КАК ВЫГРУЗИТЬ result.json ИЗ TELEGRAM DESKTOP</summary>
         <ol>
-          <li>Открой <b>Telegram Desktop</b> → <b>Настройки</b> → <b>Продвинутые настройки</b> → <b>Экспорт данных из Telegram</b>.</li>
-          <li>Внизу выбери формат <b>Машиночитаемый JSON</b> и настрой типы данных под себя.</li>
-          <li>Нажми <b>Экспортировать</b> и дождись создания файла <code>result.json</code>.</li>
+          <li>Открой <b>Telegram Desktop</b> -> <b>Settings</b> -> <b>Advanced</b> -> <b>Export Telegram data</b>.</li>
+          <li>Внизу выбери формат <b>Machine-readable JSON</b>.</li>
+          <li>Нажми <b>Export</b> и дождись создания файла <code>result.json</code>.</li>
         </ol>
         <div class="tip-note">
-          <b>Совет про фото и видео:</b> галочки <b>Photos</b> и <b>Videos</b> можно убрать или оставить по желанию. С фото и видео выгрузка идёт дольше и файл весит больше, а без них экспорт проходит быстрее — интерфейс итогов автоматически подстроится под то, какие данные есть в файле.
+          <b>[NOTE: PHOTOS &amp; VIDEOS]</b> Галочки <b>Photos</b> и <b>Videos</b> можно снять или оставить по желанию. С медиа выгрузка идёт дольше и весит больше, без них — быстрее. Дашборд сам подстроится под содержимое файла.
         </div>
       </details>
 
@@ -643,37 +640,37 @@
     <div id="dashboard">
       <div class="pre-december-banner" id="preDecemberBanner">
         <span>
-          <b>Внимание:</b> в загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.
+          <b>[NOTICE // PRE-DECEMBER]</b> В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.
         </span>
       </div>
 
       <div class="controls-bar">
         <div class="controls-left">
-          <button class="btn btn-ghost" type="button" id="backHomeBtn">← На главный экран</button>
+          <button class="btn" type="button" id="backHomeBtn">&lt;- ГЛАВНЫЙ ЭКРАН</button>
           <div class="year-tabs" id="yearTabs"></div>
         </div>
-        <button class="btn btn-ghost" type="button" id="shareCardBtn">Скачать карточку (PNG)</button>
+        <button class="btn btn-accent" type="button" id="shareCardBtn">[ СКАЧАТЬ PNG ]</button>
       </div>
 
       <div id="statsSwapContainer">
         <div class="grid-4">
           <div class="card">
-            <div class="card-label">Всего сообщений</div>
+            <div class="card-label">// TOTAL_MESSAGES</div>
             <div class="big-num" id="totalMsgs">0</div>
             <div class="sub-num" id="avgPerDay">—</div>
           </div>
           <div class="card">
-            <div class="card-label">Активных чатов</div>
+            <div class="card-label">// ACTIVE_CHATS</div>
             <div class="big-num" id="activeChats">0</div>
             <div class="sub-num" id="chatSplit">—</div>
           </div>
           <div class="card">
-            <div class="card-label">Пиковый час</div>
+            <div class="card-label">// PEAK_HOUR</div>
             <div class="big-num" id="peakHour">—</div>
             <div class="sub-num" id="chronoVibe">—</div>
           </div>
           <div class="card" id="mediaCard">
-            <div class="card-label" id="mediaCardLabel">Медиа и кружочки</div>
+            <div class="card-label" id="mediaCardLabel">// MEDIA_LOG</div>
             <div class="big-num" id="mediaCount">0</div>
             <div class="sub-num" id="mediaBreakdown">—</div>
           </div>
@@ -681,42 +678,96 @@
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-label">Топ-8 чатов и людей</div>
+            <div class="card-label">// TOP_08_CHATS</div>
             <ul class="list" id="topChats"></ul>
           </div>
 
           <div class="card">
-            <div class="card-label">Вайб и ачивки периода</div>
+            <div class="card-label">// VIBE_AND_ACHIEVEMENTS</div>
             <div class="chips" id="achievements"></div>
 
-            <div class="card-label" style="margin-top: 18px;">Рекордный день</div>
-            <div class="sub-num" id="bestDay" style="color: var(--text); font-weight: 600;">—</div>
+            <div class="card-label" style="margin-top: 16px;">// PEAK_DAY</div>
+            <div class="sub-num" id="bestDay" style="color: var(--fg); font-weight: 700;">—</div>
 
-            <div class="card-label" style="margin-top: 18px;">Частые слова (от 3 букв)</div>
+            <div class="card-label" style="margin-top: 16px;">// TOP_WORDS (3+ CHARS)</div>
             <div class="chips" id="topWords"></div>
 
-            <div class="card-label" style="margin-top: 18px;">Топ-5 эмодзи</div>
+            <div class="card-label" style="margin-top: 16px;">// TOP_05_EMOJI</div>
             <div class="chips" id="topEmojis"></div>
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: 16px;">
-          <div class="card-label">Активность по часам суток</div>
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-label">// HOURLY_ACTIVITY [00..23]</div>
           <div class="bars" id="hoursChart"></div>
         </div>
 
         <div class="card">
-          <div class="card-label">Динамика по месяцам</div>
+          <div class="card-label">// MONTHLY_TIMELINE</div>
           <div class="months" id="monthsGrid"></div>
         </div>
       </div>
     </div>
 
     <footer>
-      Никакой аналитики и трекеров • Весь парсинг выполняется локально в JS
+      EOF // LOCAL_CLIENT_PARSER // NO_TRACKING
     </footer>
   </div>
+
   <script>
+    // Генерация фонового символьного портрета/текстуры в духе референса
+    (function renderAsciiWallpaper() {
+      const canvas = document.getElementById("asciiBg");
+      const ctx = canvas.getContext("2d");
+      const charset = " .:-=+*#%@";
+
+      function draw() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cellW = 9;
+        const cellH = 12;
+        const cols = Math.ceil(canvas.width / cellW);
+        const rows = Math.ceil(canvas.height / cellH);
+
+        ctx.font = `${cellH}px "Courier New", monospace`;
+        ctx.textBaseline = "top";
+
+        const cx = cols * 0.34;
+        const cy = rows * 0.44;
+        const rx = Math.max(12, cols * 0.13);
+        const ry = Math.max(14, rows * 0.24);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const nx = (c - cx) / rx;
+            const ny = (r - cy) / ry;
+            const dist = Math.sqrt(nx * nx + ny * ny);
+
+            let intensity = 0;
+            if (dist < 1.15) {
+              const base = Math.max(0, 1 - dist * 0.78);
+              const wave = Math.sin(c * 0.45 + r * 0.25) * 0.14;
+              intensity = Math.min(1, Math.max(0, base + wave));
+            } else {
+              const gridNoise = ((c * 17 + r * 31) % 19) / 19;
+              intensity = gridNoise > 0.84 ? 0.14 : 0.04;
+            }
+
+            if (intensity > 0.05) {
+              const idx = Math.min(charset.length - 1, Math.floor(intensity * charset.length));
+              ctx.fillStyle = intensity > 0.45 ? "#b89952" : intensity > 0.2 ? "#6e6543" : "#383426";
+              ctx.fillText(charset[idx], c * cellW, r * cellH);
+            }
+          }
+        }
+      }
+
+      draw();
+      window.addEventListener("resize", draw);
+    })();
+
     const homeScreen = document.getElementById("homeScreen");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
@@ -733,7 +784,7 @@
     const loaderOverlay = document.getElementById("loaderOverlay");
     const loaderTitle = document.getElementById("loaderTitle");
     const loaderSub = document.getElementById("loaderSub");
-    const loaderFill = document.getElementById("loaderFill");
+    const asciiProgress = document.getElementById("asciiProgress");
 
     let parsedData = null;
     let availableYears = [];
@@ -766,7 +817,7 @@
         dashboard.style.display = "none";
         homeScreen.classList.remove("hidden");
         statusEl.textContent = "";
-      }, 220);
+      }, 200);
     });
 
     dropzone.addEventListener("click", () => fileInput.click());
@@ -820,35 +871,40 @@
     function playCenterAnimation(titleText, subText, durationMs, onComplete) {
       loaderTitle.textContent = titleText;
       loaderSub.textContent = subText;
-      loaderFill.style.transition = "none";
-      loaderFill.style.width = "0%";
       loaderOverlay.classList.add("active");
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          loaderFill.style.transition = `width ${Math.max(600, durationMs - 250)}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-          loaderFill.style.width = "100%";
-        });
-      });
+      const totalBlocks = 24;
+      const startTime = performance.now();
+
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const ratio = Math.min(1, elapsed / (durationMs - 250));
+        const filled = Math.round(ratio * totalBlocks);
+        const bar = "#".repeat(filled) + ".".repeat(totalBlocks - filled);
+        asciiProgress.textContent = `[${bar}] ${Math.round(ratio * 100)}%`;
+        if (ratio >= 1) clearInterval(timer);
+      }, 60);
 
       setTimeout(() => {
+        clearInterval(timer);
+        asciiProgress.textContent = `[${"#".repeat(totalBlocks)}] 100%`;
         loaderOverlay.classList.remove("active");
         setTimeout(() => {
           onComplete();
-        }, 240);
+        }, 220);
       }, durationMs);
     }
 
     function handleFile(file) {
-      statusEl.textContent = `Читаю ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} МБ)...`;
+      statusEl.textContent = `[READING] ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
       const reader = new FileReader();
 
       reader.onload = () => {
         try {
           const json = JSON.parse(reader.result);
           playCenterAnimation(
-            "Собираем твой Wrapped",
-            `${file.name} • ${(file.size / (1024 * 1024)).toFixed(1)} МБ`,
+            ">>> COMPILING_WRAPPED_REPORT",
+            `${file.name} // ${(file.size / (1024 * 1024)).toFixed(1)} MB`,
             2500,
             () => {
               initWithData(json, file.name);
@@ -856,7 +912,7 @@
           );
         } catch (err) {
           console.error(err);
-          statusEl.textContent = "Ошибка чтения JSON. Проверь, что выбран корректный result.json из Telegram.";
+          statusEl.textContent = "[ERR] Некорректный JSON. Выбери валидный result.json из экспорта Telegram.";
         }
       };
 
@@ -894,7 +950,7 @@
           dashboard.classList.add("visible");
         });
       });
-      statusEl.textContent = `Готово: ${label}`;
+      statusEl.textContent = `[OK] LOADED: ${label}`;
     }
 
     function updatePreDecemberBanner(stats) {
@@ -914,7 +970,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "year-btn" + (yr === selectedYear ? " active" : "");
-        btn.textContent = yr === "all" ? "Всё время" : String(yr);
+        btn.textContent = yr === "all" ? "ALL_TIME" : String(yr);
         btn.addEventListener("click", () => {
           if (yr === selectedYear || isYearSwapping) return;
           selectedYear = yr;
@@ -942,8 +998,8 @@
         setTimeout(() => {
           statsSwapContainer.classList.remove("swap-in");
           isYearSwapping = false;
-        }, 270);
-      }, 170);
+        }, 250);
+      }, 160);
     }
 
     function analyzeExport(data, targetYear) {
@@ -970,7 +1026,7 @@
 
       for (const chat of chatsContainer) {
         const messages = Array.isArray(chat.messages) ? chat.messages : [];
-        const chatName = chat.name || chat.title || `Чат #${chat.id ?? "без названия"}`;
+        const chatName = chat.name || chat.title || `CHAT_${chat.id ?? "NULL"}`;
         const chatType = chat.type || "";
         let countInPeriod = 0;
 
@@ -1031,7 +1087,7 @@
           const prev = chatStats.get(chatName);
           chatStats.set(chatName, {
             count: (prev ? prev.count : 0) + countInPeriod,
-            type: isPersonal ? "ЛС" : "Группа"
+            type: isPersonal ? "PM" : "GRP"
           });
         }
       }
@@ -1061,25 +1117,25 @@
       const nightMsgs = hours.slice(0, 5).reduce((a, b) => a + b, 0);
       const nightShare = nightMsgs / Math.max(totalMsgs, 1);
 
-      let chronoVibe = "Дневной режим";
-      if (nightShare > 0.16) chronoVibe = "Полуночник (пик после полуночи)";
-      else if (peakHour >= 18) chronoVibe = "Вечерний онлайн";
-      else if (peakHour >= 6 && peakHour <= 11) chronoVibe = "Ранняя пташка";
+      let chronoVibe = "DAY_CYCLE";
+      if (nightShare > 0.16) chronoVibe = "NIGHT_OWL // ПОЛУНОЧНИК";
+      else if (peakHour >= 18) chronoVibe = "EVENING_SHIFT // ВЕЧЕРНИЙ";
+      else if (peakHour >= 6 && peakHour <= 11) chronoVibe = "MORNING_BOOT // УТРЕННИЙ";
 
       const hasPhotos = photoCount > 0;
       const hasVideos = (videoMsgCount + videoFileCount) > 0;
 
       const achievements = [];
-      if (totalMsgs >= 25000) achievements.push("Легенда онлайна (25k+)");
-      else if (totalMsgs >= 10000) achievements.push("10 000+ сообщений");
-      else if (totalMsgs >= 2000) achievements.push("Активный собеседник");
-      if (nightShare > 0.16) achievements.push("Ночной житель");
-      if (voiceCount >= 80) achievements.push("Мастер голосовых");
-      if (videoMsgCount >= 40) achievements.push("Режиссёр кружочков");
-      if (stickerCount >= 150) achievements.push("Стикер-магнат");
-      if (!hasPhotos && !hasVideos) achievements.push("Лёгкий экспорт без медиа");
-      if (topChats[0]) achievements.push(`Топ-1: ${topChats[0][0]}`);
-      if (!achievements.length) achievements.push("Лаконичный стиль");
+      if (totalMsgs >= 25000) achievements.push("[ACH] 25K+ MSG");
+      else if (totalMsgs >= 10000) achievements.push("[ACH] 10K+ MSG");
+      else if (totalMsgs >= 2000) achievements.push("[ACH] ACTIVE_USER");
+      if (nightShare > 0.16) achievements.push("[ACH] NIGHT_DAEMON");
+      if (voiceCount >= 80) achievements.push("[ACH] VOICE_PACK");
+      if (videoMsgCount >= 40) achievements.push("[ACH] ROUND_VIDEOS");
+      if (stickerCount >= 150) achievements.push("[ACH] STICKER_DUMP");
+      if (!hasPhotos && !hasVideos) achievements.push("[ACH] NO_MEDIA_DUMP");
+      if (topChats[0]) achievements.push(`[TOP_1] ${topChats[0][0]}`);
+      if (!achievements.length) achievements.push("[ACH] MINIMAL_LOG");
 
       return {
         targetYear,
@@ -1114,15 +1170,15 @@
       document.getElementById("totalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
       const perActiveDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
       document.getElementById("avgPerDay").textContent =
-        `~${perActiveDay} в активный день • ср. длина ${s.avgLen} симв.`;
+        `~${perActiveDay}/day // avg ${s.avgLen} chars`;
 
       document.getElementById("activeChats").textContent = s.activeChats.toLocaleString("ru-RU");
       document.getElementById("chatSplit").textContent =
-        `Личных: ${s.personalChats} • Групп/каналов: ${s.groupChats}`;
+        `PM: ${s.personalChats} // GRP: ${s.groupChats}`;
 
       document.getElementById("peakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
       document.getElementById("chronoVibe").textContent =
-        `${s.chronoVibe} (${s.peakHourCount.toLocaleString("ru-RU")} сообщ.)`;
+        `${s.chronoVibe} (${s.peakHourCount.toLocaleString("ru-RU")})`;
 
       const mediaCardLabel = document.getElementById("mediaCardLabel");
       const mediaCountEl = document.getElementById("mediaCount");
@@ -1130,19 +1186,19 @@
 
       if (s.hasPhotos || s.hasVideos) {
         const totalWithMedia = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-        mediaCardLabel.textContent = "Медиа, фото и видео";
+        mediaCardLabel.textContent = "// MEDIA_PHOTOS_VIDEOS";
         mediaCountEl.textContent = totalWithMedia.toLocaleString("ru-RU");
-        const parts = [`ГС: ${s.voiceCount}`];
-        if (s.hasPhotos) parts.push(`Фото: ${s.photoCount}`);
-        if (s.videoMsgCount > 0) parts.push(`Кружки: ${s.videoMsgCount}`);
-        if (s.videoFileCount > 0) parts.push(`Видео: ${s.videoFileCount}`);
-        parts.push(`Стикеры: ${s.stickerCount}`);
-        mediaBreakdownEl.textContent = parts.join(" • ");
+        const parts = [`VOICE: ${s.voiceCount}`];
+        if (s.hasPhotos) parts.push(`IMG: ${s.photoCount}`);
+        if (s.videoMsgCount > 0) parts.push(`RND: ${s.videoMsgCount}`);
+        if (s.videoFileCount > 0) parts.push(`VID: ${s.videoFileCount}`);
+        parts.push(`STK: ${s.stickerCount}`);
+        mediaBreakdownEl.textContent = parts.join(" | ");
       } else {
         const lightMediaTotal = s.voiceCount + s.stickerCount;
-        mediaCardLabel.textContent = "Голосовые и стикеры";
+        mediaCardLabel.textContent = "// VOICE_AND_STICKERS";
         mediaCountEl.textContent = lightMediaTotal.toLocaleString("ru-RU");
-        mediaBreakdownEl.textContent = `ГС: ${s.voiceCount} • Стикеры: ${s.stickerCount} (фото/видео не выгружались)`;
+        mediaBreakdownEl.textContent = `VOICE: ${s.voiceCount} | STK: ${s.stickerCount} (no img/vid)`;
       }
 
       const topChatsEl = document.getElementById("topChats");
@@ -1152,7 +1208,7 @@
         li.className = "list-row";
         li.innerHTML = `
           <div class="row-left">
-            <span class="rank">#${idx + 1}</span>
+            <span class="rank">[${String(idx + 1).padStart(2, "0")}]</span>
             <span class="chat-name">${escapeHtml(name)}</span>
             <span class="tag-type">${info.type}</span>
           </div>
@@ -1172,15 +1228,15 @@
 
       const bestDayEl = document.getElementById("bestDay");
       bestDayEl.textContent = s.bestDay
-        ? `${s.bestDay.day} — ${s.bestDay.count.toLocaleString("ru-RU")} сообщений`
-        : "Нет данных";
+        ? `${s.bestDay.day} -> ${s.bestDay.count.toLocaleString("ru-RU")} msg`
+        : "NO_DATA";
 
       const wordsEl = document.getElementById("topWords");
       wordsEl.innerHTML = "";
       s.topWords.forEach(([w, c]) => {
         const chip = document.createElement("div");
         chip.className = "chip";
-        chip.textContent = `${w} · ${c}`;
+        chip.textContent = `${w}:${c}`;
         wordsEl.appendChild(chip);
       });
 
@@ -1194,7 +1250,7 @@
           emojisEl.appendChild(chip);
         });
       } else {
-        emojisEl.innerHTML = `<div class="chip">Эмодзи не найдены</div>`;
+        emojisEl.innerHTML = `<div class="chip">NO_EMOJI</div>`;
       }
 
       const hoursChart = document.getElementById("hoursChart");
@@ -1204,18 +1260,18 @@
         const pct = Math.max(3, Math.round((val / maxH) * 100));
         const col = document.createElement("div");
         col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val.toLocaleString("ru-RU")} сообщ.`;
+        col.title = `${String(h).padStart(2, "0")}:00 — ${val.toLocaleString("ru-RU")} msg`;
         const isPeak = h === s.peakHour && val > 0;
         col.innerHTML = `
           <div class="bar ${isPeak ? "peak" : ""}" style="height:${pct}%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? h : ""}</div>
+          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
         `;
         hoursChart.appendChild(col);
       });
 
       const monthsGrid = document.getElementById("monthsGrid");
       monthsGrid.innerHTML = "";
-      const mNames = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
+      const mNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
       const maxM = Math.max(...s.months, 1);
       s.months.forEach((val, i) => {
         const card = document.createElement("div");
@@ -1234,69 +1290,69 @@
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
-      grad.addColorStop(0, "#0b0d14");
-      grad.addColorStop(0.55, "#15192b");
-      grad.addColorStop(1, "#090b10");
-      ctx.fillStyle = grad;
+      ctx.fillStyle = "#080807";
       ctx.fillRect(0, 0, 1080, 1350);
 
-      ctx.strokeStyle = "rgba(0, 240, 181, 0.35)";
+      ctx.strokeStyle = "#6e6442";
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, 1008, 1278);
 
-      ctx.fillStyle = "#00f0b5";
+      ctx.fillStyle = "#c9a85c";
       ctx.font = "bold 24px monospace";
-      ctx.fillText(`TG WRAPPED // ${s.targetYear === "all" ? "ALL TIME" : s.targetYear}`, 80, 110);
+      ctx.fillText(`// TG_WRAPPED // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 106);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 62px sans-serif";
-      ctx.fillText("Мои итоги Telegram", 80, 185);
+      ctx.fillStyle = "#d8d1b8";
+      ctx.font = "bold 54px monospace";
+      ctx.fillText("TELEGRAM_DUMP.LOG", 76, 174);
 
       const blocks = [
-        ["Сообщений", s.totalMsgs.toLocaleString("ru-RU")],
-        ["Активных чатов", String(s.activeChats)],
-        ["Пиковый час", `${String(s.peakHour).padStart(2, "0")}:00`],
-        ["Голосовые и стикеры", `${s.voiceCount + s.stickerCount}`]
+        ["MESSAGES", s.totalMsgs.toLocaleString("ru-RU")],
+        ["ACTIVE_CHATS", String(s.activeChats)],
+        ["PEAK_HOUR", `${String(s.peakHour).padStart(2, "0")}:00`],
+        ["VOICE_STICKERS", `${s.voiceCount + s.stickerCount}`]
       ];
 
       blocks.forEach(([label, val], i) => {
-        const x = 80 + (i % 2) * 470;
-        const y = 240 + Math.floor(i / 2) * 190;
-        ctx.fillStyle = "rgba(255,255,255,0.05)";
-        ctx.fillRect(x, y, 440, 160);
-        ctx.fillStyle = "#8a93b2";
-        ctx.font = "22px monospace";
-        ctx.fillText(label.toUpperCase(), x + 28, y + 52);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 52px sans-serif";
-        ctx.fillText(val, x + 28, y + 122);
+        const x = 76 + (i % 2) * 474;
+        const y = 230 + Math.floor(i / 2) * 188;
+        ctx.fillStyle = "#12110d";
+        ctx.fillRect(x, y, 444, 158);
+        ctx.strokeStyle = "#2b281e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 444, 158);
+
+        ctx.fillStyle = "#847d66";
+        ctx.font = "20px monospace";
+        ctx.fillText(label, x + 24, y + 48);
+        ctx.fillStyle = "#d8d1b8";
+        ctx.font = "bold 48px monospace";
+        ctx.fillText(val, x + 24, y + 118);
       });
 
-      ctx.fillStyle = "#00f0b5";
+      ctx.fillStyle = "#c9a85c";
       ctx.font = "bold 24px monospace";
-      ctx.fillText("ТОП-5 ЧАТОВ", 80, 680);
+      ctx.fillText("// TOP_05_CHATS", 76, 668);
 
       s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 745 + idx * 78;
-        ctx.fillStyle = "rgba(255,255,255,0.04)";
-        ctx.fillRect(80, y - 42, 920, 62);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 28px sans-serif";
-        const shortName = name.length > 34 ? name.slice(0, 34) + "…" : name;
-        ctx.fillText(`#${idx + 1}  ${shortName}`, 104, y);
-        ctx.fillStyle = "#00f0b5";
+        const y = 732 + idx * 78;
+        ctx.fillStyle = "#12110d";
+        ctx.fillRect(76, y - 42, 928, 62);
+        ctx.fillStyle = "#d8d1b8";
+        ctx.font = "bold 26px monospace";
+        const shortName = name.length > 32 ? name.slice(0, 32) + "..." : name;
+        ctx.fillText(`[0${idx + 1}] ${shortName}`, 98, y);
+        ctx.fillStyle = "#9eb36b";
         ctx.font = "bold 26px monospace";
         ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
       });
 
-      ctx.fillStyle = "#8a93b2";
-      ctx.font = "22px monospace";
-      ctx.fillText(`Вайб: ${s.chronoVibe}`, 80, 1185);
-      ctx.fillText("Сгенерировано локально в браузере", 80, 1255);
+      ctx.fillStyle = "#847d66";
+      ctx.font = "20px monospace";
+      ctx.fillText(`MODE: ${s.chronoVibe}`, 76, 1180);
+      ctx.fillText("LOCAL_CLIENT_RENDER // ZERO_UPLOAD", 76, 1248);
 
       const link = document.createElement("a");
-      link.download = `tg-wrapped-${s.targetYear}.png`;
+      link.download = `tg-wrapped-${s.targetYear}-ascii.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     }
@@ -1338,8 +1394,8 @@
       };
 
       playCenterAnimation(
-        "Запускаем демо-режим",
-        "demo_2026.json • локальный пример",
+        ">>> RUNNING_DEMO_DATASET",
+        "demo_2026.json // LOCAL_SANDBOX",
         2200,
         () => {
           initWithData(demo, "demo_2026.json");
