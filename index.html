@@ -8,14 +8,14 @@
     :root,
     [data-theme="wallpaper"] {
       --bg: #0c0906;
-      --surface: rgba(18, 14, 10, 0.78);
-      --surface-2: rgba(27, 21, 15, 0.84);
-      --border: rgba(176, 138, 84, 0.24);
-      --border-hi: rgba(206, 162, 98, 0.48);
-      --text: #d2bc93;
-      --muted: #7c6b50;
-      --soft: #a6906b;
-      --accent: #c2924c;
+      --surface: rgba(17, 13, 9, 0.78);
+      --surface-2: rgba(25, 19, 14, 0.84);
+      --border: rgba(182, 140, 82, 0.25);
+      --border-hi: rgba(212, 166, 98, 0.5);
+      --text: #d4be95;
+      --muted: #7d6c50;
+      --soft: #a8916b;
+      --accent: #c4934b;
       --local-green: #58b970;
       --beam: #d8b77e;
     }
@@ -932,8 +932,8 @@
     };
 
     const themePalette = {
-      wallpaper: { dash: "152, 118, 70", grain: "178, 140, 86", art: "194, 150, 88" },
-      gray:      { dash: "108, 114, 126", grain: "136, 142, 156", art: "154, 161, 176" }
+      wallpaper: { dash: "178, 134, 74", grain: "204, 158, 92", art: "218, 168, 96" },
+      gray:      { dash: "118, 125, 138", grain: "148, 156, 170", art: "168, 176, 192" }
     };
 
     let currentLang = "ru";
@@ -965,135 +965,141 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* База из линий - - - - -, зернистость, полоски старого ТВ + 3 плавающих фрихенд-арта в символах (острые шипы и хаотичные связи) */
+    /* Крупный пунктир - - - - - по всему экрану, живая зернистость, чередующиеся полосы вверх + острые хаотичные узоры без столкновений */
     (function initWallpaperEngine() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
 
-      const jaggedFreehandArts = [
+      const chaoticFreehandArts = [
         [
-          "            /          ",
-          "           /  /        ",
-          "       .-./  /   .-.   ",
-          "      /  /  /   /  /   ",
-          "  <--/  /  /---/  /--> ",
-          "    /  /  /   /  /     ",
-          "   /  /  /   /  /      ",
-          "  /  /  /   /  /       ",
-          "  `-'  /   /  /        ",
-          "      /   /  /         ",
-          "     /   /  /          ",
-          "        /  /           ",
-          "       /  /            ",
-          "         /             "
+          "              /           ",
+          "             /  /\\        ",
+          "         /\\ /  /  \\   /\\  ",
+          "     <--/  /  /    \\-/  \\ ",
+          "       /  /  / /\\   \\/  / ",
+          "   /\\ /  /  / /  \\  /  /  ",
+          "  /  /  /  / /    \\/  /   ",
+          "  \\ /  /  / / /\\  /  /    ",
+          "   /  /  / / /  \\/  /     ",
+          "  /  /  / / /   /  /      ",
+          "  `-'  / / /   /  /       ",
+          "      / / /   /  /        ",
+          "     / / /   /  /         ",
+          "      / /   /  /          ",
+          "       /   /  /           ",
+          "          /  /            ",
+          "            /             "
         ],
         [
-          "        /\\             ",
-          "       /  \\    /       ",
-          "   <--/ /\\ \\--/ /-->   ",
-          "     / /  \\ \\/ /       ",
-          "    / / /\\ \\/ /\\ \\     ",
-          "   / / /  \\  /  \\ \\    ",
-          "  / / / /\\ \\/ /\\ \\ \\   ",
-          "  `-' \\/  \\/  \\/ `-'   ",
-          "      /\\  /\\  /\\       ",
-          "     /  \\/  \\/  \\      ",
-          "    /  /\\    /\\  \\     ",
-          "   /  /  \\  /  \\  \\    ",
-          "     /    \\/    \\      ",
-          "          /            "
+          "           /\\   /         ",
+          "          /  \\ /  /\\      ",
+          "      /\\ / /\\ \\/ /  \\     ",
+          "  <--/  / /  \\  / /\\ \\--> ",
+          "    /  / / /\\ \\/ /  \\ \\   ",
+          "   /  / / /  \\  / /\\ \\ \\  ",
+          "  /  / / / /\\ \\/ /  \\ \\ \\ ",
+          "  `-' / / /  \\/ / /\\ \\ `-'",
+          "     / / / /\\  / /  \\ \\   ",
+          "    / / / /  \\/ / /\\ \\ \\  ",
+          "   / / / /   / / /  \\ \\   ",
+          "  / / / /   / / /    \\ \\  ",
+          "   / / /   / / /      \\   ",
+          "    / /   / / /           ",
+          "     /   / / /            ",
+          "        / / /             ",
+          "         / /              "
         ],
         [
-          "         |             ",
-          "        /|\\            ",
-          "       / | \\   /|      ",
-          "   <--/  |  \\-/ |-->   ",
-          "     /   |   \\/ |      ",
-          "    /  .-+-.  \\ |      ",
-          "   /  / / \\ \\  \\|      ",
-          "  /  / /   \\ \\  \\      ",
-          "  `-' /     \\ `-'      ",
-          "     /   ^   \\         ",
-          "    /   /|\\   \\        ",
-          "   /   / | \\   \\       ",
-          "      /  |  \\          ",
-          "         |             "
-        ],
-        [
-          "          / /          ",
-          "         / /  /        ",
-          "     <--/ /--/ /-->    ",
-          "       / /  / /        ",
-          "      / /--/ /         ",
-          "     / /  / /   /      ",
-          "    / /  / /   / /     ",
-          "   / /--/ /---/ /      ",
-          "  / /  / /   / /       ",
-          "  `-' / /   / /        ",
-          "     / /   / /         ",
-          "    / /   / /          ",
-          "   / /   / /           ",
-          "  / /   / /            "
+          "            |             ",
+          "           /|\\   /|       ",
+          "       /\\ / | \\-/ | /\\    ",
+          "   <--/  /  |  \\/ |/  \\-->",
+          "     /  /   |  /| |   /   ",
+          "    /  /  .-+-. / |  /    ",
+          "   /  /  / / \\ /  | / /   ",
+          "  /  /  / /   /   |/ /    ",
+          "  `-'  / /   /\\   | /     ",
+          "      / /   /  \\  |/      ",
+          "     / /   / /\\ \\ /       ",
+          "    / /   / /  \\ /        ",
+          "   / /   / /    /         ",
+          "  / /   / /    /|         ",
+          "   /   / /      |         ",
+          "      / /       v         ",
+          "       /                  "
         ]
       ];
 
       let width = 0;
       let height = 0;
-      let dashRows = [];
       let grainDots = [];
-      let scanY1 = 0;
-      let scanY2 = 0;
+      let upwardBands = [];
       let floaters = [];
 
-      function randomFloater(spawnEdge = true) {
-        const lines = jaggedFreehandArts[Math.floor(Math.random() * jaggedFreehandArts.length)];
-        const side = Math.floor(Math.random() * 4);
-        let x = Math.random() * width;
-        let y = Math.random() * height;
-        if (spawnEdge) {
-          if (side === 0) { x = -210; y = Math.random() * height; }
-          else if (side === 1) { x = width + 50; y = Math.random() * height; }
-          else if (side === 2) { x = Math.random() * width; y = -190; }
-          else { x = Math.random() * width; y = height + 50; }
-        }
-        const angle = Math.atan2((height * 0.5) - y + (Math.random() - 0.5) * 320, (width * 0.5) - x + (Math.random() - 0.5) * 320);
-        const speed = 0.14 + Math.random() * 0.1;
-        return {
-          lines,
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 0.17 + Math.random() * 0.08,
-          size: 11
-        };
+      function buildUpwardBands() {
+        const bandH = 18; // шаг чередования тёмной и обычной полосы
+        const count = Math.ceil(height / bandH) + 3;
+        upwardBands = Array.from({ length: count }, (_, idx) => ({
+          y: idx * bandH,
+          h: bandH,
+          dark: idx % 2 === 0
+        }));
       }
 
-      function buildDashBase() {
-        const stepX = 12; // плотные штрихи - - - - - как на видео
-        const stepY = 7;
-        const cols = Math.ceil(width / stepX) + 1;
-        const rows = Math.ceil(height / stepY) + 1;
-        dashRows = [];
+      function randomFloater(spawnEdge = true, existingList = floaters) {
+        const lines = chaoticFreehandArts[Math.floor(Math.random() * chaoticFreehandArts.length)];
+        const boxW = 230;
+        const boxH = lines.length * 13;
 
-        for (let r = 0; r < rows; r++) {
-          let line = "";
-          for (let c = 0; c < cols; c++) {
-            line += "-";
+        for (let attempt = 0; attempt < 24; attempt++) {
+          let x = Math.random() * Math.max(100, width - boxW);
+          let y = Math.random() * Math.max(100, height - boxH);
+          if (spawnEdge) {
+            const side = Math.floor(Math.random() * 4);
+            if (side === 0) { x = -boxW - 30; y = Math.random() * height; }
+            else if (side === 1) { x = width + 30; y = Math.random() * height; }
+            else if (side === 2) { x = Math.random() * width; y = -boxH - 30; }
+            else { x = Math.random() * width; y = height + 30; }
           }
-          dashRows.push({
-            text: line,
-            y: r * stepY,
-            alpha: 0.085 + ((r * 3) % 4) * 0.015
-          });
-        }
 
-        const dotCount = Math.min(520, Math.floor((width * height) / 3400));
+          const cx = x + boxW * 0.5;
+          const cy = y + boxH * 0.5;
+          const collides = existingList.some((other) => {
+            if (!other) return false;
+            const ocx = other.x + other.w * 0.5;
+            const ocy = other.y + other.h * 0.5;
+            return Math.hypot(cx - ocx, cy - ocy) < 310;
+          });
+
+          if (!collides || attempt === 23) {
+            const targetX = (Math.random() * 0.7 + 0.15) * width;
+            const targetY = (Math.random() * 0.7 + 0.15) * height;
+            const angle = Math.atan2(targetY - cy, targetX - cx);
+            const speed = 0.14 + Math.random() * 0.09;
+            return {
+              lines,
+              w: boxW,
+              h: boxH,
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 0.19 + Math.random() * 0.08,
+              size: 11
+            };
+          }
+        }
+      }
+
+      function buildGrain() {
+        const dotCount = Math.min(780, Math.floor((width * height) / 2300));
         grainDots = Array.from({ length: dotCount }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: Math.random() < 0.7 ? 1 : 1.5,
-          a: 0.04 + Math.random() * 0.075,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25 - 0.05,
+          r: Math.random() < 0.65 ? 1.2 : 1.8,
+          a: 0.07 + Math.random() * 0.11,
           phase: Math.random() * Math.PI * 2
         }));
       }
@@ -1101,10 +1107,14 @@
       function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
-        if (!scanY2) scanY2 = height * 0.52;
-        buildDashBase();
+        buildGrain();
+        buildUpwardBands();
         if (!floaters.length) {
-          floaters = [randomFloater(false), randomFloater(false), randomFloater(false)];
+          const initial = [];
+          for (let i = 0; i < 3; i++) {
+            initial.push(randomFloater(false, initial));
+          }
+          floaters = initial;
         }
       }
 
@@ -1113,36 +1123,59 @@
 
       let tick = 0;
       function draw() {
-        tick += 0.025;
+        tick += 0.045;
         ctx.clearRect(0, 0, width, height);
         const pal = themePalette[currentTheme] || themePalette.wallpaper;
 
-        // 1. База из линий - - - - - как на видео
-        ctx.font = '10px Consolas, monospace';
+        // 1. Крупный пунктир - - - - - по всей ширине и высоте экрана
+        ctx.font = 'bold 13px Consolas, monospace';
         ctx.textBaseline = "top";
-        for (let i = 0; i < dashRows.length; i++) {
-          const row = dashRows[i];
-          ctx.fillStyle = `rgba(${pal.dash}, ${row.alpha.toFixed(3)})`;
-          ctx.fillText(row.text, 0, row.y);
+        ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
+        const stepX = 16;
+        const stepY = 12;
+        for (let y = 0; y < height + stepY; y += stepY) {
+          for (let x = 0; x < width + stepX; x += stepX) {
+            ctx.fillText("-", x, y);
+          }
         }
 
-        // 2. Зернистость поверх штрихов
+        // 2. Живая движущаяся зернистость
         for (const d of grainDots) {
-          const flicker = 0.7 + 0.3 * Math.sin(tick * 2.4 + d.phase);
-          ctx.fillStyle = `rgba(${pal.grain}, ${(d.a * flicker).toFixed(3)})`;
+          d.x += d.vx + Math.sin(tick * 1.6 + d.phase) * 0.08;
+          d.y += d.vy;
+          if (d.x < 0) d.x += width;
+          else if (d.x >= width) d.x -= width;
+          if (d.y < 0) d.y += height;
+          else if (d.y >= height) d.y -= height;
+
+          const shimmer = 0.55 + 0.45 * Math.sin(tick * 3.4 + d.phase);
+          ctx.fillStyle = `rgba(${pal.grain}, ${(d.a * shimmer).toFixed(3)})`;
           ctx.fillRect(d.x, d.y, d.r, d.r);
         }
 
-        // 3. 3 медленно плывущих фрихенд-рисунка из символов (с острыми окончаниями и заменой за краем)
+        // 3. 3 острых хаотичных фрихенд-узора с анти-столкновением и заменой за границей
         for (let i = 0; i < floaters.length; i++) {
           const f = floaters[i];
           f.x += f.vx;
           f.y += f.vy;
 
-          const boxW = 210;
-          const boxH = f.lines.length * (f.size + 2);
-          if (f.x < -boxW - 60 || f.x > width + 60 || f.y < -boxH - 60 || f.y > height + 60) {
-            floaters[i] = randomFloater(true);
+          // Мягкое отталкивание от других узоров, чтобы не сталкивались
+          for (let j = 0; j < floaters.length; j++) {
+            if (i === j) continue;
+            const other = floaters[j];
+            const dx = (f.x + f.w * 0.5) - (other.x + other.w * 0.5);
+            const dy = (f.y + f.h * 0.5) - (other.y + other.h * 0.5);
+            const dist = Math.hypot(dx, dy) || 1;
+            const minDist = 290;
+            if (dist < minDist) {
+              const push = ((minDist - dist) / minDist) * 0.012;
+              f.vx += (dx / dist) * push;
+              f.vy += (dy / dist) * push;
+            }
+          }
+
+          if (f.x < -f.w - 70 || f.x > width + 70 || f.y < -f.h - 70 || f.y > height + 70) {
+            floaters[i] = randomFloater(true, floaters);
             continue;
           }
 
@@ -1153,30 +1186,19 @@
           });
         }
 
-        // 4. Полоски старых телевизоров (сканлайны + медленные полосы)
-        ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
-        for (let y = 0; y < height; y += 3) {
-          ctx.fillRect(0, y, width, 1);
+        // 4. Чередующиеся полосы старого ТВ, медленно плывущие вверх
+        const upwardSpeed = 0.24;
+        const totalBandSpan = upwardBands.length * 18;
+        for (const band of upwardBands) {
+          band.y -= upwardSpeed;
+          if (band.y < -band.h) {
+            band.y += totalBandSpan;
+          }
+          if (band.dark) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+            ctx.fillRect(0, band.y, width, band.h);
+          }
         }
-
-        scanY1 += 0.28;
-        scanY2 += 0.17;
-        if (scanY1 > height + 40) scanY1 = -40;
-        if (scanY2 > height + 60) scanY2 = -60;
-
-        const g1 = ctx.createLinearGradient(0, scanY1 - 18, 0, scanY1 + 18);
-        g1.addColorStop(0, "rgba(0,0,0,0)");
-        g1.addColorStop(0.5, "rgba(0,0,0,0.44)");
-        g1.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g1;
-        ctx.fillRect(0, scanY1 - 18, width, 36);
-
-        const g2 = ctx.createLinearGradient(0, scanY2 - 24, 0, scanY2 + 24);
-        g2.addColorStop(0, "rgba(0,0,0,0)");
-        g2.addColorStop(0.5, "rgba(0,0,0,0.28)");
-        g2.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g2;
-        ctx.fillRect(0, scanY2 - 24, width, 48);
 
         requestAnimationFrame(draw);
       }
@@ -1780,11 +1802,11 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, 1008, 1278);
 
-      ctx.fillStyle = "#c2924c";
+      ctx.fillStyle = "#c4934b";
       ctx.font = "bold 24px monospace";
       ctx.fillText(`//telegram_wrapped // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 104);
 
-      ctx.fillStyle = "#d2bc93";
+      ctx.fillStyle = "#d4be95";
       ctx.font = "bold 54px monospace";
       ctx.fillText("TG WRAPPED", 76, 170);
 
@@ -1804,10 +1826,10 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(x, y, 444, 156);
 
-        ctx.fillStyle = "#7c6b50";
+        ctx.fillStyle = "#7d6c50";
         ctx.font = "20px monospace";
         ctx.fillText(label, x + 24, y + 48);
-        ctx.fillStyle = "#d2bc93";
+        ctx.fillStyle = "#d4be95";
         ctx.font = "bold 46px monospace";
         ctx.fillText(val, x + 24, y + 116);
       });
@@ -1816,15 +1838,15 @@
         const y = 720 + idx * 78;
         ctx.fillStyle = "#16110c";
         ctx.fillRect(76, y - 42, 928, 62);
-        ctx.fillStyle = "#d2bc93";
+        ctx.fillStyle = "#d4be95";
         ctx.font = "bold 26px monospace";
         const shortN = name.length > 32 ? name.slice(0, 32) + "..." : name;
         ctx.fillText(`#${idx + 1} ${shortN}`, 98, y);
-        ctx.fillStyle = "#a6906b";
+        ctx.fillStyle = "#a8916b";
         ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
       });
 
-      ctx.fillStyle = "#7c6b50";
+      ctx.fillStyle = "#7d6c50";
       ctx.font = "20px monospace";
       ctx.fillText("LOCAL_MODE // tg: @slashkilled", 76, 1245);
 
