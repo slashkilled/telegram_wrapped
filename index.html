@@ -932,8 +932,18 @@
     };
 
     const themePalette = {
-      wallpaper: { dash: "178, 134, 74", grain: "204, 158, 92", art: "218, 168, 96" },
-      gray:      { dash: "118, 125, 138", grain: "148, 156, 170", art: "168, 176, 192" }
+      wallpaper: {
+        dash: "184, 138, 76",
+        art: "220, 170, 98",
+        noiseRgb: [195, 148, 84],
+        darkRgb: [38, 28, 17]
+      },
+      gray: {
+        dash: "120, 128, 142",
+        art: "170, 178, 194",
+        noiseRgb: [152, 160, 174],
+        darkRgb: [24, 27, 32]
+      }
     };
 
     let currentLang = "ru";
@@ -965,10 +975,13 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* Крупный пунктир - - - - - по всему экрану, живая зернистость, чередующиеся полосы вверх + острые хаотичные узоры без столкновений */
+    /* Грубая пиксельная зернистость (через масштабирование offscreen-буфера без сглаживания) + плотный пунктир + медленный слой чередующихся полос вверх + острые узоры без столкновений */
     (function initWallpaperEngine() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
+
+      const noiseCanvas = document.createElement("canvas");
+      const noiseCtx = noiseCanvas.getContext("2d");
 
       const chaoticFreehandArts = [
         [
@@ -1030,15 +1043,18 @@
         ]
       ];
 
+      const pixelScale = 4; // крупная зернистость/пиксельность как на макро-видео
       let width = 0;
       let height = 0;
-      let grainDots = [];
+      let nw = 0;
+      let nh = 0;
+      let imgData = null;
       let upwardBands = [];
       let floaters = [];
 
       function buildUpwardBands() {
-        const bandH = 18; // шаг чередования тёмной и обычной полосы
-        const count = Math.ceil(height / bandH) + 3;
+        const bandH = 16;
+        const count = Math.ceil(height / bandH) + 4;
         upwardBands = Array.from({ length: count }, (_, idx) => ({
           y: idx * bandH,
           h: bandH,
@@ -1091,23 +1107,46 @@
         }
       }
 
-      function buildGrain() {
-        const dotCount = Math.min(780, Math.floor((width * height) / 2300));
-        grainDots = Array.from({ length: dotCount }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: (Math.random() - 0.5) * 0.25 - 0.05,
-          r: Math.random() < 0.65 ? 1.2 : 1.8,
-          a: 0.07 + Math.random() * 0.11,
-          phase: Math.random() * Math.PI * 2
-        }));
+      function renderGrittyPixelNoise(pal) {
+        if (!imgData) return;
+        const data = imgData.data;
+        const [nr, ng, nb] = pal.noiseRgb;
+        const [dr, dg, db] = pal.darkRgb;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = Math.random();
+          if (r < 0.22) {
+            // яркое зерно / пиксель
+            data[i] = nr;
+            data[i + 1] = ng;
+            data[i + 2] = nb;
+            data[i + 3] = Math.floor(24 + Math.random() * 44);
+          } else if (r < 0.44) {
+            // тёмная грязная крошка
+            data[i] = dr;
+            data[i + 1] = dg;
+            data[i + 2] = db;
+            data[i + 3] = Math.floor(35 + Math.random() * 55);
+          } else {
+            data[i + 3] = 0;
+          }
+        }
+        noiseCtx.putImageData(imgData, 0, 0);
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
+        ctx.restore();
       }
 
       function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
-        buildGrain();
+        nw = Math.max(1, Math.ceil(width / pixelScale));
+        nh = Math.max(1, Math.ceil(height / pixelScale));
+        noiseCanvas.width = nw;
+        noiseCanvas.height = nh;
+        imgData = noiseCtx.createImageData(nw, nh);
         buildUpwardBands();
         if (!floaters.length) {
           const initial = [];
@@ -1121,45 +1160,40 @@
       resize();
       window.addEventListener("resize", resize);
 
-      let tick = 0;
+      let frameCounter = 0;
       function draw() {
-        tick += 0.045;
+        frameCounter++;
         ctx.clearRect(0, 0, width, height);
         const pal = themePalette[currentTheme] || themePalette.wallpaper;
 
-        // 1. Крупный пунктир - - - - - по всей ширине и высоте экрана
+        // 1. Живая пиксельная зернистость и «грязь» (обновляем каждые 2 кадра для живого мерцания)
+        if (frameCounter % 2 === 0 || !imgData) {
+          renderGrittyPixelNoise(pal);
+        } else {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
+          ctx.restore();
+        }
+
+        // 2. Плотный пунктир - - - - - с дополнительными строчками по всему экрану
         ctx.font = 'bold 13px Consolas, monospace';
         ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
+        ctx.fillStyle = `rgba(${pal.dash}, 0.25)`;
         const stepX = 16;
-        const stepY = 12;
+        const stepY = 10; // добавили больше строчек пунктира
         for (let y = 0; y < height + stepY; y += stepY) {
           for (let x = 0; x < width + stepX; x += stepX) {
             ctx.fillText("-", x, y);
           }
         }
 
-        // 2. Живая движущаяся зернистость
-        for (const d of grainDots) {
-          d.x += d.vx + Math.sin(tick * 1.6 + d.phase) * 0.08;
-          d.y += d.vy;
-          if (d.x < 0) d.x += width;
-          else if (d.x >= width) d.x -= width;
-          if (d.y < 0) d.y += height;
-          else if (d.y >= height) d.y -= height;
-
-          const shimmer = 0.55 + 0.45 * Math.sin(tick * 3.4 + d.phase);
-          ctx.fillStyle = `rgba(${pal.grain}, ${(d.a * shimmer).toFixed(3)})`;
-          ctx.fillRect(d.x, d.y, d.r, d.r);
-        }
-
-        // 3. 3 острых хаотичных фрихенд-узора с анти-столкновением и заменой за границей
+        // 3. 3 острых хаотичных фрихенд-узора без столкновений
         for (let i = 0; i < floaters.length; i++) {
           const f = floaters[i];
           f.x += f.vx;
           f.y += f.vy;
 
-          // Мягкое отталкивание от других узоров, чтобы не сталкивались
           for (let j = 0; j < floaters.length; j++) {
             if (i === j) continue;
             const other = floaters[j];
@@ -1186,16 +1220,17 @@
           });
         }
 
-        // 4. Чередующиеся полосы старого ТВ, медленно плывущие вверх
-        const upwardSpeed = 0.24;
-        const totalBandSpan = upwardBands.length * 18;
+        // 4. Медленный слой чередующихся полос (тёмная / обычная), плывущий вверх
+        const upwardSpeed = 0.14;
+        const bandH = 16;
+        const totalBandSpan = upwardBands.length * bandH;
         for (const band of upwardBands) {
           band.y -= upwardSpeed;
           if (band.y < -band.h) {
             band.y += totalBandSpan;
           }
           if (band.dark) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
             ctx.fillRect(0, band.y, width, band.h);
           }
         }
