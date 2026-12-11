@@ -1459,3 +1459,354 @@
     ]);
 
     function analyzeExport(data, targetYear) {
+      const t = i18n[currentLang];
+      const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
+      const chatMap = new Map();
+      const hours = Array(24).fill(0);
+      const months = Array(12).fill(0);
+      const dayMap = new Map();
+      const wordMap = new Map();
+      const emojiMap = new Map();
+
+      let totalMsgs = 0;
+      let totalChars = 0;
+      let voiceCount = 0;
+      let videoMsgCount = 0;
+      let videoFileCount = 0;
+      let photoCount = 0;
+      let stickerCount = 0;
+      let pmCount = 0;
+      let grpCount = 0;
+      let earliestDate = null;
+
+      const emojiRe = /\p{Extended_Pictographic}/gu;
+
+      for (const chat of list) {
+        const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
+        const isPm = chat.type === "personal_chat";
+        let inPeriod = 0;
+
+        for (const msg of chat.messages || []) {
+          if (msg.type !== "message") continue;
+          const dt = parseDate(msg);
+          if (!dt) continue;
+          if (!earliestDate || dt < earliestDate) earliestDate = dt;
+          if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
+
+          totalMsgs++;
+          inPeriod++;
+          hours[dt.getHours()]++;
+          months[dt.getMonth()]++;
+
+          const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
+
+          if (msg.media_type === "voice_message") voiceCount++;
+          else if (msg.media_type === "video_message") videoMsgCount++;
+          else if (msg.media_type === "video" || msg.file_name?.match(/\.(mp4|mov|mkv|webm)$/i)) videoFileCount++;
+          else if (msg.photo) photoCount++;
+          else if (msg.sticker_emoji || msg.media_type === "sticker") {
+            stickerCount++;
+            if (msg.sticker_emoji) emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
+          }
+
+          const txt = extractText(msg.text);
+          if (txt) {
+            totalChars += txt.length;
+            const ems = txt.match(emojiRe);
+            if (ems) {
+              for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
+            }
+            const words = txt.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
+            for (const w of words) {
+              if (!stopWords.has(w)) wordMap.set(w, (wordMap.get(w) || 0) + 1);
+            }
+          }
+        }
+
+        if (inPeriod > 0) {
+          if (isPm) pmCount++;
+          else grpCount++;
+          const prev = chatMap.get(name);
+          chatMap.set(name, {
+            count: (prev ? prev.count : 0) + inPeriod,
+            type: isPm ? t.pmTag : t.grpTag
+          });
+        }
+      }
+
+      const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+      const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      let peakHour = 0;
+      for (let h = 1; h < 24; h++) {
+        if (hours[h] > hours[peakHour]) peakHour = h;
+      }
+
+      let bestDay = null;
+      for (const [day, count] of dayMap.entries()) {
+        if (!bestDay || count > bestDay.count) bestDay = { day, count };
+      }
+
+      const hasPhotos = photoCount > 0;
+      const hasVideos = videoMsgCount + videoFileCount > 0;
+      const tags = [];
+      if (totalMsgs >= 10000) tags.push("10K+");
+      else if (totalMsgs >= 2000) tags.push("2K+");
+      if (voiceCount > 0) tags.push(`VOICE:${voiceCount}`);
+      if (videoMsgCount > 0) tags.push(`ROUND:${videoMsgCount}`);
+      if (stickerCount > 0) tags.push(`STICKER:${stickerCount}`);
+      if (!tags.length) tags.push("LOG");
+
+      return {
+        targetYear,
+        earliestDate,
+        totalMsgs,
+        activeDays: dayMap.size,
+        activeChats: chatMap.size,
+        pmCount,
+        grpCount,
+        peakHour,
+        peakHourCount: hours[peakHour],
+        voiceCount,
+        videoMsgCount,
+        videoFileCount,
+        photoCount,
+        stickerCount,
+        hasPhotos,
+        hasVideos,
+        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
+        bestDay,
+        topChats,
+        topWords,
+        topEmojis,
+        hours,
+        months,
+        tags
+      };
+    }
+
+    function renderStats(s) {
+      const t = i18n[currentLang];
+      document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
+      const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
+      document.getElementById("subTotalMsgs").textContent = `~${perDay} / day · ${s.avgLen} ch`;
+
+      document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
+      document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
+
+      document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
+      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")}`;
+
+      if (s.hasPhotos || s.hasVideos) {
+        const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
+        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
+        const parts = [`V:${s.voiceCount}`, `S:${s.stickerCount}`];
+        if (s.hasPhotos) parts.push(`P:${s.photoCount}`);
+        if (s.hasVideos) parts.push(`VD:${s.videoMsgCount + s.videoFileCount}`);
+        document.getElementById("subMedia").textContent = parts.join(" · ");
+      } else {
+        const sum = s.voiceCount + s.stickerCount;
+        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
+        document.getElementById("subMedia").textContent = `V:${s.voiceCount} · S:${s.stickerCount}`;
+      }
+
+      const ul = document.getElementById("topChatsList");
+      ul.innerHTML = "";
+      s.topChats.forEach(([name, info], idx) => {
+        const li = document.createElement("li");
+        li.className = "chat-item";
+        li.innerHTML = `
+          <div class="chat-left">
+            <span>#${idx + 1}</span>
+            <span class="chat-name">${escapeHtml(name)}</span>
+            <span class="chat-tag">${info.type}</span>
+          </div>
+          <span class="chat-num">${info.count.toLocaleString("ru-RU")}</span>
+        `;
+        ul.appendChild(li);
+      });
+
+      const achEl = document.getElementById("achChips");
+      achEl.innerHTML = "";
+      s.tags.forEach((tg) => {
+        const d = document.createElement("div");
+        d.className = "chip";
+        d.textContent = tg;
+        achEl.appendChild(d);
+      });
+
+      document.getElementById("valBestDay").textContent = s.bestDay
+        ? `${s.bestDay.day} (${s.bestDay.count.toLocaleString("ru-RU")})`
+        : t.noData;
+
+      const wEl = document.getElementById("wordChips");
+      wEl.innerHTML = "";
+      s.topWords.forEach(([w, c]) => {
+        const d = document.createElement("div");
+        d.className = "chip";
+        d.textContent = `${w}: ${c}`;
+        wEl.appendChild(d);
+      });
+
+      const eEl = document.getElementById("emojiChips");
+      eEl.innerHTML = "";
+      if (s.topEmojis.length) {
+        s.topEmojis.forEach(([em, c]) => {
+          const d = document.createElement("div");
+          d.className = "chip";
+          d.textContent = `${em} ${c}`;
+          eEl.appendChild(d);
+        });
+      } else {
+        eEl.innerHTML = `<div class="chip">${t.noEmoji}</div>`;
+      }
+
+      const hChart = document.getElementById("hoursChart");
+      hChart.innerHTML = "";
+      const maxH = Math.max(...s.hours, 1);
+      s.hours.forEach((val, h) => {
+        const pct = Math.max(2, Math.round((val / maxH) * 100));
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.title = `${String(h).padStart(2, "0")}:00 — ${val}`;
+        col.innerHTML = `
+          <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
+          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
+        `;
+        hChart.appendChild(col);
+      });
+
+      const mGrid = document.getElementById("monthsGrid");
+      mGrid.innerHTML = "";
+      const mNames = currentLang === "ru"
+        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
+        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const maxM = Math.max(...s.months, 1);
+      s.months.forEach((val, i) => {
+        const box = document.createElement("div");
+        box.className = "m-box" + (val === maxM && val > 0 ? " best" : "");
+        box.innerHTML = `<div class="m-name">${mNames[i]}</div><div class="m-num">${val.toLocaleString("ru-RU")}</div>`;
+        mGrid.appendChild(box);
+      });
+    }
+
+    function renderEmptyPreview() {
+      currentStats = null;
+      const t = i18n[currentLang];
+      document.getElementById("valTotalMsgs").textContent = "—";
+      document.getElementById("subTotalMsgs").textContent = "—";
+      document.getElementById("valActiveChats").textContent = "—";
+      document.getElementById("subActiveChats").textContent = "—";
+      document.getElementById("valPeakHour").textContent = "—";
+      document.getElementById("subPeakHour").textContent = "—";
+      document.getElementById("valMedia").textContent = "—";
+      document.getElementById("subMedia").textContent = "—";
+      document.getElementById("valBestDay").textContent = "—";
+
+      document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
+        <li class="chat-item">
+          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">—</span><span class="chat-tag">—</span></div>
+          <span class="chat-num">—</span>
+        </li>
+      `).join("");
+
+      document.getElementById("achChips").innerHTML = `<div class="chip">—</div>`;
+      document.getElementById("wordChips").innerHTML = `<div class="chip">—</div>`;
+      document.getElementById("emojiChips").innerHTML = `<div class="chip">—</div>`;
+
+      document.getElementById("hoursChart").innerHTML = Array.from({ length: 24 }, (_, h) => `
+        <div class="bar-col">
+          <div class="bar" style="height:4%"></div>
+          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
+        </div>
+      `).join("");
+
+      const mNames = currentLang === "ru"
+        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
+        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
+        <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
+      `).join("");
+      statusLine.textContent = t.previewBtn;
+    }
+
+    function exportPng(s) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#090807";
+      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.strokeStyle = "#6b4c28";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 36, 1008, 1278);
+
+      ctx.fillStyle = "#d9822b";
+      ctx.font = "bold 24px monospace";
+      ctx.fillText(`//telegram_wrapped // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 104);
+
+      ctx.fillStyle = "#e4cfa9";
+      ctx.font = "bold 54px monospace";
+      ctx.fillText("TG WRAPPED", 76, 170);
+
+      const blocks = [
+        [i18n[currentLang].lblTotalMsgs, s.totalMsgs.toLocaleString("ru-RU")],
+        [i18n[currentLang].lblActiveChats, String(s.activeChats)],
+        [i18n[currentLang].lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
+        [i18n[currentLang].lblMedia, String(s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount)]
+      ];
+
+      blocks.forEach(([label, val], i) => {
+        const x = 76 + (i % 2) * 474;
+        const y = 228 + Math.floor(i / 2) * 186;
+        ctx.fillStyle = "#14100c";
+        ctx.fillRect(x, y, 444, 156);
+        ctx.strokeStyle = "#2c2218";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 444, 156);
+
+        ctx.fillStyle = "#8a7558";
+        ctx.font = "20px monospace";
+        ctx.fillText(label, x + 24, y + 48);
+        ctx.fillStyle = "#e4cfa9";
+        ctx.font = "bold 46px monospace";
+        ctx.fillText(val, x + 24, y + 116);
+      });
+
+      s.topChats.slice(0, 5).forEach(([name, info], idx) => {
+        const y = 720 + idx * 78;
+        ctx.fillStyle = "#14100c";
+        ctx.fillRect(76, y - 42, 928, 62);
+        ctx.fillStyle = "#e4cfa9";
+        ctx.font = "bold 26px monospace";
+        const shortN = name.length > 32 ? name.slice(0, 32) + "..." : name;
+        ctx.fillText(`#${idx + 1} ${shortN}`, 98, y);
+        ctx.fillStyle = "#b89b72";
+        ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
+      });
+
+      ctx.fillStyle = "#8a7558";
+      ctx.font = "20px monospace";
+      ctx.fillText("LOCAL_MODE // tg: @slashkilled", 76, 1245);
+
+      const link = document.createElement("a");
+      link.download = `tg-wrapped-${s.targetYear}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    applyTranslations();
+  </script>
+</body>
+</html>
