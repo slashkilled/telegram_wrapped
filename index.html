@@ -183,36 +183,54 @@
       padding: 20px 14px 76px;
     }
 
-    /* Отдельный компактный плеер справа с перетаскиванием за верхнюю часть */
+    /* Контейнер верхней шапки + титульника с отдельным плеером справа сбоку */
+    .header-hero-band {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
     .detached-right-player {
-      position: fixed;
-      top: 20px;
-      left: calc(50% + 534px);
-      width: 244px;
+      position: absolute;
+      top: 0;
+      left: calc(100% + 14px);
+      width: 220px;
+      height: 100%;
       z-index: 25;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 11px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 9px;
+      gap: 8px;
       font-size: 11px;
       user-select: none;
     }
 
     .detached-right-player.free-drag {
+      position: fixed;
       left: 0;
       top: 0;
+      width: 220px;
+      height: auto;
     }
 
-    @media (max-width: 1580px) {
+    @media (max-width: 1520px) {
       .detached-right-player:not(.free-drag) {
         position: static;
         left: auto;
         top: auto;
-        width: 100%;
+        width: 240px;
+        height: auto;
         margin-top: 12px;
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .detached-right-player:not(.free-drag) {
+        width: 100%;
+        margin-left: 0;
       }
     }
 
@@ -345,7 +363,7 @@
       flex-wrap: wrap;
       gap: 12px;
       padding: 10px 14px;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       font-size: 12.5px;
@@ -454,7 +472,6 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 22px 18px;
-      margin-bottom: 16px;
     }
 
     .big-ascii-title {
@@ -974,104 +991,108 @@
     </div>
   </div>
 
-  <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
-    <div class="player-top-bar" id="playerDragHandle" title="Drag player">
-      <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
-      <div>
-        <span id="playerIndexLbl">1/5</span>
-        <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
-        <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
-      </div>
-    </div>
-
-    <div class="player-meta">
-      <div class="player-track-line" id="playerTrackTitle">Newlove</div>
-      <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
-    </div>
-
-    <div class="player-seek-wrap">
-      <div class="player-bar-track" id="playerSeekTrack" title="Seek">
-        <div class="player-bar-fill" id="playerSeekFill"></div>
-      </div>
-      <div class="player-times">
-        <span id="playerCurTime">00:00</span>
-        <span id="playerDurTime">00:00</span>
-      </div>
-    </div>
-
-    <div class="player-controls">
-      <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
-      <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
-      <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
-    </div>
-
-    <div class="player-vol-row">
-      <span id="volLbl">VOL</span>
-      <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
-      <span id="volPct">22%</span>
-    </div>
-  </aside>
-
   <div class="wrap" id="mainWrap">
-    <div class="top-panel">
-      <div class="top-left">
-        <div class="local-mode-label">LOCAL_MODE</div>
-        <div class="theme-menu" aria-label="Theme menu">
-          <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
-          <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
+    <div class="header-hero-band" id="headerHeroBand">
+      <div class="top-panel">
+        <div class="top-left">
+          <div class="local-mode-label">LOCAL_MODE</div>
+          <div class="theme-menu" aria-label="Theme menu">
+            <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
+            <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
+          </div>
+        </div>
+        <div class="top-right">
+          <div class="lang-switch" aria-label="Language switch">
+            <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
+              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
+                <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
+                <rect x="0" y="7" width="15" height="3" fill="#c83737" />
+              </svg>
+            </button>
+            <span class="lang-slash">/</span>
+            <button class="lang-btn" type="button" data-lang="en" title="English">
+              <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
+                <rect x="0" y="0" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="2" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="4" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="6" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="8" width="15" height="1" fill="#c83737" />
+                <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
+                <rect x="0" y="0" width="7" height="5" fill="#25468a" />
+                <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
+                <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
+                <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
+                <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
+                <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
+                <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
+              </svg>
+            </button>
+          </div>
+          <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
         </div>
       </div>
-      <div class="top-right">
-        <div class="lang-switch" aria-label="Language switch">
-          <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
-            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-              <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
-              <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
-              <rect x="0" y="7" width="15" height="3" fill="#c83737" />
-            </svg>
-          </button>
-          <span class="lang-slash">/</span>
-          <button class="lang-btn" type="button" data-lang="en" title="English">
-            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-              <rect x="0" y="0" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="2" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="4" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="6" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="8" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="0" width="7" height="5" fill="#25468a" />
-              <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
-              <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
-              <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
-              <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
-              <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
-            </svg>
-          </button>
-        </div>
-        <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
-      </div>
-    </div>
 
-    <div id="homeScreen">
-      <div class="title-box">
-        <pre class="big-ascii-title">
+      <div id="homeScreen">
+        <div class="title-box">
+          <pre class="big-ascii-title">
 ████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
 ╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
    ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
    ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
    ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
    ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
-        <div class="sub-tag">//telegram_wrapped</div>
-        <p class="desc-small" id="heroDesc"></p>
+          <div class="sub-tag">//telegram_wrapped</div>
+          <p class="desc-small" id="heroDesc"></p>
+        </div>
       </div>
 
+      <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
+        <div class="player-top-bar" id="playerDragHandle" title="Drag player">
+          <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
+          <div>
+            <span id="playerIndexLbl">1/5</span>
+            <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
+            <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
+          </div>
+        </div>
+
+        <div class="player-meta">
+          <div class="player-track-line" id="playerTrackTitle">Newlove</div>
+          <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
+        </div>
+
+        <div class="player-seek-wrap">
+          <div class="player-bar-track" id="playerSeekTrack" title="Seek">
+            <div class="player-bar-fill" id="playerSeekFill"></div>
+          </div>
+          <div class="player-times">
+            <span id="playerCurTime">00:00</span>
+            <span id="playerDurTime">00:00</span>
+          </div>
+        </div>
+
+        <div class="player-controls">
+          <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
+          <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
+          <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
+        </div>
+
+        <div class="player-vol-row">
+          <span id="volLbl">VOL</span>
+          <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
+          <span id="volPct">22%</span>
+        </div>
+      </aside>
+    </div>
+
+    <div id="homeScreenBody">
       <div class="dropzone" id="dropzone">
         <div class="dz-head">[ DROP_ZONE ]</div>
         <div class="dz-sub" id="dzSub"></div>
@@ -1286,7 +1307,6 @@
       const addBtn = document.getElementById("playerAddBtn");
       const fileInput = document.getElementById("playerFileInput");
 
-      /* Перетаскивание за верхнюю планку */
       let dragging = false;
       let startX = 0;
       let startY = 0;
@@ -1454,6 +1474,7 @@
 
     const crtOverlay = document.getElementById("crtOverlay");
     const homeScreen = document.getElementById("homeScreen");
+    const homeScreenBody = document.getElementById("homeScreenBody");
     const dashboard = document.getElementById("dashboard");
     const statsArea = document.getElementById("statsArea");
     const dropzone = document.getElementById("dropzone");
@@ -1987,6 +2008,7 @@
           yearTabs.innerHTML = "";
           preDecBanner.classList.remove("show");
           homeScreen.classList.add("hidden");
+          homeScreenBody.style.display = "none";
           dashboard.classList.add("visible");
           renderEmptyPreview();
         }, 80);
@@ -1997,6 +2019,7 @@
       runTvTransition(() => {
         dashboard.classList.remove("visible");
         homeScreen.classList.remove("hidden");
+        homeScreenBody.style.display = "";
         statusLine.textContent = "";
       }, 80);
     });
@@ -2093,6 +2116,7 @@
       updateDecBanner(currentStats);
 
       homeScreen.classList.add("hidden");
+      homeScreenBody.style.display = "none";
       dashboard.classList.add("visible");
       statusLine.textContent = `OK: ${fileName}`;
     }
