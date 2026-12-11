@@ -5,17 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TG WRAPPED // telegram_wrapped</title>
   <style>
-    :root {
-      --bg: #08090c;
-      --surface: rgba(17, 19, 24, 0.9);
-      --surface-2: rgba(24, 27, 34, 0.92);
-      --border: #252932;
-      --border-hi: #464d5c;
-      --text: #d6dae2;
-      --muted: #7c8392;
-      --soft: #9aa2b2;
+    :root,
+    [data-theme="orange"] {
+      --bg: #070605;
+      --surface: rgba(16, 13, 10, 0.88);
+      --surface-2: rgba(24, 19, 14, 0.92);
+      --border: #2c2218;
+      --border-hi: #6b4c28;
+      --text: #e4cfa9;
+      --muted: #8a7558;
+      --soft: #b89b72;
+      --accent: #d9822b;
       --local-green: #58b970;
-      --mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      --beam: #e8b36a;
+    }
+
+    [data-theme="black"] {
+      --bg: #050506;
+      --surface: rgba(12, 13, 15, 0.89);
+      --surface-2: rgba(19, 21, 25, 0.93);
+      --border: #22252b;
+      --border-hi: #454b57;
+      --text: #d4d8e0;
+      --muted: #767d8b;
+      --soft: #a1a8b5;
+      --accent: #9aa3b2;
+      --local-green: #58b970;
+      --beam: #cfd5e0;
+    }
+
+    [data-theme="rust"] {
+      --bg: #080504;
+      --surface: rgba(18, 11, 9, 0.89);
+      --surface-2: rgba(27, 16, 13, 0.93);
+      --border: #331e18;
+      --border-hi: #733c2b;
+      --text: #e3c2b4;
+      --muted: #8c6659;
+      --soft: #ba8b7a;
+      --accent: #c45b38;
+      --local-green: #58b970;
+      --beam: #df8e72;
     }
 
     * { box-sizing: border-box; }
@@ -26,13 +56,13 @@
       min-height: 100vh;
       background-color: var(--bg);
       color: var(--text);
-      font-family: var(--mono);
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
       font-size: 14px;
       line-height: 1.5;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Фоновый слой символов и медленных полос старого ТВ */
     #bgCanvas {
       position: fixed;
       inset: 0;
@@ -42,14 +72,14 @@
       pointer-events: none;
     }
 
-    /* Эффект выключения / включения старого телевизора */
+    /* Эффект выключения / включения старого ТВ */
     .crt-shut-overlay {
       position: fixed;
       inset: 0;
       z-index: 80;
       pointer-events: none;
       opacity: 0;
-      background: #050608;
+      background: #040404;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -58,8 +88,8 @@
     .crt-beam {
       width: 100%;
       height: 2px;
-      background: #cfd5e0;
-      box-shadow: 0 0 18px rgba(214, 218, 226, 0.65), 0 0 40px rgba(154, 162, 178, 0.35);
+      background: var(--beam);
+      box-shadow: 0 0 18px var(--beam), 0 0 36px rgba(217, 130, 43, 0.28);
       transform: scaleX(0);
       opacity: 0;
     }
@@ -85,9 +115,9 @@
     }
 
     @keyframes crtOverlayClose {
-      0% { background: rgba(5, 6, 8, 0); }
-      55% { background: rgba(5, 6, 8, 0.92); }
-      100% { background: rgba(5, 6, 8, 1); }
+      0% { background: rgba(4, 4, 5, 0); }
+      55% { background: rgba(4, 4, 5, 0.92); }
+      100% { background: rgba(4, 4, 5, 1); }
     }
 
     @keyframes crtBeamClose {
@@ -97,8 +127,8 @@
     }
 
     @keyframes crtOverlayOpen {
-      0% { background: rgba(5, 6, 8, 1); }
-      100% { background: rgba(5, 6, 8, 0); }
+      0% { background: rgba(4, 4, 5, 1); }
+      100% { background: rgba(4, 4, 5, 0); }
     }
 
     @keyframes crtBeamOpen {
@@ -115,7 +145,6 @@
       padding: 20px 14px 76px;
     }
 
-    /* Верхняя табличка */
     .top-panel {
       display: flex;
       justify-content: space-between;
@@ -129,10 +158,43 @@
       font-size: 12.5px;
     }
 
+    .top-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
     .local-mode-label {
       color: var(--local-green);
       font-weight: 700;
       letter-spacing: 0.05em;
+    }
+
+    .theme-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+
+    .theme-btn:hover,
+    .theme-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
     }
 
     .top-right {
@@ -179,10 +241,9 @@
 
     .tg-handle:hover {
       color: var(--text);
-      border-bottom-color: var(--text);
+      border-bottom-color: var(--accent);
     }
 
-    /* Главный экран */
     #homeScreen.hidden {
       display: none;
     }
@@ -198,7 +259,7 @@
       margin: 0 0 12px;
       font-size: clamp(9px, 1.75vw, 14px);
       line-height: 1.15;
-      color: var(--text);
+      color: var(--accent);
       white-space: pre;
       overflow-x: auto;
     }
@@ -219,7 +280,6 @@
       line-height: 1.55;
     }
 
-    /* Drop zone */
     .dropzone {
       background: var(--surface);
       border: 1px dashed var(--border-hi);
@@ -232,8 +292,8 @@
 
     .dropzone:hover,
     .dropzone.dragover {
-      border-color: var(--text);
-      background: rgba(29, 33, 42, 0.96);
+      border-color: var(--accent);
+      background: var(--surface-2);
     }
 
     .dz-head {
@@ -262,7 +322,7 @@
       color: var(--text);
       border: 1px solid var(--border-hi);
       padding: 8px 14px;
-      font-family: var(--mono);
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -270,8 +330,8 @@
     }
 
     .btn:hover {
-      background: #262b36;
-      border-color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--accent);
     }
 
     .btn-mini {
@@ -280,17 +340,16 @@
       border: 1px solid var(--border-hi);
       padding: 2px 8px;
       margin-left: 6px;
-      font-family: var(--mono);
+      font-family: inherit;
       font-size: 11px;
       cursor: pointer;
     }
 
     .btn-mini:hover {
       color: var(--text);
-      border-color: var(--text);
+      border-color: var(--accent);
     }
 
-    /* Нижний гайд */
     .help-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -316,7 +375,7 @@
       margin-top: 10px;
       padding: 9px 12px;
       background: var(--surface-2);
-      border-left: 2px solid var(--border-hi);
+      border-left: 2px solid var(--accent);
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
@@ -329,7 +388,6 @@
       min-height: 20px;
     }
 
-    /* Модалка со скриншотами настроек экспорта */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -338,7 +396,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(4, 5, 7, 0.86);
+      background: rgba(4, 4, 5, 0.88);
     }
 
     .modal-backdrop.open {
@@ -349,7 +407,7 @@
       width: min(96vw, 760px);
       max-height: 90vh;
       overflow-y: auto;
-      background: #101217;
+      background: var(--surface);
       border: 1px solid var(--border-hi);
       padding: 18px;
     }
@@ -377,10 +435,9 @@
       height: auto;
       display: block;
       border: 1px solid var(--border);
-      background: #090b0e;
+      background: var(--bg);
     }
 
-    /* Оверлей загрузки */
     .loader-box-wrap {
       position: fixed;
       inset: 0;
@@ -388,7 +445,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(6, 7, 10, 0.85);
+      background: rgba(5, 5, 6, 0.86);
     }
 
     .loader-box-wrap.active {
@@ -397,7 +454,7 @@
 
     .loader-box {
       width: min(92vw, 390px);
-      background: #101217;
+      background: var(--surface);
       border: 1px solid var(--border-hi);
       padding: 20px;
       text-align: center;
@@ -423,7 +480,6 @@
       background: var(--surface-2);
     }
 
-    /* Дашборд */
     #dashboard {
       display: none;
     }
@@ -455,7 +511,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      background: rgba(14, 16, 21, 0.95);
+      background: var(--surface);
       border: 1px solid var(--border-hi);
       padding: 10px 14px;
       margin-bottom: 14px;
@@ -479,14 +535,14 @@
       color: var(--muted);
       border: 1px solid var(--border);
       padding: 5px 10px;
-      font-family: var(--mono);
+      font-family: inherit;
       font-size: 12px;
       cursor: pointer;
     }
 
     .year-btn.active {
       color: var(--text);
-      border-color: var(--text);
+      border-color: var(--accent);
       font-weight: 700;
     }
 
@@ -616,11 +672,11 @@
     .bar {
       width: 100%;
       min-height: 2px;
-      background: #485061;
+      background: var(--border-hi);
     }
 
     .bar.peak {
-      background: #b7becb;
+      background: var(--accent);
     }
 
     .bar-lbl {
@@ -645,7 +701,7 @@
     }
 
     .m-box.best {
-      border-color: var(--border-hi);
+      border-color: var(--accent);
     }
 
     .m-name {
@@ -661,7 +717,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="orange">
   <canvas id="bgCanvas"></canvas>
 
   <div class="crt-shut-overlay" id="crtOverlay" aria-hidden="true">
@@ -683,15 +739,22 @@
         <button class="btn" type="button" id="closeModalBtn">[ X ]</button>
       </div>
       <div class="screens-grid">
-        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" id="exportScreen1" alt="Chat export checkboxes" />
-        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" id="exportScreen2" alt="Media export settings" />
+        <img src="D:\photo\photo_2026-12-11_22-32-30.jpg" id="exportScreen1" alt="Chat export checkboxes" />
+        <img src="D:\photo\photo_2026-12-11_22-32-39.jpg" id="exportScreen2" alt="Media export settings" />
       </div>
     </div>
   </div>
 
   <div class="wrap" id="mainWrap">
     <div class="top-panel">
-      <div class="local-mode-label">LOCAL_MODE</div>
+      <div class="top-left">
+        <div class="local-mode-label">LOCAL_MODE</div>
+        <div class="theme-menu" aria-label="Theme menu">
+          <button class="theme-btn active" type="button" data-theme-choice="orange">ORANGE</button>
+          <button class="theme-btn" type="button" data-theme-choice="black">BLACK</button>
+          <button class="theme-btn" type="button" data-theme-choice="rust">RUST</button>
+        </div>
+      </div>
       <div class="top-right">
         <div class="lang-switch" aria-label="Language switch">
           <button class="lang-btn active" type="button" data-lang="ru" title="Русский">🇷🇺</button>
@@ -884,7 +947,14 @@
       }
     };
 
+    const themeColors = {
+      orange: { grain: "217, 130, 43", pattern: "198, 128, 56", scan: "0, 0, 0" },
+      black:  { grain: "145, 152, 166", pattern: "120, 126, 138", scan: "0, 0, 0" },
+      rust:   { grain: "196, 91, 56",  pattern: "176, 86, 56",  scan: "0, 0, 0" }
+    };
+
     let currentLang = "ru";
+    let currentTheme = "orange";
     let isCrtAnimating = false;
     let parsedData = null;
     let availableYears = [];
@@ -912,78 +982,172 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* Фоновая анимация символов + медленных полос старого ТВ */
-    (function initBackgroundEngine() {
+    /* Зернистый фон + медленные сканлайны + 3 медленно плывущих ASCII-узора (фрихенд/орнамент/символы) */
+    (function initWallpaperEngine() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
-      const tokens = ["{", "}", "[", "]", ";", "//", "::", "<>", "~", "01", "&&", "||", "/*", "*/", "#", "=>"];
-      let glyphs = [];
+
+      const freehandPatterns = [
+        [
+          "   .-~~~-.   ",
+          "  /  .-.  \\  ",
+          " |  ( * )  | ",
+          "  \\  '-'  /  ",
+          "  ~'-...-'~  ",
+          "   / / \\ \\   "
+        ],
+        [
+          "  /\\  _  /\\  ",
+          " /  \\/ \\/  \\ ",
+          "<  --( )--  >",
+          " \\  /\\ /\\  / ",
+          "  \\/  ~  \\/  ",
+          "   :  :  :   "
+        ],
+        [
+          "  .--.  .--. ",
+          " /    \\/    \\",
+          "|  <>    <>  |",
+          " \\    /\\    /",
+          "  '--'  '--' ",
+          "   ~ ~  ~ ~  "
+        ],
+        [
+          "    .:::.    ",
+          "  .:'   ':.  ",
+          " :  /\\ /\\  : ",
+          " : (  o  ) : ",
+          "  ':.   .:'  ",
+          "    ':::'    "
+        ],
+        [
+          "  ~~--..--~~ ",
+          " /  /\\  /\\  \\",
+          "|  /  \\/  \\  |",
+          " \\  \\    /  / ",
+          "  ~~'--'--~~ "
+        ]
+      ];
+
+      let width = 0;
+      let height = 0;
       let scanY1 = 0;
       let scanY2 = 0;
+      let grainDots = [];
+      let floaters = [];
+
+      function randomFloater(spawnEdge = true) {
+        const pat = freehandPatterns[Math.floor(Math.random() * freehandPatterns.length)];
+        const side = Math.floor(Math.random() * 4);
+        let x = Math.random() * width;
+        let y = Math.random() * height;
+        if (spawnEdge) {
+          if (side === 0) { x = -140; y = Math.random() * height; }
+          else if (side === 1) { x = width + 40; y = Math.random() * height; }
+          else if (side === 2) { x = Math.random() * width; y = -120; }
+          else { x = Math.random() * width; y = height + 40; }
+        }
+        const angle = Math.atan2((height * 0.5) - y + (Math.random() - 0.5) * 320, (width * 0.5) - x + (Math.random() - 0.5) * 320);
+        const speed = 0.14 + Math.random() * 0.12;
+        return {
+          lines: pat,
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 0.075 + Math.random() * 0.055,
+          size: 11 + Math.floor(Math.random() * 2)
+        };
+      }
 
       function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        if (!scanY2) scanY2 = canvas.height * 0.55;
-        const count = Math.max(26, Math.min(75, Math.floor((canvas.width * canvas.height) / 24000)));
-        glyphs = Array.from({ length: count }, () => ({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
-          char: tokens[Math.floor(Math.random() * tokens.length)],
-          size: 11 + Math.floor(Math.random() * 4),
-          alpha: 0.06 + Math.random() * 0.08
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        if (!scanY2) scanY2 = height * 0.58;
+
+        // Зернистая текстура в стиле видео
+        const dotCount = Math.min(420, Math.floor((width * height) / 4200));
+        grainDots = Array.from({ length: dotCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() < 0.75 ? 1 : 1.5,
+          a: 0.03 + Math.random() * 0.07,
+          phase: Math.random() * Math.PI * 2
         }));
+
+        if (!floaters.length) {
+          floaters = [randomFloater(false), randomFloater(false), randomFloater(false)];
+        }
       }
 
       resize();
       window.addEventListener("resize", resize);
 
-      function step() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let tick = 0;
+      function draw() {
+        tick += 0.015;
+        ctx.clearRect(0, 0, width, height);
+        const pal = themeColors[currentTheme] || themeColors.orange;
 
-        ctx.textBaseline = "top";
-        for (const g of glyphs) {
-          g.x += g.vx;
-          g.y += g.vy;
-          if (g.x < -30) g.x = canvas.width + 20;
-          if (g.x > canvas.width + 30) g.x = -20;
-          if (g.y < -24) g.y = canvas.height + 20;
-          if (g.y > canvas.height + 24) g.y = -20;
-
-          ctx.font = `${g.size}px Consolas, monospace`;
-          ctx.fillStyle = `rgba(175, 183, 198, ${g.alpha.toFixed(3)})`;
-          ctx.fillText(g.char, g.x, g.y);
+        // Слой 1: мелкая зернистость и строки как на обоях из видео
+        for (const d of grainDots) {
+          const flicker = 0.72 + 0.28 * Math.sin(tick * 2.1 + d.phase);
+          ctx.fillStyle = `rgba(${pal.grain}, ${(d.a * flicker).toFixed(3)})`;
+          ctx.fillRect(d.x, d.y, d.r, d.r);
         }
 
-        // Медленные тёмные горизонтальные полосы как на старом ТВ
-        scanY1 += 0.28;
-        scanY2 += 0.19;
-        if (scanY1 > canvas.height + 40) scanY1 = -40;
-        if (scanY2 > canvas.height + 60) scanY2 = -60;
+        // Слой 2: 3 медленно плывущих ASCII-узора с заменой при уходе за границы
+        ctx.textBaseline = "top";
+        for (let i = 0; i < floaters.length; i++) {
+          const f = floaters[i];
+          f.x += f.vx;
+          f.y += f.vy;
 
-        const grad1 = ctx.createLinearGradient(0, scanY1 - 14, 0, scanY1 + 14);
-        grad1.addColorStop(0, "rgba(0, 0, 0, 0)");
-        grad1.addColorStop(0.5, "rgba(0, 0, 0, 0.34)");
-        grad1.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad1;
-        ctx.fillRect(0, scanY1 - 14, canvas.width, 28);
+          const boxW = 150;
+          const boxH = f.lines.length * (f.size + 2);
+          if (f.x < -boxW - 60 || f.x > width + 60 || f.y < -boxH - 60 || f.y > height + 60) {
+            floaters[i] = randomFloater(true);
+            continue;
+          }
 
-        const grad2 = ctx.createLinearGradient(0, scanY2 - 22, 0, scanY2 + 22);
-        grad2.addColorStop(0, "rgba(0, 0, 0, 0)");
-        grad2.addColorStop(0.5, "rgba(0, 0, 0, 0.22)");
-        grad2.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad2;
-        ctx.fillRect(0, scanY2 - 22, canvas.width, 44);
+          ctx.font = `${f.size}px Consolas, monospace`;
+          ctx.fillStyle = `rgba(${pal.pattern}, ${f.alpha.toFixed(3)})`;
+          f.lines.forEach((line, rowIdx) => {
+            ctx.fillText(line, f.x, f.y + rowIdx * (f.size + 2));
+          });
+        }
 
-        requestAnimationFrame(step);
+        // Слой 3: тонкие статичные сканлайны + две медленные тёмные полосы сверху вниз
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        for (let y = 0; y < height; y += 3) {
+          ctx.fillRect(0, y, width, 1);
+        }
+
+        scanY1 += 0.24;
+        scanY2 += 0.16;
+        if (scanY1 > height + 40) scanY1 = -40;
+        if (scanY2 > height + 60) scanY2 = -60;
+
+        const g1 = ctx.createLinearGradient(0, scanY1 - 16, 0, scanY1 + 16);
+        g1.addColorStop(0, "rgba(0,0,0,0)");
+        g1.addColorStop(0.5, `rgba(${pal.scan}, 0.35)`);
+        g1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, scanY1 - 16, width, 32);
+
+        const g2 = ctx.createLinearGradient(0, scanY2 - 22, 0, scanY2 + 22);
+        g2.addColorStop(0, "rgba(0,0,0,0)");
+        g2.addColorStop(0.5, `rgba(${pal.scan}, 0.22)`);
+        g2.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, scanY2 - 22, width, 44);
+
+        requestAnimationFrame(draw);
       }
 
-      requestAnimationFrame(step);
+      requestAnimationFrame(draw);
     })();
 
-    /* Анимация выключения и включения старого ТВ */
     function runTvTransition(midCallback, holdMs = 120) {
       if (isCrtAnimating) {
         midCallback();
@@ -1007,6 +1171,24 @@
         }, holdMs);
       }, 450);
     }
+
+    function applyTheme(themeName) {
+      currentTheme = themeName;
+      document.body.setAttribute("data-theme", themeName);
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === themeName);
+      });
+    }
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.dataset.themeChoice;
+        if (chosen === currentTheme) return;
+        runTvTransition(() => {
+          applyTheme(chosen);
+        }, 250);
+      });
+    });
 
     function applyTranslations() {
       const t = i18n[currentLang];
@@ -1062,7 +1244,6 @@
       });
     });
 
-    /* Модалка скриншотов настроек экспорта */
     showScreensBtn.addEventListener("click", () => {
       screensModal.classList.add("open");
       screensModal.setAttribute("aria-hidden", "false");
@@ -1080,7 +1261,6 @@
       }
     });
 
-    /* Загрузка файла и drag-and-drop из проводника */
     pickBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       fileInput.click();
@@ -1279,354 +1459,3 @@
     ]);
 
     function analyzeExport(data, targetYear) {
-      const t = i18n[currentLang];
-      const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
-      const chatMap = new Map();
-      const hours = Array(24).fill(0);
-      const months = Array(12).fill(0);
-      const dayMap = new Map();
-      const wordMap = new Map();
-      const emojiMap = new Map();
-
-      let totalMsgs = 0;
-      let totalChars = 0;
-      let voiceCount = 0;
-      let videoMsgCount = 0;
-      let videoFileCount = 0;
-      let photoCount = 0;
-      let stickerCount = 0;
-      let pmCount = 0;
-      let grpCount = 0;
-      let earliestDate = null;
-
-      const emojiRe = /\p{Extended_Pictographic}/gu;
-
-      for (const chat of list) {
-        const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
-        const isPm = chat.type === "personal_chat";
-        let inPeriod = 0;
-
-        for (const msg of chat.messages || []) {
-          if (msg.type !== "message") continue;
-          const dt = parseDate(msg);
-          if (!dt) continue;
-          if (!earliestDate || dt < earliestDate) earliestDate = dt;
-          if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
-
-          totalMsgs++;
-          inPeriod++;
-          hours[dt.getHours()]++;
-          months[dt.getMonth()]++;
-
-          const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-          dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
-
-          if (msg.media_type === "voice_message") voiceCount++;
-          else if (msg.media_type === "video_message") videoMsgCount++;
-          else if (msg.media_type === "video" || msg.file_name?.match(/\.(mp4|mov|mkv|webm)$/i)) videoFileCount++;
-          else if (msg.photo) photoCount++;
-          else if (msg.sticker_emoji || msg.media_type === "sticker") {
-            stickerCount++;
-            if (msg.sticker_emoji) emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
-          }
-
-          const txt = extractText(msg.text);
-          if (txt) {
-            totalChars += txt.length;
-            const ems = txt.match(emojiRe);
-            if (ems) {
-              for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
-            }
-            const words = txt.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
-            for (const w of words) {
-              if (!stopWords.has(w)) wordMap.set(w, (wordMap.get(w) || 0) + 1);
-            }
-          }
-        }
-
-        if (inPeriod > 0) {
-          if (isPm) pmCount++;
-          else grpCount++;
-          const prev = chatMap.get(name);
-          chatMap.set(name, {
-            count: (prev ? prev.count : 0) + inPeriod,
-            type: isPm ? t.pmTag : t.grpTag
-          });
-        }
-      }
-
-      const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
-      const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-
-      let peakHour = 0;
-      for (let h = 1; h < 24; h++) {
-        if (hours[h] > hours[peakHour]) peakHour = h;
-      }
-
-      let bestDay = null;
-      for (const [day, count] of dayMap.entries()) {
-        if (!bestDay || count > bestDay.count) bestDay = { day, count };
-      }
-
-      const hasPhotos = photoCount > 0;
-      const hasVideos = videoMsgCount + videoFileCount > 0;
-      const tags = [];
-      if (totalMsgs >= 10000) tags.push("10K+");
-      else if (totalMsgs >= 2000) tags.push("2K+");
-      if (voiceCount > 0) tags.push(`VOICE:${voiceCount}`);
-      if (videoMsgCount > 0) tags.push(`ROUND:${videoMsgCount}`);
-      if (stickerCount > 0) tags.push(`STICKER:${stickerCount}`);
-      if (!tags.length) tags.push("LOG");
-
-      return {
-        targetYear,
-        earliestDate,
-        totalMsgs,
-        activeDays: dayMap.size,
-        activeChats: chatMap.size,
-        pmCount,
-        grpCount,
-        peakHour,
-        peakHourCount: hours[peakHour],
-        voiceCount,
-        videoMsgCount,
-        videoFileCount,
-        photoCount,
-        stickerCount,
-        hasPhotos,
-        hasVideos,
-        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
-        bestDay,
-        topChats,
-        topWords,
-        topEmojis,
-        hours,
-        months,
-        tags
-      };
-    }
-
-    function renderStats(s) {
-      const t = i18n[currentLang];
-      document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
-      const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
-      document.getElementById("subTotalMsgs").textContent = `~${perDay} / day · ${s.avgLen} ch`;
-
-      document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
-      document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
-
-      document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
-      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")}`;
-
-      if (s.hasPhotos || s.hasVideos) {
-        const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        const parts = [`V:${s.voiceCount}`, `S:${s.stickerCount}`];
-        if (s.hasPhotos) parts.push(`P:${s.photoCount}`);
-        if (s.hasVideos) parts.push(`VD:${s.videoMsgCount + s.videoFileCount}`);
-        document.getElementById("subMedia").textContent = parts.join(" · ");
-      } else {
-        const sum = s.voiceCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = `V:${s.voiceCount} · S:${s.stickerCount}`;
-      }
-
-      const ul = document.getElementById("topChatsList");
-      ul.innerHTML = "";
-      s.topChats.forEach(([name, info], idx) => {
-        const li = document.createElement("li");
-        li.className = "chat-item";
-        li.innerHTML = `
-          <div class="chat-left">
-            <span>#${idx + 1}</span>
-            <span class="chat-name">${escapeHtml(name)}</span>
-            <span class="chat-tag">${info.type}</span>
-          </div>
-          <span class="chat-num">${info.count.toLocaleString("ru-RU")}</span>
-        `;
-        ul.appendChild(li);
-      });
-
-      const achEl = document.getElementById("achChips");
-      achEl.innerHTML = "";
-      s.tags.forEach((tg) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = tg;
-        achEl.appendChild(d);
-      });
-
-      document.getElementById("valBestDay").textContent = s.bestDay
-        ? `${s.bestDay.day} (${s.bestDay.count.toLocaleString("ru-RU")})`
-        : t.noData;
-
-      const wEl = document.getElementById("wordChips");
-      wEl.innerHTML = "";
-      s.topWords.forEach(([w, c]) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = `${w}: ${c}`;
-        wEl.appendChild(d);
-      });
-
-      const eEl = document.getElementById("emojiChips");
-      eEl.innerHTML = "";
-      if (s.topEmojis.length) {
-        s.topEmojis.forEach(([em, c]) => {
-          const d = document.createElement("div");
-          d.className = "chip";
-          d.textContent = `${em} ${c}`;
-          eEl.appendChild(d);
-        });
-      } else {
-        eEl.innerHTML = `<div class="chip">${t.noEmoji}</div>`;
-      }
-
-      const hChart = document.getElementById("hoursChart");
-      hChart.innerHTML = "";
-      const maxH = Math.max(...s.hours, 1);
-      s.hours.forEach((val, h) => {
-        const pct = Math.max(2, Math.round((val / maxH) * 100));
-        const col = document.createElement("div");
-        col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val}`;
-        col.innerHTML = `
-          <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        `;
-        hChart.appendChild(col);
-      });
-
-      const mGrid = document.getElementById("monthsGrid");
-      mGrid.innerHTML = "";
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      const maxM = Math.max(...s.months, 1);
-      s.months.forEach((val, i) => {
-        const box = document.createElement("div");
-        box.className = "m-box" + (val === maxM && val > 0 ? " best" : "");
-        box.innerHTML = `<div class="m-name">${mNames[i]}</div><div class="m-num">${val.toLocaleString("ru-RU")}</div>`;
-        mGrid.appendChild(box);
-      });
-    }
-
-    function renderEmptyPreview() {
-      currentStats = null;
-      const t = i18n[currentLang];
-      document.getElementById("valTotalMsgs").textContent = "—";
-      document.getElementById("subTotalMsgs").textContent = "—";
-      document.getElementById("valActiveChats").textContent = "—";
-      document.getElementById("subActiveChats").textContent = "—";
-      document.getElementById("valPeakHour").textContent = "—";
-      document.getElementById("subPeakHour").textContent = "—";
-      document.getElementById("valMedia").textContent = "—";
-      document.getElementById("subMedia").textContent = "—";
-      document.getElementById("valBestDay").textContent = "—";
-
-      document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
-        <li class="chat-item">
-          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">—</span><span class="chat-tag">—</span></div>
-          <span class="chat-num">—</span>
-        </li>
-      `).join("");
-
-      document.getElementById("achChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("wordChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("emojiChips").innerHTML = `<div class="chip">—</div>`;
-
-      document.getElementById("hoursChart").innerHTML = Array.from({ length: 24 }, (_, h) => `
-        <div class="bar-col">
-          <div class="bar" style="height:4%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        </div>
-      `).join("");
-
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
-        <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
-      `).join("");
-      statusLine.textContent = t.previewBtn;
-    }
-
-    function exportPng(s) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#0b0d11";
-      ctx.fillRect(0, 0, 1080, 1350);
-      ctx.strokeStyle = "#464d5c";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 36, 1008, 1278);
-
-      ctx.fillStyle = "#9aa2b2";
-      ctx.font = "bold 24px monospace";
-      ctx.fillText(`//telegram_wrapped // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 104);
-
-      ctx.fillStyle = "#d6dae2";
-      ctx.font = "bold 54px monospace";
-      ctx.fillText("TG WRAPPED", 76, 170);
-
-      const blocks = [
-        [i18n[currentLang].lblTotalMsgs, s.totalMsgs.toLocaleString("ru-RU")],
-        [i18n[currentLang].lblActiveChats, String(s.activeChats)],
-        [i18n[currentLang].lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
-        [i18n[currentLang].lblMedia, String(s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount)]
-      ];
-
-      blocks.forEach(([label, val], i) => {
-        const x = 76 + (i % 2) * 474;
-        const y = 228 + Math.floor(i / 2) * 186;
-        ctx.fillStyle = "#14171e";
-        ctx.fillRect(x, y, 444, 156);
-        ctx.strokeStyle = "#2b303b";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 444, 156);
-
-        ctx.fillStyle = "#7c8392";
-        ctx.font = "20px monospace";
-        ctx.fillText(label, x + 24, y + 48);
-        ctx.fillStyle = "#d6dae2";
-        ctx.font = "bold 46px monospace";
-        ctx.fillText(val, x + 24, y + 116);
-      });
-
-      s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 720 + idx * 78;
-        ctx.fillStyle = "#14171e";
-        ctx.fillRect(76, y - 42, 928, 62);
-        ctx.fillStyle = "#d6dae2";
-        ctx.font = "bold 26px monospace";
-        const shortN = name.length > 32 ? name.slice(0, 32) + "..." : name;
-        ctx.fillText(`#${idx + 1} ${shortN}`, 98, y);
-        ctx.fillStyle = "#9aa2b2";
-        ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
-      });
-
-      ctx.fillStyle = "#7c8392";
-      ctx.font = "20px monospace";
-      ctx.fillText("LOCAL_MODE // tg: @slashkilled", 76, 1245);
-
-      const link = document.createElement("a");
-      link.download = `tg-wrapped-${s.targetYear}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    applyTranslations();
-  </script>
-</body>
-</html>
