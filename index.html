@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TG WRAPPED // Локальные итоги Telegram</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #11131c;
+      --surface-2: #181b28;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(0, 240, 181, 0.45);
+      --text: #eef1ff;
+      --muted: #848ca8;
+      --accent: #00f0b5;
+      --accent-2: #7c5cff;
+      --accent-3: #ff3e9d;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(124, 92, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(0, 240, 181, 0.12), transparent 36%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 100vh;
+      padding: 28px 16px 84px;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 32px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 240, 181, 0.08);
+      border: 1px solid rgba(0, 240, 181, 0.28);
+      color: var(--accent);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #9fb3ff 70%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .dropzone {
+      max-width: 720px;
+      margin: 26px auto 16px;
+      padding: 36px 24px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(24, 27, 40, 0.9), rgba(17, 19, 28, 0.95));
+      border: 1.5px dashed rgba(124, 92, 255, 0.5);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px rgba(0, 240, 181, 0.08);
+    }
+
+    .dz-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dz-hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-2), #5438dc);
+      color: #fff;
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { border-color: var(--border-hi); }
+
+    .how-to {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      background: rgba(17, 19, 28, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .how-to summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .how-to ol {
+      margin: 10px 0 2px;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+
+    .status {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 22px;
+      margin-bottom: 18px;
+    }
+
+    #dashboard { display: none; }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .year-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .year-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .year-btn.active {
+      background: rgba(0, 240, 181, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .card-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .big-num {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .sub-num {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .rank {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chat-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-type {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .row-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .chip.vibe {
+      border-color: rgba(124, 92, 255, 0.45);
+      background: rgba(124, 92, 255, 0.12);
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      align-items: end;
+      gap: 4px;
+      height: 155px;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .bar {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      transition: height 0.25s ease;
+    }
+
+    .bar.peak {
+      background: linear-gradient(180deg, var(--accent-3), #ff8a00);
+      box-shadow: 0 0 12px rgba(255, 62, 157, 0.45);
+    }
+
+    .bar-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+      height: 12px;
+    }
+
+    .months {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .m-card {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .m-card.best {
+      border-color: rgba(0, 240, 181, 0.45);
+    }
+
+    .m-name {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .m-val {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    footer {
+      margin-top: 42px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="pill"><span class="dot"></span> 100% CLIENT-SIDE // ДАННЫЕ НЕ ПОКИДАЮТ БРАУЗЕР</div>
+      <div>TG WRAPPED // GITHUB PAGES EDITION</div>
+    </div>
+
+    <div class="hero">
+      <h1>Итоги твоего Telegram</h1>
+      <p class="subtitle">
+        Загрузи <code>result.json</code> из экспорта Telegram Desktop — скрипт локально посчитает твои главные чаты, пиковые часы, голосовые, слова и соберёт карточку итогов.
+      </p>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <div class="dz-title">Перетащи сюда файл <code>result.json</code></div>
+      <div class="dz-hint">Обработка идёт в оперативной памяти браузера без загрузки на сервер</div>
+      <div class="actions-row">
+        <button class="btn btn-primary" type="button" id="pickBtn">Выбрать result.json</button>
+        <button class="btn btn-ghost" type="button" id="demoBtn">Посмотреть демо</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+    </div>
+
+    <details class="how-to">
+      <summary>Как получить result.json из Telegram Desktop?</summary>
+      <ol>
+        <li>Открой <b>Telegram Desktop</b> → <b>Настройки</b> → <b>Продвинутые настройки</b> → <b>Экспорт данных из Telegram</b>.</li>
+        <li>Сними галочки с тяжёлых медиа (видео, файлы, фото), чтобы экспорт прошёл за пару секунд и не завис.</li>
+        <li>В самом низу выбери формат <b>Машиночитаемый JSON</b> и нажми <b>Экспортировать</b>.</li>
+      </ol>
+    </details>
+
+    <div class="status" id="status"></div>
+
+    <div id="dashboard">
+      <div class="controls-bar">
+        <div class="year-tabs" id="yearTabs"></div>
+        <button class="btn btn-ghost" type="button" id="shareCardBtn">Скачать карточку (PNG)</button>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-label">Всего сообщений</div>
+          <div class="big-num" id="totalMsgs">0</div>
+          <div class="sub-num" id="avgPerDay">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Активных чатов</div>
+          <div class="big-num" id="activeChats">0</div>
+          <div class="sub-num" id="chatSplit">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Пиковый час</div>
+          <div class="big-num" id="peakHour">—</div>
+          <div class="sub-num" id="chronoVibe">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Медиа и кружочки</div>
+          <div class="big-num" id="mediaCount">0</div>
+          <div class="sub-num" id="mediaBreakdown">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-label">Топ-8 чатов и людей</div>
+          <ul class="list" id="topChats"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Вайб и ачивки периода</div>
+          <div class="chips" id="achievements"></div>
+
+          <div class="card-label" style="margin-top: 18px;">Рекордный день</div>
+          <div class="sub-num" id="bestDay" style="color: var(--text); font-weight: 600;">—</div>
+
+          <div class="card-label" style="margin-top: 18px;">Частые слова (от 3 букв)</div>
+          <div class="chips" id="topWords"></div>
+
+          <div class="card-label" style="margin-top: 18px;">Топ эмодзи</div>
+          <div class="chips" id="topEmojis"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-label">Активность по часам суток</div>
+        <div class="bars" id="hoursChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Динамика по месяцам</div>
+        <div class="months" id="monthsGrid"></div>
+      </div>
+    </div>
+
+    <footer>
+      Никакой аналитики и трекеров • Весь парсинг выполняется локально в JS
+    </footer>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const pickBtn = document.getElementById("pickBtn");
+    const demoBtn = document.getElementById("demoBtn");
+    const statusEl = document.getElementById("status");
+    const dashboard = document.getElementById("dashboard");
+    const yearTabsEl = document.getElementById("yearTabs");
+    const shareCardBtn = document.getElementById("shareCardBtn");
+
+    let parsedData = null;
+    let availableYears = [];
+    let selectedYear = 2026;
+    let currentStats = null;
+
+    const stopWords = new Set([
+      "это", "как", "так", "что", "для", "или", "но", "да", "нет", "не", "на", "в", "с", "по", "из", "у", "к", "о",
+      "же", "бы", "ли", "вот", "там", "тут", "ну", "ок", "ага", "угу", "просто", "вообще", "типа", "если", "когда",
+      "меня", "мне", "мной", "ты", "тебя", "тебе", "он", "она", "они", "мы", "вы", "их", "его", "её", "ее", "был",
+      "была", "было", "были", "буду", "будет", "будут", "есть", "уже", "ещё", "еще", "тоже", "даже", "только",
+      "очень", "надо", "можно", "кстати", "короче", "щас", "сейчас", "потом", "сегодня", "завтра", "вчера",
+      "the", "and", "for", "that", "with", "you", "this", "are", "was", "have", "not", "but", "from", "they", "what"
+    ]);
+
+    pickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    demoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      loadDemoData();
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files?.[0];
+      if (file) handleFile(file);
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (file) handleFile(file);
+    });
+
+    shareCardBtn.addEventListener("click", () => {
+      if (currentStats) downloadSummaryPng(currentStats);
+    });
+
+    function extractPlainText(textField) {
+      if (!textField) return "";
+      if (typeof textField === "string") return textField;
+      if (Array.isArray(textField)) {
+        return textField
+          .map((part) => (typeof part === "string" ? part : part?.text || ""))
+          .join("");
+      }
+      return "";
+    }
+
+    function parseDate(msg) {
+      if (msg.date_unixtime) {
+        const ts = Number(msg.date_unixtime);
+        if (!Number.isNaN(ts) && ts > 0) return new Date(ts * 1000);
+      }
+      if (msg.date) {
+        const d = new Date(msg.date);
+        if (!Number.isNaN(d.getTime())) return d;
+      }
+      return null;
+    }
+
+    function handleFile(file) {
+      statusEl.textContent = `Читаю ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} МБ)...`;
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          statusEl.textContent = "Разбираю JSON...";
+          const json = JSON.parse(reader.result);
+          initWithData(json, file.name);
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Ошибка чтения JSON. Проверь, что выбран корректный result.json из Telegram.";
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    function initWithData(json, label) {
+      parsedData = json;
+      const chatsContainer = json?.chats?.list || (Array.isArray(json?.chats) ? json.chats : []);
+      const yearsSet = new Set();
+
+      for (const chat of chatsContainer) {
+        const messages = Array.isArray(chat.messages) ? chat.messages : [];
+        for (const msg of messages) {
+          if (msg.type !== "message") continue;
+          const dt = parseDate(msg);
+          if (dt) yearsSet.add(dt.getFullYear());
+        }
+      }
+
+      availableYears = [...yearsSet].sort((a, b) => b - a);
+      if (availableYears.includes(2026)) selectedYear = 2026;
+      else if (availableYears.length) selectedYear = availableYears[0];
+      else selectedYear = "all";
+
+      renderYearTabs();
+      runAnalysisAndRender();
+      statusEl.textContent = `Готово: ${label}`;
+    }
+
+    function renderYearTabs() {
+      yearTabsEl.innerHTML = "";
+      const options = [...availableYears, "all"];
+      options.forEach((yr) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "year-btn" + (yr === selectedYear ? " active" : "");
+        btn.textContent = yr === "all" ? "Всё время" : String(yr);
+        btn.addEventListener("click", () => {
+          selectedYear = yr;
+          renderYearTabs();
+          runAnalysisAndRender();
+        });
+        yearTabsEl.appendChild(btn);
+      });
+    }
+
+    function runAnalysisAndRender() {
+      if (!parsedData) return;
+      currentStats = analyzeExport(parsedData, selectedYear);
+      renderStats(currentStats);
+    }
+
+    function analyzeExport(data, targetYear) {
+      const chatsContainer = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
+      const chatStats = new Map();
+      const hours = Array(24).fill(0);
+      const months = Array(12).fill(0);
+      const dayCounts = new Map();
+      const wordCounts = new Map();
+      const emojiCounts = new Map();
+
+      let totalMsgs = 0;
+      let totalChars = 0;
+      let voiceCount = 0;
+      let videoMsgCount = 0;
+      let photoCount = 0;
+      let stickerCount = 0;
+      let personalChats = 0;
+      let groupChats = 0;
+
+      const emojiRegex = /\p{Extended_Pictographic}/gu;
+
+      for (const chat of chatsContainer) {
+        const messages = Array.isArray(chat.messages) ? chat.messages : [];
+        const chatName = chat.name || chat.title || `Чат #${chat.id ?? "без названия"}`;
+        const chatType = chat.type || "";
+        let countInPeriod = 0;
+
+        for (const msg of messages) {
+          if (msg.type !== "message") continue;
+          const dt = parseDate(msg);
+          if (!dt) continue;
+          if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
+
+          totalMsgs++;
+          countInPeriod++;
+          hours[dt.getHours()]++;
+          months[dt.getMonth()]++;
+
+          const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          dayCounts.set(dayKey, (dayCounts.get(dayKey) || 0) + 1);
+
+          if (msg.media_type === "voice_message") voiceCount++;
+          else if (msg.media_type === "video_message") videoMsgCount++;
+          else if (msg.photo) photoCount++;
+          else if (msg.sticker_emoji || msg.media_type === "sticker") {
+            stickerCount++;
+            if (msg.sticker_emoji) {
+              emojiCounts.set(msg.sticker_emoji, (emojiCounts.get(msg.sticker_emoji) || 0) + 1);
+            }
+          }
+
+          const plain = extractPlainText(msg.text);
+          if (plain) {
+            totalChars += plain.length;
+            const emojis = plain.match(emojiRegex);
+            if (emojis) {
+              for (const em of emojis) {
+                emojiCounts.set(em, (emojiCounts.get(em) || 0) + 1);
+              }
+            }
+
+            const words = plain.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
+            for (const w of words) {
+              if (!stopWords.has(w)) {
+                wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
+              }
+            }
+          }
+        }
+
+        if (countInPeriod > 0) {
+          const isPersonal = chatType === "personal_chat";
+          if (isPersonal) personalChats++;
+          else groupChats++;
+
+          const prev = chatStats.get(chatName);
+          chatStats.set(chatName, {
+            count: (prev ? prev.count : 0) + countInPeriod,
+            type: isPersonal ? "ЛС" : "Группа"
+          });
+        }
+      }
+
+      const topChats = [...chatStats.entries()]
+        .sort((a, b) => b[1].count - a[1].count)
+        .slice(0, 8);
+
+      const topWords = [...wordCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+      const topEmojis = [...emojiCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      let peakHour = 0;
+      for (let h = 1; h < 24; h++) {
+        if (hours[h] > hours[peakHour]) peakHour = h;
+      }
+
+      let bestDay = null;
+      for (const [day, cnt] of dayCounts.entries()) {
+        if (!bestDay || cnt > bestDay.count) bestDay = { day, count: cnt };
+      }
+
+      const nightMsgs = hours.slice(0, 5).reduce((a, b) => a + b, 0);
+      const nightShare = nightMsgs / Math.max(totalMsgs, 1);
+
+      let chronoVibe = "Дневной режим";
+      if (nightShare > 0.16) chronoVibe = "Полуночник (пик после полуночи)";
+      else if (peakHour >= 18) chronoVibe = "Вечерний онлайн";
+      else if (peakHour >= 6 && peakHour <= 11) chronoVibe = "Ранняя пташка";
+
+      const achievements = [];
+      if (totalMsgs >= 25000) achievements.push("Легенда онлайна (25k+)");
+      else if (totalMsgs >= 10000) achievements.push("10 000+ сообщений");
+      else if (totalMsgs >= 2000) achievements.push("Активный собеседник");
+      if (nightShare > 0.16) achievements.push("Ночной житель");
+      if (voiceCount >= 80) achievements.push("Мастер голосовых");
+      if (videoMsgCount >= 40) achievements.push("Режиссёр кружочков");
+      if (stickerCount >= 150) achievements.push("Стикер-магнат");
+      if (topChats[0]) achievements.push(`Топ-1: ${topChats[0][0]}`);
+      if (!achievements.length) achievements.push("Лаконичный стиль");
+
+      return {
+        targetYear,
+        totalMsgs,
+        activeDays: dayCounts.size,
+        activeChats: chatStats.size,
+        personalChats,
+        groupChats,
+        peakHour,
+        peakHourCount: hours[peakHour],
+        chronoVibe,
+        voiceCount,
+        videoMsgCount,
+        photoCount,
+        stickerCount,
+        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
+        bestDay,
+        topChats,
+        topWords,
+        topEmojis,
+        hours,
+        months,
+        achievements
+      };
+    }
+
+    function renderStats(s) {
+      dashboard.style.display = "block";
+
+      document.getElementById("totalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
+      const perActiveDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
+      document.getElementById("avgPerDay").textContent =
+        `~${perActiveDay} в активный день • ср. длина ${s.avgLen} симв.`;
+
+      document.getElementById("activeChats").textContent = s.activeChats.toLocaleString("ru-RU");
+      document.getElementById("chatSplit").textContent =
+        `Личных: ${s.personalChats} • Групп/каналов: ${s.groupChats}`;
+
+      document.getElementById("peakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
+      document.getElementById("chronoVibe").textContent =
+        `${s.chronoVibe} (${s.peakHourCount.toLocaleString("ru-RU")} сообщ.)`;
+
+      const mediaTotal = s.voiceCount + s.videoMsgCount + s.photoCount + s.stickerCount;
+      document.getElementById("mediaCount").textContent = mediaTotal.toLocaleString("ru-RU");
+      document.getElementById("mediaBreakdown").textContent =
+        `ГС: ${s.voiceCount} • Кружки: ${s.videoMsgCount} • Фото: ${s.photoCount} • Стикеры: ${s.stickerCount}`;
+
+      const topChatsEl = document.getElementById("topChats");
+      topChatsEl.innerHTML = "";
+      s.topChats.forEach(([name, info], idx) => {
+        const li = document.createElement("li");
+        li.className = "list-row";
+        li.innerHTML = `
+          <div class="row-left">
+            <span class="rank">#${idx + 1}</span>
+            <span class="chat-name">${escapeHtml(name)}</span>
+            <span class="tag-type">${info.type}</span>
+          </div>
+          <span class="row-val">${info.count.toLocaleString("ru-RU")}</span>
+        `;
+        topChatsEl.appendChild(li);
+      });
+
+      const achEl = document.getElementById("achievements");
+      achEl.innerHTML = "";
+      s.achievements.forEach((text) => {
+        const chip = document.createElement("div");
+        chip.className = "chip vibe";
+        chip.textContent = text;
+        achEl.appendChild(chip);
+      });
+
+      const bestDayEl = document.getElementById("bestDay");
+      bestDayEl.textContent = s.bestDay
+        ? `${s.bestDay.day} — ${s.bestDay.count.toLocaleString("ru-RU")} сообщений`
+        : "Нет данных";
+
+      const wordsEl = document.getElementById("topWords");
+      wordsEl.innerHTML = "";
+      s.topWords.forEach(([w, c]) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = `${w} · ${c}`;
+        wordsEl.appendChild(chip);
+      });
+
+      const emojisEl = document.getElementById("topEmojis");
+      emojisEl.innerHTML = "";
+      if (s.topEmojis.length) {
+        s.topEmojis.forEach(([em, c]) => {
+          const chip = document.createElement("div");
+          chip.className = "chip";
+          chip.textContent = `${em} ${c}`;
+          emojisEl.appendChild(chip);
+        });
+      } else {
+        emojisEl.innerHTML = `<div class="chip">Эмодзи не найдены</div>`;
+      }
+
+      const hoursChart = document.getElementById("hoursChart");
+      hoursChart.innerHTML = "";
+      const maxH = Math.max(...s.hours, 1);
+      s.hours.forEach((val, h) => {
+        const pct = Math.max(3, Math.round((val / maxH) * 100));
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.title = `${String(h).padStart(2, "0")}:00 — ${val.toLocaleString("ru-RU")} сообщ.`;
+        const isPeak = h === s.peakHour && val > 0;
+        col.innerHTML = `
+          <div class="bar ${isPeak ? "peak" : ""}" style="height:${pct}%"></div>
+          <div class="bar-lbl">${h % 3 === 0 ? h : ""}</div>
+        `;
+        hoursChart.appendChild(col);
+      });
+
+      const monthsGrid = document.getElementById("monthsGrid");
+      monthsGrid.innerHTML = "";
+      const mNames = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
+      const maxM = Math.max(...s.months, 1);
+      s.months.forEach((val, i) => {
+        const card = document.createElement("div");
+        card.className = "m-card" + (val === maxM && val > 0 ? " best" : "");
+        card.innerHTML = `
+          <div class="m-name">${mNames[i]}</div>
+          <div class="m-val">${val.toLocaleString("ru-RU")}</div>
+        `;
+        monthsGrid.appendChild(card);
+      });
+    }
+
+    function downloadSummaryPng(s) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, "#0b0d14");
+      grad.addColorStop(0.55, "#15192b");
+      grad.addColorStop(1, "#090b10");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.strokeStyle = "rgba(0, 240, 181, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 36, 1008, 1278);
+
+      ctx.fillStyle = "#00f0b5";
+      ctx.font = "bold 24px monospace";
+      ctx.fillText(`TG WRAPPED // ${s.targetYear === "all" ? "ALL TIME" : s.targetYear}`, 80, 110);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 62px sans-serif";
+      ctx.fillText("Мои итоги Telegram", 80, 185);
+
+      const blocks = [
+        ["Сообщений", s.totalMsgs.toLocaleString("ru-RU")],
+        ["Активных чатов", String(s.activeChats)],
+        ["Пиковый час", `${String(s.peakHour).padStart(2, "0")}:00`],
+        ["Голосовые и кружки", `${s.voiceCount + s.videoMsgCount}`]
+      ];
+
+      blocks.forEach(([label, val], i) => {
+        const x = 80 + (i % 2) * 470;
+        const y = 240 + Math.floor(i / 2) * 190;
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        ctx.fillRect(x, y, 440, 160);
+        ctx.fillStyle = "#8a93b2";
+        ctx.font = "22px monospace";
+        ctx.fillText(label.toUpperCase(), x + 28, y + 52);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 52px sans-serif";
+        ctx.fillText(val, x + 28, y + 122);
+      });
+
+      ctx.fillStyle = "#00f0b5";
+      ctx.font = "bold 24px monospace";
+      ctx.fillText("ТОП-5 ЧАТОВ", 80, 680);
+
+      s.topChats.slice(0, 5).forEach(([name, info], idx) => {
+        const y = 745 + idx * 78;
+        ctx.fillStyle = "rgba(255,255,255,0.04)";
+        ctx.fillRect(80, y - 42, 920, 62);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 28px sans-serif";
+        const shortName = name.length > 34 ? name.slice(0, 34) + "…" : name;
+        ctx.fillText(`#${idx + 1}  ${shortName}`, 104, y);
+        ctx.fillStyle = "#00f0b5";
+        ctx.font = "bold 26px monospace";
+        ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
+      });
+
+      ctx.fillStyle = "#8a93b2";
+      ctx.font = "22px monospace";
+      ctx.fillText(`Вайб: ${s.chronoVibe}`, 80, 1185);
+      ctx.fillText("Сгенерировано локально в браузере", 80, 1255);
+
+      const link = document.createElement("a");
+      link.download = `tg-wrapped-${s.targetYear}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function loadDemoData() {
+      const demo = {
+        chats: {
+          list: [
+            {
+              name: "машк",
+              type: "personal_chat",
+              messages: Array.from({ length: 1420 }, (_, i) => ({
+                type: "message",
+                date: `2026-${String((i % 11) + 1).padStart(2, "0")}-${String((i % 27) + 1).padStart(2, "0")}T${String((i * 7) % 24).padStart(2, "0")}:15:00`,
+                text: i % 5 === 0 ? "ахахаха окей погнали в чехово 💀" : "слушай зацени новый трек",
+                media_type: i % 19 === 0 ? "voice_message" : undefined
+              }))
+            },
+            {
+              name: "ЗАКАЗЫ КАЛЬЯНКИ",
+              type: "private_group",
+              messages: Array.from({ length: 890 }, (_, i) => ({
+                type: "message",
+                date: `2026-${String((i % 11) + 1).padStart(2, "0")}-14T22:30:00`,
+                text: "бронь на вечер два стола 🔥"
+              }))
+            },
+            {
+              name: "репа / группа",
+              type: "private_group",
+              messages: Array.from({ length: 640 }, (_, i) => ({
+                type: "message",
+                date: `2026-${String((i % 10) + 1).padStart(2, "0")}-18T20:10:00`,
+                text: "сегодня собираемся на репетицию 🎸",
+                media_type: i % 14 === 0 ? "video_message" : undefined
+              }))
+            }
+          ]
+        }
+      };
+      initWithData(demo, "demo_2026.json");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+  </script>
+</body>
+</html>
