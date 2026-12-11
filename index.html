@@ -933,16 +933,18 @@
 
     const themePalette = {
       wallpaper: {
-        dash: "184, 138, 76",
-        art: "220, 170, 98",
-        noiseRgb: [195, 148, 84],
-        darkRgb: [38, 28, 17]
+        dash: "152, 114, 62",
+        art: "198, 152, 88",
+        warmRgb: [158, 118, 66],
+        softWhiteRgb: [215, 200, 178],
+        darkRgb: [22, 16, 10]
       },
       gray: {
-        dash: "120, 128, 142",
-        art: "170, 178, 194",
-        noiseRgb: [152, 160, 174],
-        darkRgb: [24, 27, 32]
+        dash: "104, 110, 122",
+        art: "150, 158, 172",
+        warmRgb: [122, 128, 140],
+        softWhiteRgb: [195, 200, 210],
+        darkRgb: [14, 16, 20]
       }
     };
 
@@ -975,7 +977,7 @@
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
-    /* Грубая пиксельная зернистость (через масштабирование offscreen-буфера без сглаживания) + плотный пунктир + медленный слой чередующихся полос вверх + острые узоры без столкновений */
+    /* Мягкая приглушённая пиксельная текстура с редкими тусклыми светлыми точками (без вырвиглазности), плотный пунктир, медленные чередующиеся полосы вверх и острые узоры без столкновений */
     (function initWallpaperEngine() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
@@ -1043,7 +1045,7 @@
         ]
       ];
 
-      const pixelScale = 4; // крупная зернистость/пиксельность как на макро-видео
+      const pixelScale = 2; // мелкое, аккуратное зерно, близкое к масштабу на фото
       let width = 0;
       let height = 0;
       let nw = 0;
@@ -1100,39 +1102,48 @@
               y,
               vx: Math.cos(angle) * speed,
               vy: Math.sin(angle) * speed,
-              alpha: 0.19 + Math.random() * 0.08,
+              alpha: 0.18 + Math.random() * 0.07,
               size: 11
             };
           }
         }
       }
 
-      function renderGrittyPixelNoise(pal) {
+      function renderSubtleFilmGrain(pal) {
         if (!imgData) return;
         const data = imgData.data;
-        const [nr, ng, nb] = pal.noiseRgb;
+        const [wr, wg, wb] = pal.warmRgb;
+        const [sr, sg, sb] = pal.softWhiteRgb;
         const [dr, dg, db] = pal.darkRgb;
 
         for (let i = 0; i < data.length; i += 4) {
           const r = Math.random();
-          if (r < 0.22) {
-            // яркое зерно / пиксель
-            data[i] = nr;
-            data[i + 1] = ng;
-            data[i + 2] = nb;
-            data[i + 3] = Math.floor(24 + Math.random() * 44);
-          } else if (r < 0.44) {
-            // тёмная грязная крошка
+          if (r < 0.015) {
+            // очень редкие приглушённые беловатые пиксели, как на фото — не режут глаз
+            data[i] = sr;
+            data[i + 1] = sg;
+            data[i + 2] = sb;
+            data[i + 3] = Math.floor(8 + Math.random() * 12);
+          } else if (r < 0.14) {
+            // мягкое тёплое зерно
+            data[i] = wr;
+            data[i + 1] = wg;
+            data[i + 2] = wb;
+            data[i + 3] = Math.floor(7 + Math.random() * 14);
+          } else if (r < 0.28) {
+            // лёгкое затемнение
             data[i] = dr;
             data[i + 1] = dg;
             data[i + 2] = db;
-            data[i + 3] = Math.floor(35 + Math.random() * 55);
+            data[i + 3] = Math.floor(10 + Math.random() * 16);
           } else {
             data[i + 3] = 0;
           }
         }
         noiseCtx.putImageData(imgData, 0, 0);
+      }
 
+      function drawGrainLayer() {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
@@ -1147,6 +1158,7 @@
         noiseCanvas.width = nw;
         noiseCanvas.height = nh;
         imgData = noiseCtx.createImageData(nw, nh);
+        renderSubtleFilmGrain(themePalette[currentTheme] || themePalette.wallpaper);
         buildUpwardBands();
         if (!floaters.length) {
           const initial = [];
@@ -1166,22 +1178,18 @@
         ctx.clearRect(0, 0, width, height);
         const pal = themePalette[currentTheme] || themePalette.wallpaper;
 
-        // 1. Живая пиксельная зернистость и «грязь» (обновляем каждые 2 кадра для живого мерцания)
-        if (frameCounter % 2 === 0 || !imgData) {
-          renderGrittyPixelNoise(pal);
-        } else {
-          ctx.save();
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
-          ctx.restore();
+        // 1. Медленное, спокойное обновление зерна (раз в 6 кадров, чтобы не мерцало слишком быстро)
+        if (frameCounter % 6 === 0) {
+          renderSubtleFilmGrain(pal);
         }
+        drawGrainLayer();
 
         // 2. Плотный пунктир - - - - - с дополнительными строчками по всему экрану
         ctx.font = 'bold 13px Consolas, monospace';
         ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(${pal.dash}, 0.25)`;
+        ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
         const stepX = 16;
-        const stepY = 10; // добавили больше строчек пунктира
+        const stepY = 10;
         for (let y = 0; y < height + stepY; y += stepY) {
           for (let x = 0; x < width + stepX; x += stepX) {
             ctx.fillText("-", x, y);
@@ -1220,7 +1228,7 @@
           });
         }
 
-        // 4. Медленный слой чередующихся полос (тёмная / обычная), плывущий вверх
+        // 4. Медленный слой чередующихся полос, плывущий вверх
         const upwardSpeed = 0.14;
         const bandH = 16;
         const totalBandSpan = upwardBands.length * bandH;
@@ -1230,7 +1238,7 @@
             band.y += totalBandSpan;
           }
           if (band.dark) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
             ctx.fillRect(0, band.y, width, band.h);
           }
         }
