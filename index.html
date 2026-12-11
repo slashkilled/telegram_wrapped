@@ -3,160 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TG_WRAPPED.EXE // ASCII TERMINAL EDITION</title>
+  <title>TG WRAPPED // telegram_wrapped</title>
   <style>
     :root {
-      --bg: #070706;
-      --panel: rgba(13, 13, 11, 0.9);
-      --panel-2: rgba(22, 21, 17, 0.92);
-      --line: #28261e;
-      --line-hi: #6e6442;
-      --fg: #d8d1b8;
-      --dim: #7b7560;
-      --amber: #c9a85c;
-      --phosphor: #9eb36b;
-      --alert: #d47a4a;
-      --mono: "Courier New", Consolas, Menlo, Monaco, monospace;
+      --bg: #08090c;
+      --surface: rgba(17, 19, 24, 0.9);
+      --surface-2: rgba(24, 27, 34, 0.92);
+      --border: #252932;
+      --border-hi: #464d5c;
+      --text: #d6dae2;
+      --muted: #7c8392;
+      --soft: #9aa2b2;
+      --local-green: #58b970;
+      --mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: var(--mono);
-      color: var(--fg);
-      background-color: var(--bg);
+      padding: 0;
       min-height: 100vh;
-      padding: 24px 14px 80px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.5;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* Фоновый ASCII-арт в стиле референса + CRT scanlines */
-    #asciiBg {
+    /* Фоновый слой символов и медленных полос старого ТВ */
+    #bgCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.42;
     }
 
-    .crt-scanlines {
+    /* Эффект выключения / включения старого телевизора */
+    .crt-shut-overlay {
       position: fixed;
       inset: 0;
-      z-index: 1;
+      z-index: 80;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.34) 3px,
-        rgba(0, 0, 0, 0.34) 4px
-      );
+      opacity: 0;
+      background: #050608;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crt-beam {
+      width: 100%;
+      height: 2px;
+      background: #cfd5e0;
+      box-shadow: 0 0 18px rgba(214, 218, 226, 0.65), 0 0 40px rgba(154, 162, 178, 0.35);
+      transform: scaleX(0);
+      opacity: 0;
+    }
+
+    .crt-shut-overlay.closing {
+      opacity: 1;
+      animation: crtOverlayClose 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+
+    .crt-shut-overlay.closing .crt-beam {
+      opacity: 1;
+      animation: crtBeamClose 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+
+    .crt-shut-overlay.opening {
+      opacity: 1;
+      animation: crtOverlayOpen 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .crt-shut-overlay.opening .crt-beam {
+      opacity: 1;
+      animation: crtBeamOpen 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes crtOverlayClose {
+      0% { background: rgba(5, 6, 8, 0); }
+      55% { background: rgba(5, 6, 8, 0.92); }
+      100% { background: rgba(5, 6, 8, 1); }
+    }
+
+    @keyframes crtBeamClose {
+      0% { transform: scaleX(0.08) scaleY(160); opacity: 0.25; }
+      60% { transform: scaleX(1) scaleY(1); opacity: 1; }
+      100% { transform: scaleX(0) scaleY(1); opacity: 0; }
+    }
+
+    @keyframes crtOverlayOpen {
+      0% { background: rgba(5, 6, 8, 1); }
+      100% { background: rgba(5, 6, 8, 0); }
+    }
+
+    @keyframes crtBeamOpen {
+      0% { transform: scaleX(0) scaleY(1); opacity: 1; }
+      45% { transform: scaleX(1) scaleY(1.2); opacity: 1; }
+      100% { transform: scaleX(1) scaleY(220); opacity: 0; }
     }
 
     .wrap {
       position: relative;
       z-index: 2;
-      max-width: 1060px;
+      max-width: 1040px;
       margin: 0 auto;
+      padding: 20px 14px 76px;
     }
 
-    .sys-bar {
+    /* Верхняя табличка */
+    .top-panel {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 14px;
-      margin-bottom: 26px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      color: var(--dim);
+      margin-bottom: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
     }
 
-    .sys-tag {
-      color: var(--phosphor);
+    .local-mode-label {
+      color: var(--local-green);
+      font-weight: 700;
+      letter-spacing: 0.05em;
     }
 
-    #homeScreen {
-      transition: opacity 0.3s ease, transform 0.3s ease;
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      opacity: 0.5;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .lang-btn:hover,
+    .lang-btn.active {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .lang-slash {
+      color: var(--muted);
+    }
+
+    .tg-handle {
+      color: var(--soft);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border-hi);
+      padding-bottom: 1px;
+    }
+
+    .tg-handle:hover {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    /* Главный экран */
     #homeScreen.hidden {
       display: none;
     }
 
-    .hero {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 24px 20px;
-      margin-bottom: 18px;
+    .title-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px 18px;
+      margin-bottom: 16px;
     }
 
-    .ascii-header {
+    .big-ascii-title {
       margin: 0 0 12px;
-      font-size: clamp(10px, 1.8vw, 15px);
+      font-size: clamp(9px, 1.75vw, 14px);
       line-height: 1.15;
-      color: var(--amber);
+      color: var(--text);
       white-space: pre;
       overflow-x: auto;
     }
 
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(22px, 4vw, 34px);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--fg);
-    }
-
-    .subtitle {
-      margin: 0;
-      max-width: 720px;
-      color: var(--dim);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .dropzone {
-      margin: 0 auto 16px;
-      padding: 28px 20px;
-      background: var(--panel);
-      border: 1px dashed var(--line-hi);
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--amber);
-      background: rgba(24, 22, 17, 0.96);
-    }
-
-    .dz-ascii {
-      font-size: 12px;
-      color: var(--amber);
-      margin-bottom: 8px;
-    }
-
-    .dz-title {
+    .sub-tag {
       font-size: 15px;
       font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--fg);
+      color: var(--soft);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
     }
 
-    .dz-hint {
-      color: var(--dim);
+    .desc-small {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    /* Drop zone */
+    .dropzone {
+      background: var(--surface);
+      border: 1px dashed var(--border-hi);
+      padding: 28px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--text);
+      background: rgba(29, 33, 42, 0.96);
+    }
+
+    .dz-head {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .dz-sub {
       font-size: 12px;
+      color: var(--muted);
       margin-bottom: 16px;
     }
 
-    .actions-row {
+    .btn-row {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
@@ -164,159 +258,192 @@
     }
 
     .btn {
-      padding: 9px 15px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      padding: 8px 14px;
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.03em;
-      background: var(--panel-2);
-      color: var(--fg);
-      border: 1px solid var(--line-hi);
       cursor: pointer;
-      transition: 0.12s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover {
-      border-color: var(--amber);
-      color: var(--amber);
-      background: #1c1912;
+      background: #262b36;
+      border-color: var(--text);
     }
 
-    .btn-accent {
-      border-color: var(--phosphor);
-      color: var(--phosphor);
-    }
-
-    .btn-accent:hover {
-      background: rgba(158, 179, 107, 0.12);
-      color: #c7dc90;
-    }
-
-    .how-to {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 12px;
-      color: var(--dim);
-    }
-
-    .how-to summary {
+    .btn-mini {
+      background: var(--surface-2);
+      color: var(--soft);
+      border: 1px solid var(--border-hi);
+      padding: 2px 8px;
+      margin-left: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
       cursor: pointer;
-      color: var(--amber);
+    }
+
+    .btn-mini:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    /* Нижний гайд */
+    .help-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--soft);
+    }
+
+    .help-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .help-box ol {
+      margin: 10px 0 6px;
+      padding-left: 20px;
+      line-height: 1.7;
+    }
+
+    .media-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border-left: 2px solid var(--border-hi);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 12px;
+      color: var(--soft);
+      min-height: 20px;
+    }
+
+    /* Модалка со скриншотами настроек экспорта */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 5, 7, 0.86);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(96vw, 760px);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #101217;
+      border: 1px solid var(--border-hi);
+      padding: 18px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .how-to ol {
-      margin: 10px 0 4px;
-      padding-left: 20px;
-      line-height: 1.65;
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
     }
 
-    .tip-note {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-left: 2px solid var(--phosphor);
-      background: rgba(158, 179, 107, 0.06);
-      color: var(--fg);
-      font-size: 12px;
-      line-height: 1.55;
+    .screens-grid img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      background: #090b0e;
     }
 
-    .status {
-      text-align: center;
-      font-size: 12px;
-      color: var(--phosphor);
-      min-height: 20px;
-      margin-bottom: 14px;
-    }
-
-    /* Центральный терминальный оверлей загрузки */
-    .loader-overlay {
+    /* Оверлей загрузки */
+    .loader-box-wrap {
       position: fixed;
       inset: 0;
       z-index: 50;
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(5, 5, 4, 0.88);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      transition: opacity 0.25s ease;
+      background: rgba(6, 7, 10, 0.85);
     }
 
-    .loader-overlay.active {
+    .loader-box-wrap.active {
       display: flex;
-      opacity: 1;
     }
 
     .loader-box {
-      width: min(92vw, 420px);
-      padding: 24px 20px;
-      background: var(--bg);
-      border: 1px solid var(--amber);
-      text-align: left;
-    }
-
-    .loader-top {
-      color: var(--dim);
-      font-size: 11px;
-      margin-bottom: 12px;
+      width: min(92vw, 390px);
+      background: #101217;
+      border: 1px solid var(--border-hi);
+      padding: 20px;
+      text-align: center;
     }
 
     .loader-title {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--amber);
       margin-bottom: 6px;
     }
 
     .loader-sub {
-      font-size: 12px;
-      color: var(--phosphor);
-      margin-bottom: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
-    .ascii-bar-wrap {
-      border: 1px solid var(--line);
-      padding: 8px;
-      background: var(--panel);
+    .loader-bar {
       font-size: 12px;
-      color: var(--fg);
-      overflow: hidden;
-      white-space: nowrap;
+      color: var(--soft);
+      padding: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
     }
 
-    /* Дашборд итогов */
+    /* Дашборд */
     #dashboard {
       display: none;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
     #dashboard.visible {
       display: block;
-      opacity: 1;
-      transform: translateY(0);
     }
 
-    .pre-december-banner {
+    .pre-dec-banner {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       margin-bottom: 14px;
-      background: rgba(212, 122, 74, 0.09);
-      border: 1px solid var(--alert);
-      color: #e8b392;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      color: var(--soft);
       font-size: 12px;
-      line-height: 1.5;
     }
 
-    .pre-december-banner.show {
-      display: flex;
+    .pre-dec-banner.show {
+      display: block;
     }
 
     .controls-bar {
@@ -328,10 +455,10 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      background: rgba(12, 12, 10, 0.95);
-      border: 1px solid var(--line-hi);
+      background: rgba(14, 16, 21, 0.95);
+      border: 1px solid var(--border-hi);
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .controls-left {
@@ -348,135 +475,106 @@
     }
 
     .year-btn {
-      padding: 6px 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
       font-family: var(--mono);
       font-size: 12px;
-      background: var(--panel-2);
-      color: var(--dim);
-      border: 1px solid var(--line);
       cursor: pointer;
     }
 
     .year-btn.active {
-      border-color: var(--amber);
-      color: var(--amber);
+      color: var(--text);
+      border-color: var(--text);
       font-weight: 700;
-      background: rgba(201, 168, 92, 0.12);
-    }
-
-    #statsSwapContainer {
-      will-change: transform, opacity;
-    }
-
-    .swap-out {
-      animation: snapOutLeft 0.16s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-    }
-
-    .swap-in {
-      animation: snapInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes snapOutLeft {
-      0% { opacity: 1; transform: translateX(0); }
-      100% { opacity: 0; transform: translateX(-64px); }
-    }
-
-    @keyframes snapInRight {
-      0% { opacity: 0; transform: translateX(68px); }
-      100% { opacity: 1; transform: translateX(0); }
     }
 
     .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px;
     }
 
-    .card-label {
+    .card-title {
       font-size: 11px;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--amber);
       margin-bottom: 8px;
     }
 
-    .big-num {
-      font-size: 30px;
+    .big-val {
+      font-size: 28px;
       font-weight: 700;
-      color: var(--fg);
+      color: var(--text);
       line-height: 1.15;
     }
 
-    .sub-num {
+    .sub-val {
       margin-top: 6px;
       font-size: 12px;
-      color: var(--dim);
-      line-height: 1.45;
+      color: var(--muted);
     }
 
-    .list {
+    .chat-list {
       list-style: none;
-      margin: 10px 0 0;
+      margin: 8px 0 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
-    .list-row {
+    .chat-item {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      padding: 8px 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      font-size: 12.5px;
+      padding: 7px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
     }
 
-    .row-left {
+    .chat-left {
       display: flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
     }
 
-    .rank {
-      color: var(--dim);
-      font-size: 11px;
-    }
-
     .chat-name {
-      font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-weight: 700;
     }
 
-    .tag-type {
+    .chat-tag {
       font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
       padding: 1px 5px;
-      border: 1px solid var(--line);
-      color: var(--dim);
       flex-shrink: 0;
     }
 
-    .row-val {
-      color: var(--phosphor);
+    .chat-num {
+      color: var(--soft);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -485,20 +583,15 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .chip {
-      padding: 5px 9px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      color: var(--fg);
-    }
-
-    .chip.vibe {
-      border-color: var(--line-hi);
-      color: var(--amber);
+      padding: 4px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--soft);
     }
 
     .bars {
@@ -506,10 +599,10 @@
       grid-template-columns: repeat(24, 1fr);
       align-items: end;
       gap: 3px;
-      height: 150px;
-      margin-top: 12px;
+      height: 140px;
+      margin-top: 10px;
       padding-top: 8px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--border);
     }
 
     .bar-col {
@@ -522,275 +615,659 @@
 
     .bar {
       width: 100%;
-      min-height: 3px;
-      background: var(--line-hi);
-      transition: height 0.2s ease;
+      min-height: 2px;
+      background: #485061;
     }
 
     .bar.peak {
-      background: var(--amber);
+      background: #b7becb;
     }
 
     .bar-lbl {
-      font-size: 10px;
-      color: var(--dim);
-      margin-top: 5px;
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 4px;
       height: 12px;
     }
 
     .months {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
-    .m-card {
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      padding: 8px 6px;
+    .m-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 7px 5px;
       text-align: center;
     }
 
-    .m-card.best {
-      border-color: var(--phosphor);
+    .m-box.best {
+      border-color: var(--border-hi);
     }
 
     .m-name {
       font-size: 10px;
-      color: var(--dim);
+      color: var(--muted);
     }
 
-    .m-val {
-      margin-top: 3px;
-      font-size: 13px;
+    .m-num {
+      margin-top: 2px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--fg);
-    }
-
-    footer {
-      margin-top: 34px;
-      text-align: center;
-      font-size: 11px;
-      color: var(--dim);
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <canvas id="asciiBg"></canvas>
-  <div class="crt-scanlines"></div>
+  <canvas id="bgCanvas"></canvas>
 
-  <div class="loader-overlay" id="loaderOverlay" aria-hidden="true">
+  <div class="crt-shut-overlay" id="crtOverlay" aria-hidden="true">
+    <div class="crt-beam"></div>
+  </div>
+
+  <div class="loader-box-wrap" id="loaderWrap" aria-hidden="true">
     <div class="loader-box">
-      <div class="loader-top">+----------------------------------------+</div>
-      <div class="loader-title" id="loaderTitle">>>> PARSING_EXPORT.JSON</div>
-      <div class="loader-sub" id="loaderSub">[LOCAL_MEMORY_ONLY]</div>
-      <div class="ascii-bar-wrap" id="asciiProgress">[....................] 0%</div>
-      <div class="loader-top" style="margin-top: 12px; margin-bottom: 0;">+----------------------------------------+</div>
+      <div class="loader-title" id="loaderTitle">PROCESSING</div>
+      <div class="loader-sub" id="loaderSub">result.json</div>
+      <div class="loader-bar" id="loaderBar">[....................] 0%</div>
     </div>
   </div>
 
-  <div class="wrap">
-    <div class="sys-bar">
-      <div><span class="sys-tag">[LOCAL_MODE]</span> NO_SERVER // ZERO_UPLOAD</div>
-      <div>TTY: /DEV/TG_WRAPPED // ARCH: LEGACY_ASCII</div>
+  <div class="modal-backdrop" id="screensModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span id="modalTitle">EXPORT SETTINGS</span>
+        <button class="btn" type="button" id="closeModalBtn">[ X ]</button>
+      </div>
+      <div class="screens-grid">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" id="exportScreen1" alt="Chat export checkboxes" />
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=" id="exportScreen2" alt="Media export settings" />
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="mainWrap">
+    <div class="top-panel">
+      <div class="local-mode-label">LOCAL_MODE</div>
+      <div class="top-right">
+        <div class="lang-switch" aria-label="Language switch">
+          <button class="lang-btn active" type="button" data-lang="ru" title="Русский">🇷🇺</button>
+          <span class="lang-slash">/</span>
+          <button class="lang-btn" type="button" data-lang="en" title="English">🇺🇸</button>
+        </div>
+        <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
+      </div>
     </div>
 
     <div id="homeScreen">
-      <div class="hero">
-        <pre class="ascii-header">
-  ████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
-  ╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
-     ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
-     ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
-     ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
-     ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
-        <h1>// TG_WRAPPED // ИТОГИ АККАУНТА</h1>
-        <p class="subtitle">
-          Загрузи <code>result.json</code> из Telegram Desktop. Скрипт разберёт переписки прямо в браузере, прогонит анимацию чтения и выведет отчёт в символьном терминальном виде.
-        </p>
+      <div class="title-box">
+        <pre class="big-ascii-title">
+████████╗ ██████╗     ██╗    ██╗██████╗  █████╗ ██████╗ ██████╗ ███████╗██████╗
+╚══██╔══╝██╔════╝     ██║    ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
+   ██║   ██║  ███╗    ██║ █╗ ██║██████╔╝███████║██████╔╝██████╔╝█████╗  ██║  ██║
+   ██║   ██║   ██║    ██║███╗██║██╔══██╗██╔══██║██╔═══╝ ██╔═══╝ ██╔══╝  ██║  ██║
+   ██║   ╚██████╔╝    ╚███╔███╔╝██║  ██║██║  ██║██║     ██║     ███████╗██████╔╝
+   ╚═╝    ╚═════╝      ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝     ╚══════╝╚═════╝</pre>
+        <div class="sub-tag">//telegram_wrapped</div>
+        <p class="desc-small" id="heroDesc"></p>
       </div>
 
       <div class="dropzone" id="dropzone">
-        <div class="dz-ascii">[ DROP_ZONE: result.json ]</div>
-        <div class="dz-title">Перетащи сюда <code>result.json</code></div>
-        <div class="dz-hint">Данные остаются локально в памяти браузера</div>
-        <div class="actions-row">
-          <button class="btn btn-accent" type="button" id="pickBtn">[ ВЫБРАТЬ FILE ]</button>
-          <button class="btn" type="button" id="demoBtn">[ ЗАПУСТИТЬ DEMO ]</button>
+        <div class="dz-head">[ DROP_ZONE ]</div>
+        <div class="dz-sub" id="dzSub"></div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="pickBtn"></button>
+          <button class="btn" type="button" id="previewBtn"></button>
         </div>
         <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
       </div>
 
-      <details class="how-to" open>
-        <summary>[?] КАК ВЫГРУЗИТЬ result.json ИЗ TELEGRAM DESKTOP</summary>
+      <details class="help-box" open>
+        <summary id="helpSummary"></summary>
         <ol>
-          <li>Открой <b>Telegram Desktop</b> -> <b>Settings</b> -> <b>Advanced</b> -> <b>Export Telegram data</b>.</li>
-          <li>Внизу выбери формат <b>Machine-readable JSON</b>.</li>
-          <li>Нажми <b>Export</b> и дождись создания файла <code>result.json</code>.</li>
+          <li id="step1"></li>
+          <li id="step2">
+            <span id="step2Text"></span>
+            <button class="btn-mini" type="button" id="showScreensBtn"></button>
+          </li>
+          <li id="step3"></li>
         </ol>
-        <div class="tip-note">
-          <b>[NOTE: PHOTOS &amp; VIDEOS]</b> Галочки <b>Photos</b> и <b>Videos</b> можно снять или оставить по желанию. С медиа выгрузка идёт дольше и весит больше, без них — быстрее. Дашборд сам подстроится под содержимое файла.
-        </div>
+        <div class="media-note" id="mediaNote"></div>
       </details>
 
-      <div class="status" id="status"></div>
+      <div class="status-line" id="statusLine"></div>
     </div>
 
     <div id="dashboard">
-      <div class="pre-december-banner" id="preDecemberBanner">
-        <span>
-          <b>[NOTICE // PRE-DECEMBER]</b> В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.
-        </span>
-      </div>
+      <div class="pre-dec-banner" id="preDecBanner"></div>
 
       <div class="controls-bar">
         <div class="controls-left">
-          <button class="btn" type="button" id="backHomeBtn">&lt;- ГЛАВНЫЙ ЭКРАН</button>
+          <button class="btn" type="button" id="backBtn"></button>
           <div class="year-tabs" id="yearTabs"></div>
         </div>
-        <button class="btn btn-accent" type="button" id="shareCardBtn">[ СКАЧАТЬ PNG ]</button>
+        <button class="btn" type="button" id="pngBtn"></button>
       </div>
 
-      <div id="statsSwapContainer">
+      <div id="statsArea">
         <div class="grid-4">
           <div class="card">
-            <div class="card-label">// TOTAL_MESSAGES</div>
-            <div class="big-num" id="totalMsgs">0</div>
-            <div class="sub-num" id="avgPerDay">—</div>
+            <div class="card-title" id="lblTotalMsgs"></div>
+            <div class="big-val" id="valTotalMsgs">0</div>
+            <div class="sub-val" id="subTotalMsgs">—</div>
           </div>
           <div class="card">
-            <div class="card-label">// ACTIVE_CHATS</div>
-            <div class="big-num" id="activeChats">0</div>
-            <div class="sub-num" id="chatSplit">—</div>
+            <div class="card-title" id="lblActiveChats"></div>
+            <div class="big-val" id="valActiveChats">0</div>
+            <div class="sub-val" id="subActiveChats">—</div>
           </div>
           <div class="card">
-            <div class="card-label">// PEAK_HOUR</div>
-            <div class="big-num" id="peakHour">—</div>
-            <div class="sub-num" id="chronoVibe">—</div>
+            <div class="card-title" id="lblPeakHour"></div>
+            <div class="big-val" id="valPeakHour">—</div>
+            <div class="sub-val" id="subPeakHour">—</div>
           </div>
-          <div class="card" id="mediaCard">
-            <div class="card-label" id="mediaCardLabel">// MEDIA_LOG</div>
-            <div class="big-num" id="mediaCount">0</div>
-            <div class="sub-num" id="mediaBreakdown">—</div>
+          <div class="card">
+            <div class="card-title" id="lblMedia"></div>
+            <div class="big-val" id="valMedia">0</div>
+            <div class="sub-val" id="subMedia">—</div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-label">// TOP_08_CHATS</div>
-            <ul class="list" id="topChats"></ul>
+            <div class="card-title" id="lblTopChats"></div>
+            <ul class="chat-list" id="topChatsList"></ul>
           </div>
 
           <div class="card">
-            <div class="card-label">// VIBE_AND_ACHIEVEMENTS</div>
-            <div class="chips" id="achievements"></div>
+            <div class="card-title" id="lblAchievements"></div>
+            <div class="chips" id="achChips"></div>
 
-            <div class="card-label" style="margin-top: 16px;">// PEAK_DAY</div>
-            <div class="sub-num" id="bestDay" style="color: var(--fg); font-weight: 700;">—</div>
+            <div class="card-title" style="margin-top: 14px;" id="lblBestDay"></div>
+            <div class="sub-val" id="valBestDay" style="color: var(--text);">—</div>
 
-            <div class="card-label" style="margin-top: 16px;">// TOP_WORDS (3+ CHARS)</div>
-            <div class="chips" id="topWords"></div>
+            <div class="card-title" style="margin-top: 14px;" id="lblTopWords"></div>
+            <div class="chips" id="wordChips"></div>
 
-            <div class="card-label" style="margin-top: 16px;">// TOP_05_EMOJI</div>
-            <div class="chips" id="topEmojis"></div>
+            <div class="card-title" style="margin-top: 14px;" id="lblTopEmojis"></div>
+            <div class="chips" id="emojiChips"></div>
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: 14px;">
-          <div class="card-label">// HOURLY_ACTIVITY [00..23]</div>
+        <div class="card" style="margin-bottom: 12px;">
+          <div class="card-title" id="lblHours"></div>
           <div class="bars" id="hoursChart"></div>
         </div>
 
         <div class="card">
-          <div class="card-label">// MONTHLY_TIMELINE</div>
+          <div class="card-title" id="lblMonths"></div>
           <div class="months" id="monthsGrid"></div>
         </div>
       </div>
     </div>
-
-    <footer>
-      EOF // LOCAL_CLIENT_PARSER // NO_TRACKING
-    </footer>
   </div>
 
   <script>
-    // Генерация фонового символьного портрета/текстуры в духе референса
-    (function renderAsciiWallpaper() {
-      const canvas = document.getElementById("asciiBg");
-      const ctx = canvas.getContext("2d");
-      const charset = " .:-=+*#%@";
-
-      function draw() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const cellW = 9;
-        const cellH = 12;
-        const cols = Math.ceil(canvas.width / cellW);
-        const rows = Math.ceil(canvas.height / cellH);
-
-        ctx.font = `${cellH}px "Courier New", monospace`;
-        ctx.textBaseline = "top";
-
-        const cx = cols * 0.34;
-        const cy = rows * 0.44;
-        const rx = Math.max(12, cols * 0.13);
-        const ry = Math.max(14, rows * 0.24);
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const nx = (c - cx) / rx;
-            const ny = (r - cy) / ry;
-            const dist = Math.sqrt(nx * nx + ny * ny);
-
-            let intensity = 0;
-            if (dist < 1.15) {
-              const base = Math.max(0, 1 - dist * 0.78);
-              const wave = Math.sin(c * 0.45 + r * 0.25) * 0.14;
-              intensity = Math.min(1, Math.max(0, base + wave));
-            } else {
-              const gridNoise = ((c * 17 + r * 31) % 19) / 19;
-              intensity = gridNoise > 0.84 ? 0.14 : 0.04;
-            }
-
-            if (intensity > 0.05) {
-              const idx = Math.min(charset.length - 1, Math.floor(intensity * charset.length));
-              ctx.fillStyle = intensity > 0.45 ? "#b89952" : intensity > 0.2 ? "#6e6543" : "#383426";
-              ctx.fillText(charset[idx], c * cellW, r * cellH);
-            }
-          }
-        }
+    const i18n = {
+      ru: {
+        heroDesc: "Утилита для отображения итогов года / общей информации аккаунта с использованием файла result.json из ПК-версии Telegram.",
+        dzSub: "Перетащи файл result.json сюда из проводника или выбери кнопкой",
+        pickBtn: "[ ВЫБРАТЬ FILE ]",
+        previewBtn: "[ ПРЕВЬЮ ]",
+        helpSummary: "[?] КАК ВЫГРУЗИТЬ result.json ИЗ TELEGRAM DESKTOP",
+        step1: "Открой Telegram Desktop -> Настройки -> Продвинутые настройки -> Экспорт данных из Telegram.",
+        step2Text: "Отметь нужные галочки с кружочками, голосовыми сообщениями, личными переписками, закрытыми и публичными чатами и группами.",
+        showScreensBtn: "[ ПОКАЗАТЬ ]",
+        step3: "Внизу выбери формат Machine-readable JSON, нажми Экспортировать и загрузи сюда полученный result.json.",
+        mediaNote: "Примечание: пункты Photos и Videos можно отметить или снять по своему выбору — от этого зависит время и размер выгрузки.",
+        modalTitle: "СКРИНШОТЫ НАСТРОЕК ЭКСПОРТА",
+        backBtn: "<- НА ГЛАВНУЮ",
+        pngBtn: "[ СКАЧАТЬ PNG ]",
+        allTime: "ALL_TIME",
+        preDecBanner: "В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.",
+        lblTotalMsgs: "СООБЩЕНИЙ",
+        lblActiveChats: "АКТИВНЫХ ЧАТОВ",
+        lblPeakHour: "ПИКОВЫЙ ЧАС",
+        lblMedia: "МЕДИА",
+        lblTopChats: "ТОП-8 ЧАТОВ",
+        lblAchievements: "МЕТКИ ПЕРИОДА",
+        lblBestDay: "РЕКОРДНЫЙ ДЕНЬ",
+        lblTopWords: "ЧАСТЫЕ СЛОВА",
+        lblTopEmojis: "ТОП-5 ЭМОДЗИ",
+        lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
+        lblMonths: "ПО МЕСЯЦАМ",
+        pmTag: "ЛС",
+        grpTag: "ЧАТ",
+        noData: "НЕТ ДАННЫХ",
+        noEmoji: "НЕТ ЭМОДЗИ",
+        loaderProc: "ОБРАБОТКА result.json",
+        loaderPreview: "ОТКРЫТИЕ ПРЕВЬЮ КАРТОЧЕК",
+        badJson: "Ошибка парсинга JSON. Проверь файл result.json."
+      },
+      en: {
+        heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
+        dzSub: "Drag and drop result.json from file explorer here or select it via button",
+        pickBtn: "[ CHOOSE FILE ]",
+        previewBtn: "[ PREVIEW ]",
+        helpSummary: "[?] HOW TO EXPORT result.json FROM TELEGRAM DESKTOP",
+        step1: "Open Telegram Desktop -> Settings -> Advanced -> Export Telegram data.",
+        step2Text: "Check the boxes for video messages, voice messages, personal chats, private and public chats and groups as needed.",
+        showScreensBtn: "[ SHOW ]",
+        step3: "Select Machine-readable JSON at the bottom, click Export, and load the generated result.json here.",
+        mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
+        modalTitle: "EXPORT SETTINGS SCREENSHOTS",
+        backBtn: "<- HOME",
+        pngBtn: "[ SAVE PNG ]",
+        allTime: "ALL_TIME",
+        preDecBanner: "The loaded file contains data prior to December 1. A full annual Wrapped opens starting in December each year.",
+        lblTotalMsgs: "MESSAGES",
+        lblActiveChats: "ACTIVE CHATS",
+        lblPeakHour: "PEAK HOUR",
+        lblMedia: "MEDIA",
+        lblTopChats: "TOP-8 CHATS",
+        lblAchievements: "PERIOD TAGS",
+        lblBestDay: "TOP DAY",
+        lblTopWords: "TOP WORDS",
+        lblTopEmojis: "TOP-5 EMOJI",
+        lblHours: "HOURLY ACTIVITY [00..23]",
+        lblMonths: "BY MONTH",
+        pmTag: "PM",
+        grpTag: "GRP",
+        noData: "NO DATA",
+        noEmoji: "NO EMOJI",
+        loaderProc: "PROCESSING result.json",
+        loaderPreview: "OPENING CARD PREVIEW",
+        badJson: "JSON parse error. Check your result.json file."
       }
+    };
 
-      draw();
-      window.addEventListener("resize", draw);
-    })();
-
-    const homeScreen = document.getElementById("homeScreen");
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("fileInput");
-    const pickBtn = document.getElementById("pickBtn");
-    const demoBtn = document.getElementById("demoBtn");
-    const backHomeBtn = document.getElementById("backHomeBtn");
-    const statusEl = document.getElementById("status");
-    const dashboard = document.getElementById("dashboard");
-    const statsSwapContainer = document.getElementById("statsSwapContainer");
-    const yearTabsEl = document.getElementById("yearTabs");
-    const shareCardBtn = document.getElementById("shareCardBtn");
-    const preDecemberBanner = document.getElementById("preDecemberBanner");
-
-    const loaderOverlay = document.getElementById("loaderOverlay");
-    const loaderTitle = document.getElementById("loaderTitle");
-    const loaderSub = document.getElementById("loaderSub");
-    const asciiProgress = document.getElementById("asciiProgress");
-
+    let currentLang = "ru";
+    let isCrtAnimating = false;
     let parsedData = null;
     let availableYears = [];
     let selectedYear = 2026;
     let currentStats = null;
-    let isYearSwapping = false;
+    let isPreviewMode = false;
+
+    const crtOverlay = document.getElementById("crtOverlay");
+    const homeScreen = document.getElementById("homeScreen");
+    const dashboard = document.getElementById("dashboard");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const pickBtn = document.getElementById("pickBtn");
+    const previewBtn = document.getElementById("previewBtn");
+    const backBtn = document.getElementById("backBtn");
+    const pngBtn = document.getElementById("pngBtn");
+    const statusLine = document.getElementById("statusLine");
+    const yearTabs = document.getElementById("yearTabs");
+    const preDecBanner = document.getElementById("preDecBanner");
+    const loaderWrap = document.getElementById("loaderWrap");
+    const loaderTitle = document.getElementById("loaderTitle");
+    const loaderSub = document.getElementById("loaderSub");
+    const loaderBar = document.getElementById("loaderBar");
+    const screensModal = document.getElementById("screensModal");
+    const showScreensBtn = document.getElementById("showScreensBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    /* Фоновая анимация символов + медленных полос старого ТВ */
+    (function initBackgroundEngine() {
+      const canvas = document.getElementById("bgCanvas");
+      const ctx = canvas.getContext("2d");
+      const tokens = ["{", "}", "[", "]", ";", "//", "::", "<>", "~", "01", "&&", "||", "/*", "*/", "#", "=>"];
+      let glyphs = [];
+      let scanY1 = 0;
+      let scanY2 = 0;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        if (!scanY2) scanY2 = canvas.height * 0.55;
+        const count = Math.max(26, Math.min(75, Math.floor((canvas.width * canvas.height) / 24000)));
+        glyphs = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: (Math.random() - 0.5) * 0.22,
+          char: tokens[Math.floor(Math.random() * tokens.length)],
+          size: 11 + Math.floor(Math.random() * 4),
+          alpha: 0.06 + Math.random() * 0.08
+        }));
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.textBaseline = "top";
+        for (const g of glyphs) {
+          g.x += g.vx;
+          g.y += g.vy;
+          if (g.x < -30) g.x = canvas.width + 20;
+          if (g.x > canvas.width + 30) g.x = -20;
+          if (g.y < -24) g.y = canvas.height + 20;
+          if (g.y > canvas.height + 24) g.y = -20;
+
+          ctx.font = `${g.size}px Consolas, monospace`;
+          ctx.fillStyle = `rgba(175, 183, 198, ${g.alpha.toFixed(3)})`;
+          ctx.fillText(g.char, g.x, g.y);
+        }
+
+        // Медленные тёмные горизонтальные полосы как на старом ТВ
+        scanY1 += 0.28;
+        scanY2 += 0.19;
+        if (scanY1 > canvas.height + 40) scanY1 = -40;
+        if (scanY2 > canvas.height + 60) scanY2 = -60;
+
+        const grad1 = ctx.createLinearGradient(0, scanY1 - 14, 0, scanY1 + 14);
+        grad1.addColorStop(0, "rgba(0, 0, 0, 0)");
+        grad1.addColorStop(0.5, "rgba(0, 0, 0, 0.34)");
+        grad1.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, scanY1 - 14, canvas.width, 28);
+
+        const grad2 = ctx.createLinearGradient(0, scanY2 - 22, 0, scanY2 + 22);
+        grad2.addColorStop(0, "rgba(0, 0, 0, 0)");
+        grad2.addColorStop(0.5, "rgba(0, 0, 0, 0.22)");
+        grad2.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, scanY2 - 22, canvas.width, 44);
+
+        requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+    })();
+
+    /* Анимация выключения и включения старого ТВ */
+    function runTvTransition(midCallback, holdMs = 120) {
+      if (isCrtAnimating) {
+        midCallback();
+        return;
+      }
+      isCrtAnimating = true;
+      crtOverlay.classList.remove("opening", "closing");
+      void crtOverlay.offsetWidth;
+      crtOverlay.classList.add("closing");
+
+      setTimeout(() => {
+        midCallback();
+        setTimeout(() => {
+          crtOverlay.classList.remove("closing");
+          void crtOverlay.offsetWidth;
+          crtOverlay.classList.add("opening");
+          setTimeout(() => {
+            crtOverlay.classList.remove("opening");
+            isCrtAnimating = false;
+          }, 480);
+        }, holdMs);
+      }, 450);
+    }
+
+    function applyTranslations() {
+      const t = i18n[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("dzSub").textContent = t.dzSub;
+      pickBtn.textContent = t.pickBtn;
+      previewBtn.textContent = t.previewBtn;
+      document.getElementById("helpSummary").textContent = t.helpSummary;
+      document.getElementById("step1").textContent = t.step1;
+      document.getElementById("step2Text").textContent = t.step2Text;
+      showScreensBtn.textContent = t.showScreensBtn;
+      document.getElementById("step3").textContent = t.step3;
+      document.getElementById("mediaNote").textContent = t.mediaNote;
+      document.getElementById("modalTitle").textContent = t.modalTitle;
+      backBtn.textContent = t.backBtn;
+      pngBtn.textContent = t.pngBtn;
+      preDecBanner.textContent = t.preDecBanner;
+
+      document.getElementById("lblTotalMsgs").textContent = t.lblTotalMsgs;
+      document.getElementById("lblActiveChats").textContent = t.lblActiveChats;
+      document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
+      document.getElementById("lblMedia").textContent = t.lblMedia;
+      document.getElementById("lblTopChats").textContent = t.lblTopChats;
+      document.getElementById("lblAchievements").textContent = t.lblAchievements;
+      document.getElementById("lblBestDay").textContent = t.lblBestDay;
+      document.getElementById("lblTopWords").textContent = t.lblTopWords;
+      document.getElementById("lblTopEmojis").textContent = t.lblTopEmojis;
+      document.getElementById("lblHours").textContent = t.lblHours;
+      document.getElementById("lblMonths").textContent = t.lblMonths;
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+
+      if (isPreviewMode) {
+        renderEmptyPreview();
+      } else if (parsedData) {
+        renderYearTabs();
+        currentStats = analyzeExport(parsedData, selectedYear);
+        renderStats(currentStats);
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextLang = btn.dataset.lang;
+        if (nextLang === currentLang) return;
+        runTvTransition(() => {
+          currentLang = nextLang;
+          applyTranslations();
+        }, 500);
+      });
+    });
+
+    /* Модалка скриншотов настроек экспорта */
+    showScreensBtn.addEventListener("click", () => {
+      screensModal.classList.add("open");
+      screensModal.setAttribute("aria-hidden", "false");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      screensModal.classList.remove("open");
+      screensModal.setAttribute("aria-hidden", "true");
+    });
+
+    screensModal.addEventListener("click", (e) => {
+      if (e.target === screensModal) {
+        screensModal.classList.remove("open");
+        screensModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    /* Загрузка файла и drag-and-drop из проводника */
+    pickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+
+    ["dragenter", "dragover"].forEach((evName) => {
+      window.addEventListener(evName, (e) => {
+        e.preventDefault();
+        if (dropzone.contains(e.target) || e.target === dropzone) {
+          dropzone.classList.add("dragover");
+        }
+      });
+    });
+
+    window.addEventListener("dragleave", (e) => {
+      if (!dropzone.contains(e.relatedTarget)) {
+        dropzone.classList.remove("dragover");
+      }
+    });
+
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    previewBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = i18n[currentLang];
+      playProgress(t.loaderPreview, "PREVIEW_LAYOUT", 1600, () => {
+        runTvTransition(() => {
+          isPreviewMode = true;
+          parsedData = null;
+          yearTabs.innerHTML = "";
+          preDecBanner.classList.remove("show");
+          homeScreen.classList.add("hidden");
+          dashboard.classList.add("visible");
+          renderEmptyPreview();
+        });
+      });
+    });
+
+    backBtn.addEventListener("click", () => {
+      runTvTransition(() => {
+        dashboard.classList.remove("visible");
+        homeScreen.classList.remove("hidden");
+        statusLine.textContent = "";
+      });
+    });
+
+    pngBtn.addEventListener("click", () => {
+      if (currentStats) exportPng(currentStats);
+    });
+
+    function playProgress(title, sub, durationMs, done) {
+      loaderTitle.textContent = title;
+      loaderSub.textContent = sub;
+      loaderWrap.classList.add("active");
+      const total = 24;
+      const start = performance.now();
+
+      const iv = setInterval(() => {
+        const p = Math.min(1, (performance.now() - start) / Math.max(400, durationMs - 200));
+        const n = Math.round(p * total);
+        loaderBar.textContent = `[${"#".repeat(n)}${".".repeat(total - n)}] ${Math.round(p * 100)}%`;
+        if (p >= 1) clearInterval(iv);
+      }, 60);
+
+      setTimeout(() => {
+        clearInterval(iv);
+        loaderBar.textContent = `[${"#".repeat(total)}] 100%`;
+        loaderWrap.classList.remove("active");
+        done();
+      }, durationMs);
+    }
+
+    function handleFile(file) {
+      const t = i18n[currentLang];
+      statusLine.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          playProgress(t.loaderProc, file.name, 2200, () => {
+            runTvTransition(() => {
+              isPreviewMode = false;
+              initData(json, file.name);
+            });
+          });
+        } catch (err) {
+          console.error(err);
+          statusLine.textContent = t.badJson;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseDate(msg) {
+      if (msg.date_unixtime) {
+        const n = Number(msg.date_unixtime);
+        if (!Number.isNaN(n) && n > 0) return new Date(n * 1000);
+      }
+      if (msg.date) {
+        const d = new Date(msg.date);
+        if (!Number.isNaN(d.getTime())) return d;
+      }
+      return null;
+    }
+
+    function extractText(field) {
+      if (!field) return "";
+      if (typeof field === "string") return field;
+      if (Array.isArray(field)) {
+        return field.map((x) => (typeof x === "string" ? x : x?.text || "")).join("");
+      }
+      return "";
+    }
+
+    function initData(json, fileName) {
+      parsedData = json;
+      const list = json?.chats?.list || (Array.isArray(json?.chats) ? json.chats : []);
+      const years = new Set();
+
+      for (const chat of list) {
+        for (const msg of chat.messages || []) {
+          if (msg.type !== "message") continue;
+          const dt = parseDate(msg);
+          if (dt) years.add(dt.getFullYear());
+        }
+      }
+
+      availableYears = [...years].sort((a, b) => b - a);
+      if (availableYears.includes(2026)) selectedYear = 2026;
+      else if (availableYears.length) selectedYear = availableYears[0];
+      else selectedYear = "all";
+
+      renderYearTabs();
+      currentStats = analyzeExport(parsedData, selectedYear);
+      renderStats(currentStats);
+      updateDecBanner(currentStats);
+
+      homeScreen.classList.add("hidden");
+      dashboard.classList.add("visible");
+      statusLine.textContent = `OK: ${fileName}`;
+    }
+
+    function updateDecBanner(s) {
+      const dec1 = new Date(new Date().getFullYear(), 11, 1);
+      if (s.earliestDate && s.earliestDate < dec1 && new Date() < dec1) {
+        preDecBanner.classList.add("show");
+      } else {
+        preDecBanner.classList.remove("show");
+      }
+    }
+
+    function renderYearTabs() {
+      const t = i18n[currentLang];
+      yearTabs.innerHTML = "";
+      [...availableYears, "all"].forEach((yr) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "year-btn" + (yr === selectedYear ? " active" : "");
+        b.textContent = yr === "all" ? t.allTime : String(yr);
+        b.addEventListener("click", () => {
+          if (yr === selectedYear) return;
+          runTvTransition(() => {
+            selectedYear = yr;
+            renderYearTabs();
+            currentStats = analyzeExport(parsedData, selectedYear);
+            renderStats(currentStats);
+            updateDecBanner(currentStats);
+          }, 120);
+        });
+        yearTabs.appendChild(b);
+      });
+    }
 
     const stopWords = new Set([
       "это", "как", "так", "что", "для", "или", "но", "да", "нет", "не", "на", "в", "с", "по", "из", "у", "к", "о",
@@ -801,215 +1278,15 @@
       "the", "and", "for", "that", "with", "you", "this", "are", "was", "have", "not", "but", "from", "they", "what"
     ]);
 
-    pickBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      fileInput.click();
-    });
-
-    demoBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      loadDemoData();
-    });
-
-    backHomeBtn.addEventListener("click", () => {
-      dashboard.classList.remove("visible");
-      setTimeout(() => {
-        dashboard.style.display = "none";
-        homeScreen.classList.remove("hidden");
-        statusEl.textContent = "";
-      }, 200);
-    });
-
-    dropzone.addEventListener("click", () => fileInput.click());
-
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
-
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-      const file = e.dataTransfer.files?.[0];
-      if (file) handleFile(file);
-    });
-
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files?.[0];
-      if (file) handleFile(file);
-    });
-
-    shareCardBtn.addEventListener("click", () => {
-      if (currentStats) downloadSummaryPng(currentStats);
-    });
-
-    function extractPlainText(textField) {
-      if (!textField) return "";
-      if (typeof textField === "string") return textField;
-      if (Array.isArray(textField)) {
-        return textField
-          .map((part) => (typeof part === "string" ? part : part?.text || ""))
-          .join("");
-      }
-      return "";
-    }
-
-    function parseDate(msg) {
-      if (msg.date_unixtime) {
-        const ts = Number(msg.date_unixtime);
-        if (!Number.isNaN(ts) && ts > 0) return new Date(ts * 1000);
-      }
-      if (msg.date) {
-        const d = new Date(msg.date);
-        if (!Number.isNaN(d.getTime())) return d;
-      }
-      return null;
-    }
-
-    function playCenterAnimation(titleText, subText, durationMs, onComplete) {
-      loaderTitle.textContent = titleText;
-      loaderSub.textContent = subText;
-      loaderOverlay.classList.add("active");
-
-      const totalBlocks = 24;
-      const startTime = performance.now();
-
-      const timer = setInterval(() => {
-        const elapsed = performance.now() - startTime;
-        const ratio = Math.min(1, elapsed / (durationMs - 250));
-        const filled = Math.round(ratio * totalBlocks);
-        const bar = "#".repeat(filled) + ".".repeat(totalBlocks - filled);
-        asciiProgress.textContent = `[${bar}] ${Math.round(ratio * 100)}%`;
-        if (ratio >= 1) clearInterval(timer);
-      }, 60);
-
-      setTimeout(() => {
-        clearInterval(timer);
-        asciiProgress.textContent = `[${"#".repeat(totalBlocks)}] 100%`;
-        loaderOverlay.classList.remove("active");
-        setTimeout(() => {
-          onComplete();
-        }, 220);
-      }, durationMs);
-    }
-
-    function handleFile(file) {
-      statusEl.textContent = `[READING] ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        try {
-          const json = JSON.parse(reader.result);
-          playCenterAnimation(
-            ">>> COMPILING_WRAPPED_REPORT",
-            `${file.name} // ${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-            2500,
-            () => {
-              initWithData(json, file.name);
-            }
-          );
-        } catch (err) {
-          console.error(err);
-          statusEl.textContent = "[ERR] Некорректный JSON. Выбери валидный result.json из экспорта Telegram.";
-        }
-      };
-
-      reader.readAsText(file);
-    }
-
-    function initWithData(json, label) {
-      parsedData = json;
-      const chatsContainer = json?.chats?.list || (Array.isArray(json?.chats) ? json.chats : []);
-      const yearsSet = new Set();
-
-      for (const chat of chatsContainer) {
-        const messages = Array.isArray(chat.messages) ? chat.messages : [];
-        for (const msg of messages) {
-          if (msg.type !== "message") continue;
-          const dt = parseDate(msg);
-          if (dt) yearsSet.add(dt.getFullYear());
-        }
-      }
-
-      availableYears = [...yearsSet].sort((a, b) => b - a);
-      if (availableYears.includes(2026)) selectedYear = 2026;
-      else if (availableYears.length) selectedYear = availableYears[0];
-      else selectedYear = "all";
-
-      renderYearTabs();
-      currentStats = analyzeExport(parsedData, selectedYear);
-      applyStatsToDom(currentStats);
-      updatePreDecemberBanner(currentStats);
-
-      homeScreen.classList.add("hidden");
-      dashboard.style.display = "block";
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          dashboard.classList.add("visible");
-        });
-      });
-      statusEl.textContent = `[OK] LOADED: ${label}`;
-    }
-
-    function updatePreDecemberBanner(stats) {
-      const currentYr = new Date().getFullYear();
-      const decFirstCurrent = new Date(currentYr, 11, 1);
-      if (stats.earliestDate && stats.earliestDate < decFirstCurrent && new Date() < decFirstCurrent) {
-        preDecemberBanner.classList.add("show");
-      } else {
-        preDecemberBanner.classList.remove("show");
-      }
-    }
-
-    function renderYearTabs() {
-      yearTabsEl.innerHTML = "";
-      const options = [...availableYears, "all"];
-      options.forEach((yr) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "year-btn" + (yr === selectedYear ? " active" : "");
-        btn.textContent = yr === "all" ? "ALL_TIME" : String(yr);
-        btn.addEventListener("click", () => {
-          if (yr === selectedYear || isYearSwapping) return;
-          selectedYear = yr;
-          renderYearTabs();
-          switchYearWithSnapAnimation();
-        });
-        yearTabsEl.appendChild(btn);
-      });
-    }
-
-    function switchYearWithSnapAnimation() {
-      if (!parsedData) return;
-      isYearSwapping = true;
-      statsSwapContainer.classList.remove("swap-in");
-      statsSwapContainer.classList.add("swap-out");
-
-      setTimeout(() => {
-        currentStats = analyzeExport(parsedData, selectedYear);
-        applyStatsToDom(currentStats);
-        updatePreDecemberBanner(currentStats);
-
-        statsSwapContainer.classList.remove("swap-out");
-        statsSwapContainer.classList.add("swap-in");
-
-        setTimeout(() => {
-          statsSwapContainer.classList.remove("swap-in");
-          isYearSwapping = false;
-        }, 250);
-      }, 160);
-    }
-
     function analyzeExport(data, targetYear) {
-      const chatsContainer = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
-      const chatStats = new Map();
+      const t = i18n[currentLang];
+      const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
+      const chatMap = new Map();
       const hours = Array(24).fill(0);
       const months = Array(12).fill(0);
-      const dayCounts = new Map();
-      const wordCounts = new Map();
-      const emojiCounts = new Map();
+      const dayMap = new Map();
+      const wordMap = new Map();
+      const emojiMap = new Map();
 
       let totalMsgs = 0;
       let totalChars = 0;
@@ -1018,36 +1295,31 @@
       let videoFileCount = 0;
       let photoCount = 0;
       let stickerCount = 0;
-      let personalChats = 0;
-      let groupChats = 0;
+      let pmCount = 0;
+      let grpCount = 0;
       let earliestDate = null;
 
-      const emojiRegex = /\p{Extended_Pictographic}/gu;
+      const emojiRe = /\p{Extended_Pictographic}/gu;
 
-      for (const chat of chatsContainer) {
-        const messages = Array.isArray(chat.messages) ? chat.messages : [];
-        const chatName = chat.name || chat.title || `CHAT_${chat.id ?? "NULL"}`;
-        const chatType = chat.type || "";
-        let countInPeriod = 0;
+      for (const chat of list) {
+        const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
+        const isPm = chat.type === "personal_chat";
+        let inPeriod = 0;
 
-        for (const msg of messages) {
+        for (const msg of chat.messages || []) {
           if (msg.type !== "message") continue;
           const dt = parseDate(msg);
           if (!dt) continue;
-
-          if (!earliestDate || dt < earliestDate) {
-            earliestDate = dt;
-          }
-
+          if (!earliestDate || dt < earliestDate) earliestDate = dt;
           if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
 
           totalMsgs++;
-          countInPeriod++;
+          inPeriod++;
           hours[dt.getHours()]++;
           months[dt.getMonth()]++;
 
           const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-          dayCounts.set(dayKey, (dayCounts.get(dayKey) || 0) + 1);
+          dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
 
           if (msg.media_type === "voice_message") voiceCount++;
           else if (msg.media_type === "video_message") videoMsgCount++;
@@ -1055,54 +1327,37 @@
           else if (msg.photo) photoCount++;
           else if (msg.sticker_emoji || msg.media_type === "sticker") {
             stickerCount++;
-            if (msg.sticker_emoji) {
-              emojiCounts.set(msg.sticker_emoji, (emojiCounts.get(msg.sticker_emoji) || 0) + 1);
-            }
+            if (msg.sticker_emoji) emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
           }
 
-          const plain = extractPlainText(msg.text);
-          if (plain) {
-            totalChars += plain.length;
-            const emojis = plain.match(emojiRegex);
-            if (emojis) {
-              for (const em of emojis) {
-                emojiCounts.set(em, (emojiCounts.get(em) || 0) + 1);
-              }
+          const txt = extractText(msg.text);
+          if (txt) {
+            totalChars += txt.length;
+            const ems = txt.match(emojiRe);
+            if (ems) {
+              for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
             }
-
-            const words = plain.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
+            const words = txt.toLowerCase().match(/[а-яёa-z]{3,}/gi) || [];
             for (const w of words) {
-              if (!stopWords.has(w)) {
-                wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
-              }
+              if (!stopWords.has(w)) wordMap.set(w, (wordMap.get(w) || 0) + 1);
             }
           }
         }
 
-        if (countInPeriod > 0) {
-          const isPersonal = chatType === "personal_chat";
-          if (isPersonal) personalChats++;
-          else groupChats++;
-
-          const prev = chatStats.get(chatName);
-          chatStats.set(chatName, {
-            count: (prev ? prev.count : 0) + countInPeriod,
-            type: isPersonal ? "PM" : "GRP"
+        if (inPeriod > 0) {
+          if (isPm) pmCount++;
+          else grpCount++;
+          const prev = chatMap.get(name);
+          chatMap.set(name, {
+            count: (prev ? prev.count : 0) + inPeriod,
+            type: isPm ? t.pmTag : t.grpTag
           });
         }
       }
 
-      const topChats = [...chatStats.entries()]
-        .sort((a, b) => b[1].count - a[1].count)
-        .slice(0, 8);
-
-      const topWords = [...wordCounts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10);
-
-      const topEmojis = [...emojiCounts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5);
+      const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+      const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
@@ -1110,44 +1365,30 @@
       }
 
       let bestDay = null;
-      for (const [day, cnt] of dayCounts.entries()) {
-        if (!bestDay || cnt > bestDay.count) bestDay = { day, count: cnt };
+      for (const [day, count] of dayMap.entries()) {
+        if (!bestDay || count > bestDay.count) bestDay = { day, count };
       }
 
-      const nightMsgs = hours.slice(0, 5).reduce((a, b) => a + b, 0);
-      const nightShare = nightMsgs / Math.max(totalMsgs, 1);
-
-      let chronoVibe = "DAY_CYCLE";
-      if (nightShare > 0.16) chronoVibe = "NIGHT_OWL // ПОЛУНОЧНИК";
-      else if (peakHour >= 18) chronoVibe = "EVENING_SHIFT // ВЕЧЕРНИЙ";
-      else if (peakHour >= 6 && peakHour <= 11) chronoVibe = "MORNING_BOOT // УТРЕННИЙ";
-
       const hasPhotos = photoCount > 0;
-      const hasVideos = (videoMsgCount + videoFileCount) > 0;
-
-      const achievements = [];
-      if (totalMsgs >= 25000) achievements.push("[ACH] 25K+ MSG");
-      else if (totalMsgs >= 10000) achievements.push("[ACH] 10K+ MSG");
-      else if (totalMsgs >= 2000) achievements.push("[ACH] ACTIVE_USER");
-      if (nightShare > 0.16) achievements.push("[ACH] NIGHT_DAEMON");
-      if (voiceCount >= 80) achievements.push("[ACH] VOICE_PACK");
-      if (videoMsgCount >= 40) achievements.push("[ACH] ROUND_VIDEOS");
-      if (stickerCount >= 150) achievements.push("[ACH] STICKER_DUMP");
-      if (!hasPhotos && !hasVideos) achievements.push("[ACH] NO_MEDIA_DUMP");
-      if (topChats[0]) achievements.push(`[TOP_1] ${topChats[0][0]}`);
-      if (!achievements.length) achievements.push("[ACH] MINIMAL_LOG");
+      const hasVideos = videoMsgCount + videoFileCount > 0;
+      const tags = [];
+      if (totalMsgs >= 10000) tags.push("10K+");
+      else if (totalMsgs >= 2000) tags.push("2K+");
+      if (voiceCount > 0) tags.push(`VOICE:${voiceCount}`);
+      if (videoMsgCount > 0) tags.push(`ROUND:${videoMsgCount}`);
+      if (stickerCount > 0) tags.push(`STICKER:${stickerCount}`);
+      if (!tags.length) tags.push("LOG");
 
       return {
         targetYear,
         earliestDate,
         totalMsgs,
-        activeDays: dayCounts.size,
-        activeChats: chatStats.size,
-        personalChats,
-        groupChats,
+        activeDays: dayMap.size,
+        activeChats: chatMap.size,
+        pmCount,
+        grpCount,
         peakHour,
         peakHourCount: hours[peakHour],
-        chronoVibe,
         voiceCount,
         videoMsgCount,
         videoFileCount,
@@ -1162,245 +1403,219 @@
         topEmojis,
         hours,
         months,
-        achievements
+        tags
       };
     }
 
-    function applyStatsToDom(s) {
-      document.getElementById("totalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
-      const perActiveDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
-      document.getElementById("avgPerDay").textContent =
-        `~${perActiveDay}/day // avg ${s.avgLen} chars`;
+    function renderStats(s) {
+      const t = i18n[currentLang];
+      document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
+      const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
+      document.getElementById("subTotalMsgs").textContent = `~${perDay} / day · ${s.avgLen} ch`;
 
-      document.getElementById("activeChats").textContent = s.activeChats.toLocaleString("ru-RU");
-      document.getElementById("chatSplit").textContent =
-        `PM: ${s.personalChats} // GRP: ${s.groupChats}`;
+      document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
+      document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
 
-      document.getElementById("peakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
-      document.getElementById("chronoVibe").textContent =
-        `${s.chronoVibe} (${s.peakHourCount.toLocaleString("ru-RU")})`;
-
-      const mediaCardLabel = document.getElementById("mediaCardLabel");
-      const mediaCountEl = document.getElementById("mediaCount");
-      const mediaBreakdownEl = document.getElementById("mediaBreakdown");
+      document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
+      document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")}`;
 
       if (s.hasPhotos || s.hasVideos) {
-        const totalWithMedia = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-        mediaCardLabel.textContent = "// MEDIA_PHOTOS_VIDEOS";
-        mediaCountEl.textContent = totalWithMedia.toLocaleString("ru-RU");
-        const parts = [`VOICE: ${s.voiceCount}`];
-        if (s.hasPhotos) parts.push(`IMG: ${s.photoCount}`);
-        if (s.videoMsgCount > 0) parts.push(`RND: ${s.videoMsgCount}`);
-        if (s.videoFileCount > 0) parts.push(`VID: ${s.videoFileCount}`);
-        parts.push(`STK: ${s.stickerCount}`);
-        mediaBreakdownEl.textContent = parts.join(" | ");
+        const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
+        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
+        const parts = [`V:${s.voiceCount}`, `S:${s.stickerCount}`];
+        if (s.hasPhotos) parts.push(`P:${s.photoCount}`);
+        if (s.hasVideos) parts.push(`VD:${s.videoMsgCount + s.videoFileCount}`);
+        document.getElementById("subMedia").textContent = parts.join(" · ");
       } else {
-        const lightMediaTotal = s.voiceCount + s.stickerCount;
-        mediaCardLabel.textContent = "// VOICE_AND_STICKERS";
-        mediaCountEl.textContent = lightMediaTotal.toLocaleString("ru-RU");
-        mediaBreakdownEl.textContent = `VOICE: ${s.voiceCount} | STK: ${s.stickerCount} (no img/vid)`;
+        const sum = s.voiceCount + s.stickerCount;
+        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
+        document.getElementById("subMedia").textContent = `V:${s.voiceCount} · S:${s.stickerCount}`;
       }
 
-      const topChatsEl = document.getElementById("topChats");
-      topChatsEl.innerHTML = "";
+      const ul = document.getElementById("topChatsList");
+      ul.innerHTML = "";
       s.topChats.forEach(([name, info], idx) => {
         const li = document.createElement("li");
-        li.className = "list-row";
+        li.className = "chat-item";
         li.innerHTML = `
-          <div class="row-left">
-            <span class="rank">[${String(idx + 1).padStart(2, "0")}]</span>
+          <div class="chat-left">
+            <span>#${idx + 1}</span>
             <span class="chat-name">${escapeHtml(name)}</span>
-            <span class="tag-type">${info.type}</span>
+            <span class="chat-tag">${info.type}</span>
           </div>
-          <span class="row-val">${info.count.toLocaleString("ru-RU")}</span>
+          <span class="chat-num">${info.count.toLocaleString("ru-RU")}</span>
         `;
-        topChatsEl.appendChild(li);
+        ul.appendChild(li);
       });
 
-      const achEl = document.getElementById("achievements");
+      const achEl = document.getElementById("achChips");
       achEl.innerHTML = "";
-      s.achievements.forEach((text) => {
-        const chip = document.createElement("div");
-        chip.className = "chip vibe";
-        chip.textContent = text;
-        achEl.appendChild(chip);
+      s.tags.forEach((tg) => {
+        const d = document.createElement("div");
+        d.className = "chip";
+        d.textContent = tg;
+        achEl.appendChild(d);
       });
 
-      const bestDayEl = document.getElementById("bestDay");
-      bestDayEl.textContent = s.bestDay
-        ? `${s.bestDay.day} -> ${s.bestDay.count.toLocaleString("ru-RU")} msg`
-        : "NO_DATA";
+      document.getElementById("valBestDay").textContent = s.bestDay
+        ? `${s.bestDay.day} (${s.bestDay.count.toLocaleString("ru-RU")})`
+        : t.noData;
 
-      const wordsEl = document.getElementById("topWords");
-      wordsEl.innerHTML = "";
+      const wEl = document.getElementById("wordChips");
+      wEl.innerHTML = "";
       s.topWords.forEach(([w, c]) => {
-        const chip = document.createElement("div");
-        chip.className = "chip";
-        chip.textContent = `${w}:${c}`;
-        wordsEl.appendChild(chip);
+        const d = document.createElement("div");
+        d.className = "chip";
+        d.textContent = `${w}: ${c}`;
+        wEl.appendChild(d);
       });
 
-      const emojisEl = document.getElementById("topEmojis");
-      emojisEl.innerHTML = "";
+      const eEl = document.getElementById("emojiChips");
+      eEl.innerHTML = "";
       if (s.topEmojis.length) {
         s.topEmojis.forEach(([em, c]) => {
-          const chip = document.createElement("div");
-          chip.className = "chip";
-          chip.textContent = `${em} ${c}`;
-          emojisEl.appendChild(chip);
+          const d = document.createElement("div");
+          d.className = "chip";
+          d.textContent = `${em} ${c}`;
+          eEl.appendChild(d);
         });
       } else {
-        emojisEl.innerHTML = `<div class="chip">NO_EMOJI</div>`;
+        eEl.innerHTML = `<div class="chip">${t.noEmoji}</div>`;
       }
 
-      const hoursChart = document.getElementById("hoursChart");
-      hoursChart.innerHTML = "";
+      const hChart = document.getElementById("hoursChart");
+      hChart.innerHTML = "";
       const maxH = Math.max(...s.hours, 1);
       s.hours.forEach((val, h) => {
-        const pct = Math.max(3, Math.round((val / maxH) * 100));
+        const pct = Math.max(2, Math.round((val / maxH) * 100));
         const col = document.createElement("div");
         col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val.toLocaleString("ru-RU")} msg`;
-        const isPeak = h === s.peakHour && val > 0;
+        col.title = `${String(h).padStart(2, "0")}:00 — ${val}`;
         col.innerHTML = `
-          <div class="bar ${isPeak ? "peak" : ""}" style="height:${pct}%"></div>
+          <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
           <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
         `;
-        hoursChart.appendChild(col);
+        hChart.appendChild(col);
       });
 
-      const monthsGrid = document.getElementById("monthsGrid");
-      monthsGrid.innerHTML = "";
-      const mNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const mGrid = document.getElementById("monthsGrid");
+      mGrid.innerHTML = "";
+      const mNames = currentLang === "ru"
+        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
+        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
       const maxM = Math.max(...s.months, 1);
       s.months.forEach((val, i) => {
-        const card = document.createElement("div");
-        card.className = "m-card" + (val === maxM && val > 0 ? " best" : "");
-        card.innerHTML = `
-          <div class="m-name">${mNames[i]}</div>
-          <div class="m-val">${val.toLocaleString("ru-RU")}</div>
-        `;
-        monthsGrid.appendChild(card);
+        const box = document.createElement("div");
+        box.className = "m-box" + (val === maxM && val > 0 ? " best" : "");
+        box.innerHTML = `<div class="m-name">${mNames[i]}</div><div class="m-num">${val.toLocaleString("ru-RU")}</div>`;
+        mGrid.appendChild(box);
       });
     }
 
-    function downloadSummaryPng(s) {
+    function renderEmptyPreview() {
+      currentStats = null;
+      const t = i18n[currentLang];
+      document.getElementById("valTotalMsgs").textContent = "—";
+      document.getElementById("subTotalMsgs").textContent = "—";
+      document.getElementById("valActiveChats").textContent = "—";
+      document.getElementById("subActiveChats").textContent = "—";
+      document.getElementById("valPeakHour").textContent = "—";
+      document.getElementById("subPeakHour").textContent = "—";
+      document.getElementById("valMedia").textContent = "—";
+      document.getElementById("subMedia").textContent = "—";
+      document.getElementById("valBestDay").textContent = "—";
+
+      document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
+        <li class="chat-item">
+          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">—</span><span class="chat-tag">—</span></div>
+          <span class="chat-num">—</span>
+        </li>
+      `).join("");
+
+      document.getElementById("achChips").innerHTML = `<div class="chip">—</div>`;
+      document.getElementById("wordChips").innerHTML = `<div class="chip">—</div>`;
+      document.getElementById("emojiChips").innerHTML = `<div class="chip">—</div>`;
+
+      document.getElementById("hoursChart").innerHTML = Array.from({ length: 24 }, (_, h) => `
+        <div class="bar-col">
+          <div class="bar" style="height:4%"></div>
+          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
+        </div>
+      `).join("");
+
+      const mNames = currentLang === "ru"
+        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
+        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
+        <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
+      `).join("");
+      statusLine.textContent = t.previewBtn;
+    }
+
+    function exportPng(s) {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1350;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#080807";
+      ctx.fillStyle = "#0b0d11";
       ctx.fillRect(0, 0, 1080, 1350);
-
-      ctx.strokeStyle = "#6e6442";
+      ctx.strokeStyle = "#464d5c";
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, 1008, 1278);
 
-      ctx.fillStyle = "#c9a85c";
+      ctx.fillStyle = "#9aa2b2";
       ctx.font = "bold 24px monospace";
-      ctx.fillText(`// TG_WRAPPED // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 106);
+      ctx.fillText(`//telegram_wrapped // ${s.targetYear === "all" ? "ALL_TIME" : s.targetYear}`, 76, 104);
 
-      ctx.fillStyle = "#d8d1b8";
+      ctx.fillStyle = "#d6dae2";
       ctx.font = "bold 54px monospace";
-      ctx.fillText("TELEGRAM_DUMP.LOG", 76, 174);
+      ctx.fillText("TG WRAPPED", 76, 170);
 
       const blocks = [
-        ["MESSAGES", s.totalMsgs.toLocaleString("ru-RU")],
-        ["ACTIVE_CHATS", String(s.activeChats)],
-        ["PEAK_HOUR", `${String(s.peakHour).padStart(2, "0")}:00`],
-        ["VOICE_STICKERS", `${s.voiceCount + s.stickerCount}`]
+        [i18n[currentLang].lblTotalMsgs, s.totalMsgs.toLocaleString("ru-RU")],
+        [i18n[currentLang].lblActiveChats, String(s.activeChats)],
+        [i18n[currentLang].lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
+        [i18n[currentLang].lblMedia, String(s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount)]
       ];
 
       blocks.forEach(([label, val], i) => {
         const x = 76 + (i % 2) * 474;
-        const y = 230 + Math.floor(i / 2) * 188;
-        ctx.fillStyle = "#12110d";
-        ctx.fillRect(x, y, 444, 158);
-        ctx.strokeStyle = "#2b281e";
+        const y = 228 + Math.floor(i / 2) * 186;
+        ctx.fillStyle = "#14171e";
+        ctx.fillRect(x, y, 444, 156);
+        ctx.strokeStyle = "#2b303b";
         ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 444, 158);
+        ctx.strokeRect(x, y, 444, 156);
 
-        ctx.fillStyle = "#847d66";
+        ctx.fillStyle = "#7c8392";
         ctx.font = "20px monospace";
         ctx.fillText(label, x + 24, y + 48);
-        ctx.fillStyle = "#d8d1b8";
-        ctx.font = "bold 48px monospace";
-        ctx.fillText(val, x + 24, y + 118);
+        ctx.fillStyle = "#d6dae2";
+        ctx.font = "bold 46px monospace";
+        ctx.fillText(val, x + 24, y + 116);
       });
 
-      ctx.fillStyle = "#c9a85c";
-      ctx.font = "bold 24px monospace";
-      ctx.fillText("// TOP_05_CHATS", 76, 668);
-
       s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 732 + idx * 78;
-        ctx.fillStyle = "#12110d";
+        const y = 720 + idx * 78;
+        ctx.fillStyle = "#14171e";
         ctx.fillRect(76, y - 42, 928, 62);
-        ctx.fillStyle = "#d8d1b8";
+        ctx.fillStyle = "#d6dae2";
         ctx.font = "bold 26px monospace";
-        const shortName = name.length > 32 ? name.slice(0, 32) + "..." : name;
-        ctx.fillText(`[0${idx + 1}] ${shortName}`, 98, y);
-        ctx.fillStyle = "#9eb36b";
-        ctx.font = "bold 26px monospace";
+        const shortN = name.length > 32 ? name.slice(0, 32) + "..." : name;
+        ctx.fillText(`#${idx + 1} ${shortN}`, 98, y);
+        ctx.fillStyle = "#9aa2b2";
         ctx.fillText(info.count.toLocaleString("ru-RU"), 820, y);
       });
 
-      ctx.fillStyle = "#847d66";
+      ctx.fillStyle = "#7c8392";
       ctx.font = "20px monospace";
-      ctx.fillText(`MODE: ${s.chronoVibe}`, 76, 1180);
-      ctx.fillText("LOCAL_CLIENT_RENDER // ZERO_UPLOAD", 76, 1248);
+      ctx.fillText("LOCAL_MODE // tg: @slashkilled", 76, 1245);
 
       const link = document.createElement("a");
-      link.download = `tg-wrapped-${s.targetYear}-ascii.png`;
+      link.download = `tg-wrapped-${s.targetYear}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-    }
-
-    function loadDemoData() {
-      const demo = {
-        chats: {
-          list: [
-            {
-              name: "машк",
-              type: "personal_chat",
-              messages: Array.from({ length: 1420 }, (_, i) => ({
-                type: "message",
-                date: `2026-${String((i % 11) + 1).padStart(2, "0")}-${String((i % 27) + 1).padStart(2, "0")}T${String((i * 7) % 24).padStart(2, "0")}:15:00`,
-                text: i % 5 === 0 ? "ахахаха окей погнали в чехово 💀🔥" : "слушай зацени новый трек ✨",
-                media_type: i % 19 === 0 ? "voice_message" : undefined
-              }))
-            },
-            {
-              name: "ЗАКАЗЫ КАЛЬЯНКИ",
-              type: "private_group",
-              messages: Array.from({ length: 890 }, (_, i) => ({
-                type: "message",
-                date: `2026-${String((i % 11) + 1).padStart(2, "0")}-14T22:30:00`,
-                text: "бронь на вечер два стола 🔥🎶"
-              }))
-            },
-            {
-              name: "репа / группа",
-              type: "private_group",
-              messages: Array.from({ length: 640 }, (_, i) => ({
-                type: "message",
-                date: `2026-${String((i % 10) + 1).padStart(2, "0")}-18T20:10:00`,
-                text: "сегодня собираемся на репетицию 🎸⚡"
-              }))
-            }
-          ]
-        }
-      };
-
-      playCenterAnimation(
-        ">>> RUNNING_DEMO_DATASET",
-        "demo_2026.json // LOCAL_SANDBOX",
-        2200,
-        () => {
-          initWithData(demo, "demo_2026.json");
-        }
-      );
     }
 
     function escapeHtml(str) {
@@ -1410,6 +1625,8 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
     }
+
+    applyTranslations();
   </script>
 </body>
 </html>
