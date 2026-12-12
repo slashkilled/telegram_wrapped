@@ -1079,13 +1079,13 @@
 
     .months {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .m-box {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 7px 5px;
       text-align: center;
@@ -1344,14 +1344,9 @@
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: 12px;">
+        <div class="card">
           <div class="card-title" id="lblHours"></div>
           <div class="bars" id="hoursChart"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title" id="lblMonths"></div>
-          <div class="months" id="monthsGrid"></div>
         </div>
       </div>
     </div>
@@ -1388,7 +1383,6 @@
         lblTopWords: "ЧАСТЫЕ СЛОВА",
         lblTopEmojis: "ТОП-10 ЭМОДЗИ",
         lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
-        lblMonths: "ПО МЕСЯЦАМ",
         pmTag: "ЧАТЫ",
         grpTag: "ГРУППЫ",
         msgsWord: "сообщений",
@@ -1404,13 +1398,14 @@
         weekdaysShort: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
         secStreak: "Самая длинная серия дней",
         secQuietPeriod: "Самый «тихий» месяц и день",
+        secRecordDay: "Рекордный день",
         secAverages: "Среднее число сообщений на один активный чат и средний день",
         secLongestMsg: "Самое длинное сообщение",
-        secPunctuation: "Вопросы и восклицания",
         secMentions: "Ссылки и упоминания",
+        secPunctuation: "Вопросы и восклицания",
         secTimeOfDay: "Время суток и ритм жизни",
         secWeekdayPeak: "Пик активности по дням недели",
-        secRecordDay: "Рекордный день"
+        secMonthlyStats: "Стата по месяцам"
       },
       en: {
         heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
@@ -1441,7 +1436,6 @@
         lblTopWords: "TOP WORDS",
         lblTopEmojis: "TOP-10 EMOJI",
         lblHours: "HOURLY ACTIVITY [00..23]",
-        lblMonths: "BY MONTH",
         pmTag: "CHATS",
         grpTag: "GROUPS",
         msgsWord: "messages",
@@ -1457,13 +1451,14 @@
         weekdaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         secStreak: "Longest streak of active days",
         secQuietPeriod: "Quiet month and quietest day",
+        secRecordDay: "Record day",
         secAverages: "Average messages per active chat and per day",
         secLongestMsg: "Longest message",
-        secPunctuation: "Questions and exclamations",
         secMentions: "Mentions",
+        secPunctuation: "Questions and exclamations",
         secTimeOfDay: "Time of day and daily rhythm",
         secWeekdayPeak: "Peak activity by day of week",
-        secRecordDay: "Record day"
+        secMonthlyStats: "Monthly stats"
       }
     };
 
@@ -2195,7 +2190,6 @@
       document.getElementById("lblTopWords").textContent = t.lblTopWords;
       document.getElementById("lblTopEmojis").textContent = t.lblTopEmojis;
       document.getElementById("lblHours").textContent = t.lblHours;
-      document.getElementById("lblMonths").textContent = t.lblMonths;
 
       document.querySelectorAll(".lang-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.lang === currentLang);
@@ -2551,7 +2545,6 @@
       const chatMap = new Map();
       const hours = Array(24).fill(0);
       const months = Array(12).fill(0);
-      // Индексы 0..6 соответствуют Пн..Вс
       const weekdaysMonSun = Array(7).fill(0);
       const dayMap = new Map();
       const wordMap = new Map();
@@ -2857,17 +2850,6 @@
         `;
         hChart.appendChild(col);
       });
-
-      const mGrid = document.getElementById("monthsGrid");
-      mGrid.innerHTML = "";
-      const mNames = t.monthsShort;
-      const maxM = Math.max(...s.months, 1);
-      s.months.forEach((val, i) => {
-        const box = document.createElement("div");
-        box.className = "m-box" + (val === maxM && val > 0 ? " best" : "");
-        box.innerHTML = `<div class="m-name">${mNames[i]}</div><div class="m-num">${val.toLocaleString("ru-RU")}</div>`;
-        mGrid.appendChild(box);
-      });
     }
 
     function renderExtraInfoModal() {
@@ -2876,13 +2858,14 @@
         const emptySections = [
           t.secStreak,
           t.secQuietPeriod,
+          t.secRecordDay,
           t.secAverages,
           t.secLongestMsg,
-          t.secPunctuation,
           t.secMentions,
+          t.secPunctuation,
           t.secTimeOfDay,
           t.secWeekdayPeak,
-          t.secRecordDay
+          t.secMonthlyStats
         ];
         extraInfoBody.innerHTML = emptySections.map((title) => `
           <div class="extra-section">
@@ -2909,19 +2892,23 @@
           : `${s.streak.days} days (${formatRecordDayText(s.streak.start, true)} — ${formatRecordDayText(s.streak.end, true)})`)
         : t.noData;
 
+      const bestDayText = s.bestDay
+        ? `${formatRecordDayText(s.bestDay.day, isAll)} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
+        : t.noData;
+
       const longestText = s.longestMsg
         ? (currentLang === "ru"
           ? `${s.longestMsg.length} ${t.charsWord}: «${escapeHtml(s.longestMsg.text.slice(0, 260))}${s.longestMsg.text.length > 260 ? "…" : ""}»`
           : `${s.longestMsg.length} ${t.charsWord}: "${escapeHtml(s.longestMsg.text.slice(0, 260))}${s.longestMsg.text.length > 260 ? "…" : ""}"`)
         : t.noData;
 
-      const punctText = currentLang === "ru"
-        ? `Сообщений с «?»: ${s.questionMsgs.toLocaleString("ru-RU")} · Сообщений с «!»: ${s.exclamationMsgs.toLocaleString("ru-RU")}`
-        : `Messages with "?": ${s.questionMsgs.toLocaleString("ru-RU")} · Messages with "!": ${s.exclamationMsgs.toLocaleString("ru-RU")}`;
-
       const mentionsText = currentLang === "ru"
         ? `Тегали тебя: ${s.mentionedYouCount.toLocaleString("ru-RU")} · Тегал ты: ${s.youMentionedCount.toLocaleString("ru-RU")}`
         : `Mentioned you: ${s.mentionedYouCount.toLocaleString("ru-RU")} · You mentioned: ${s.youMentionedCount.toLocaleString("ru-RU")}`;
+
+      const punctText = currentLang === "ru"
+        ? `Сообщений с «?»: ${s.questionMsgs.toLocaleString("ru-RU")} · Сообщений с «!»: ${s.exclamationMsgs.toLocaleString("ru-RU")}`
+        : `Messages with "?": ${s.questionMsgs.toLocaleString("ru-RU")} · Messages with "!": ${s.exclamationMsgs.toLocaleString("ru-RU")}`;
 
       const rhythmText = currentLang === "ru"
         ? `Ночь (00–05): ${s.nightMsgs} · Утро (06–11): ${s.morningMsgs} · День (12–17): ${s.dayMsgs} · Вечер (18–23): ${s.eveningMsgs}`
@@ -2940,9 +2927,17 @@
         `;
       }).join("");
 
-      const bestDayText = s.bestDay
-        ? `${formatRecordDayText(s.bestDay.day, isAll)} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
-        : t.noData;
+      const maxM = Math.max(...s.months, 1);
+      const monthsCellsHtml = t.monthsShort.map((mName, idx) => {
+        const val = s.months[idx] || 0;
+        const isBest = val === maxM && val > 0;
+        return `
+          <div class="m-box ${isBest ? "best" : ""}">
+            <div class="m-name">${escapeHtml(mName)}</div>
+            <div class="m-num">${val.toLocaleString("ru-RU")}</div>
+          </div>
+        `;
+      }).join("");
 
       extraInfoBody.innerHTML = `
         <div class="extra-section">
@@ -2956,6 +2951,10 @@
             : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`)}</div>
         </div>
         <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
+          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
+        </div>
+        <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secAverages)}</div>
           <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
             ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
@@ -2966,12 +2965,12 @@
           <div class="extra-sec-body">${longestText}</div>
         </div>
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
-          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
-        </div>
-        <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secMentions)}</div>
           <div class="extra-sec-body">${escapeHtml(mentionsText)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
+          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
         </div>
         <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secTimeOfDay)}</div>
@@ -2983,8 +2982,8 @@
           <div class="weekday-row">${weekdayCellsHtml}</div>
         </div>
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
-          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
+          <div class="extra-sec-title">${escapeHtml(t.secMonthlyStats)}</div>
+          <div class="months">${monthsCellsHtml}</div>
         </div>
       `;
     }
@@ -3017,10 +3016,6 @@
         </div>
       `).join("");
 
-      const mNames = t.monthsShort;
-      document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
-        <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
-      `).join("");
       statusLine.textContent = t.previewBtn;
       renderExtraInfoModal();
     }
