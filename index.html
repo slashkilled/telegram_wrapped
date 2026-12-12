@@ -8,36 +8,28 @@
     :root,
     [data-theme="rust"] {
       --bg: #0c0906;
-      --surface: rgba(17, 13, 9, 0.78);
-      --surface-2: rgba(25, 19, 14, 0.84);
+      --surface: rgba(17, 13, 9, 0.84);
+      --surface-2: rgba(25, 19, 14, 0.9);
       --border: rgba(182, 140, 82, 0.25);
       --border-hi: rgba(212, 166, 98, 0.5);
       --text: #d4be95;
       --muted: #7d6c50;
-      --privacy-muted: #584c38;
       --soft: #a8916b;
       --accent: #c4934b;
       --local-green: #58b970;
-      --flare-core: #ffffff;
-      --flare-tint: rgba(196, 178, 255, 0.52);
-      --flare-warm: rgba(235, 195, 130, 0.28);
     }
 
     [data-theme="gray"] {
       --bg: #07080a;
-      --surface: rgba(14, 16, 19, 0.78);
-      --surface-2: rgba(22, 25, 30, 0.84);
+      --surface: rgba(14, 16, 19, 0.84);
+      --surface-2: rgba(22, 25, 30, 0.9);
       --border: rgba(138, 145, 158, 0.22);
       --border-hi: rgba(172, 180, 196, 0.44);
       --text: #c9cfd9;
       --muted: #6e7480;
-      --privacy-muted: #4b5059;
       --soft: #969da8;
       --accent: #9198a6;
       --local-green: #58b970;
-      --flare-core: #ffffff;
-      --flare-tint: rgba(182, 198, 255, 0.48);
-      --flare-warm: rgba(205, 215, 235, 0.24);
     }
 
     * { box-sizing: border-box; }
@@ -63,292 +55,12 @@
       pointer-events: none;
     }
 
-    .crt-shut-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      pointer-events: none;
-      opacity: 0;
-      background: #020204;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .crt-star {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: scale(0.2);
-      filter: blur(2px);
-    }
-
-    .crt-star::before {
-      content: "";
-      position: absolute;
-      width: 130vw;
-      height: 22px;
-      border-radius: 50%;
-      background: radial-gradient(
-        ellipse at center,
-        var(--flare-core) 0%,
-        var(--flare-core) 12%,
-        var(--flare-tint) 38%,
-        transparent 76%
-      );
-      box-shadow: 0 0 28px var(--flare-tint);
-    }
-
-    .crt-star::after {
-      content: "";
-      position: absolute;
-      width: 44px;
-      height: 54vh;
-      border-radius: 50%;
-      background: radial-gradient(
-        ellipse at center,
-        var(--flare-core) 0%,
-        var(--flare-tint) 35%,
-        transparent 75%
-      );
-    }
-
-    .crt-halo {
-      position: absolute;
-      width: 340px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        var(--flare-core) 0%,
-        var(--flare-tint) 28%,
-        var(--flare-warm) 52%,
-        transparent 75%
-      );
-      filter: blur(10px);
-    }
-
-    .crt-shut-overlay.closing {
-      opacity: 1;
-      animation: starBgClose 0.44s cubic-bezier(0.75, 0, 0.9, 1) forwards;
-    }
-
-    .crt-shut-overlay.closing .crt-star {
-      animation: starBeamClose 0.44s cubic-bezier(0.75, 0, 0.9, 1) forwards;
-    }
-
-    .crt-shut-overlay.opening {
-      opacity: 1;
-      animation: starBgOpen 0.46s cubic-bezier(0.14, 0.85, 0.25, 1) forwards;
-    }
-
-    .crt-shut-overlay.opening .crt-star {
-      animation: starBeamOpen 0.46s cubic-bezier(0.14, 0.85, 0.25, 1) forwards;
-    }
-
-    @keyframes starBgClose {
-      0% { background: rgba(2, 2, 4, 0); }
-      58% { background: rgba(2, 2, 4, 0.92); }
-      100% { background: rgba(2, 2, 4, 1); }
-    }
-
-    @keyframes starBeamClose {
-      0% { opacity: 0.15; transform: scale(2.8, 2.2); filter: blur(12px); }
-      55% { opacity: 1; transform: scale(1.15, 0.72); filter: blur(1.5px); }
-      82% { opacity: 1; transform: scale(0.55, 0.35); filter: blur(1px); }
-      100% { opacity: 0; transform: scale(0.04, 0.04); filter: blur(0px); }
-    }
-
-    @keyframes starBgOpen {
-      0% { background: rgba(2, 2, 4, 1); }
-      100% { background: rgba(2, 2, 4, 0); }
-    }
-
-    @keyframes starBeamOpen {
-      0% { opacity: 1; transform: scale(0.06, 0.06); filter: blur(0px); }
-      28% { opacity: 1; transform: scale(1.1, 0.78); filter: blur(1.5px); }
-      100% { opacity: 0; transform: scale(2.9, 2.4); filter: blur(14px); }
-    }
-
     .wrap {
       position: relative;
       z-index: 2;
       max-width: 1040px;
       margin: 0 auto;
       padding: 20px 14px 76px;
-    }
-
-    .detached-right-player {
-      --player-gap: 12px;
-      --player-meta-pad-y: 10px;
-      position: fixed;
-      top: 20px;
-      right: 0;
-      width: 225px;
-      min-height: 256px;
-      z-index: 25;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-right: none;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: var(--player-gap);
-      font-size: 12px;
-      user-select: none;
-    }
-
-    .detached-right-player.free-drag {
-      right: auto;
-      left: 0;
-      top: 0;
-      width: 260px;
-      min-height: 0;
-      justify-content: flex-start;
-      border-right: 1px solid var(--border);
-    }
-
-    @media (max-width: 820px) {
-      .detached-right-player:not(.free-drag) {
-        position: static;
-        right: auto;
-        top: auto;
-        width: auto;
-        min-height: 0;
-        max-width: 1040px;
-        margin: 14px 14px 0;
-        border-right: 1px solid var(--border);
-      }
-    }
-
-    .player-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    .player-top-bar:active {
-      cursor: grabbing;
-    }
-
-    .player-drag-grip {
-      color: var(--soft);
-      margin-right: 4px;
-    }
-
-    .player-load-btn {
-      background: var(--surface-2);
-      color: var(--soft);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      font-family: inherit;
-      font-size: 10.5px;
-      cursor: pointer;
-    }
-
-    .player-load-btn:hover {
-      color: var(--text);
-      border-color: var(--border-hi);
-    }
-
-    .player-meta {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: var(--player-meta-pad-y) 10px;
-    }
-
-    .player-track-line {
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-artist-line {
-      color: var(--soft);
-      font-size: 11.5px;
-      margin-top: 2px;
-    }
-
-    .player-seek-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .player-bar-track {
-      position: relative;
-      height: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-hi);
-      cursor: pointer;
-    }
-
-    .player-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-    }
-
-    .player-times {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .player-controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .p-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 4px;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .p-btn:hover {
-      border-color: var(--border-hi);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .player-vol-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .player-vol-slider {
-      flex: 1;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 6px;
-      min-width: 0;
     }
 
     .top-panel {
@@ -394,7 +106,6 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.14s ease;
     }
 
     .theme-btn:hover,
@@ -413,50 +124,30 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
-      user-select: none;
+      font-size: 12px;
     }
 
     .lang-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: none;
-      padding: 2px 3px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
-      opacity: 0.52;
-      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
     .lang-btn:hover,
     .lang-btn.active {
-      opacity: 1;
-      transform: scale(1.08);
-    }
-
-    .pixel-flag {
-      width: 20px;
-      height: 14px;
-      display: block;
-      image-rendering: pixelated;
-      shape-rendering: crispEdges;
-    }
-
-    .lang-slash {
-      color: var(--muted);
+      color: var(--text);
+      border-color: var(--border-hi);
     }
 
     .tg-handle {
       color: var(--soft);
       text-decoration: none;
       border-bottom: 1px dashed var(--border-hi);
-      padding-bottom: 1px;
-    }
-
-    .tg-handle:hover {
-      color: var(--text);
-      border-bottom-color: var(--border-hi);
     }
 
     #homeScreen.hidden {
@@ -484,7 +175,6 @@
       font-weight: 700;
       color: var(--soft);
       margin-bottom: 8px;
-      letter-spacing: 0.02em;
     }
 
     .desc-small {
@@ -492,7 +182,6 @@
       font-size: 12.5px;
       color: var(--muted);
       max-width: 780px;
-      line-height: 1.55;
     }
 
     .dropzone {
@@ -502,7 +191,6 @@
       text-align: center;
       margin-bottom: 16px;
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .dropzone:hover,
@@ -516,7 +204,6 @@
       font-weight: 700;
       color: var(--text);
       margin-bottom: 6px;
-      letter-spacing: 0.04em;
     }
 
     .dz-sub {
@@ -541,27 +228,10 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover {
       background: rgba(255, 255, 255, 0.05);
-      border-color: var(--text);
-    }
-
-    .btn-mini {
-      background: var(--surface-2);
-      color: var(--soft);
-      border: 1px solid var(--border-hi);
-      padding: 2px 8px;
-      margin-left: 6px;
-      font-family: inherit;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .btn-mini:hover {
-      color: var(--text);
       border-color: var(--text);
     }
 
@@ -593,16 +263,13 @@
       border-left: 2px solid var(--border-hi);
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.5;
     }
 
     .privacy-note {
       margin: 0 0 12px;
       padding: 2px 4px;
       font-size: 11px;
-      line-height: 1.45;
-      color: var(--privacy-muted);
-      max-width: 860px;
+      color: var(--muted);
     }
 
     .status-line {
@@ -612,197 +279,11 @@
       min-height: 20px;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(4, 4, 5, 0.88);
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: min(96vw, 760px);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      padding: 18px;
-    }
-
-    .extra-modal-card {
-      width: min(96vw, 720px);
-      max-height: 82vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      padding: 18px;
-    }
-
-    .extra-section {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-
-    .extra-section:last-child {
-      margin-bottom: 0;
-    }
-
-    .extra-sec-title {
-      font-size: 11px;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .extra-sec-body {
-      font-size: 12.5px;
-      color: var(--text);
-      line-height: 1.5;
-      word-break: break-word;
-    }
-
-    .call-top-list {
-      list-style: none;
-      margin: 6px 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .weekday-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .wd-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 5px 4px;
-      text-align: center;
-    }
-
-    .wd-box.peak {
-      border-color: var(--border-hi);
-    }
-
-    .wd-name {
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .wd-num {
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .modal-top {
-      position: sticky;
-      top: -18px;
-      background: var(--surface);
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .screens-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-    }
-
-    .screens-grid img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-
-    .loader-box-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(5, 5, 6, 0.86);
-    }
-
-    .loader-box-wrap.active {
-      display: flex;
-    }
-
-    .loader-box {
-      width: min(92vw, 390px);
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      padding: 20px;
-      text-align: center;
-    }
-
-    .loader-title {
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .loader-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .loader-bar {
-      font-size: 12px;
-      color: var(--soft);
-      padding: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
     #dashboard {
       display: none;
     }
 
     #dashboard.visible {
-      display: block;
-    }
-
-    .pre-dec-banner {
-      display: none;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-hi);
-      color: var(--soft);
-      font-size: 12px;
-    }
-
-    .pre-dec-banner.show {
       display: block;
     }
 
@@ -850,25 +331,9 @@
       font-weight: 700;
     }
 
-    #statsArea {
-      transition: transform 0.14s cubic-bezier(0.85, 0, 1, 1), opacity 0.12s ease;
-      will-change: transform, opacity;
-    }
-
-    #statsArea.snap-out {
-      opacity: 0;
-      transform: translateX(-64px) skewX(-6deg) scaleY(0.94);
-    }
-
-    #statsArea.snap-in-prep {
-      transition: none;
-      opacity: 0;
-      transform: translateX(64px) skewX(6deg) scaleY(0.94);
-    }
-
-    .grid-4 {
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -877,163 +342,12 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 12px;
-      margin-bottom: 12px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 14px;
-      position: relative;
-    }
-
-    .card-extra-btn {
-      margin-top: 4px;
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-hi);
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .card-extra-btn:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: var(--text);
-    }
-
-    .card-head-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .card-head-row .card-title {
-      margin-bottom: 0;
-    }
-
-    .card-actions-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .user-pick-btn {
-      background: var(--surface-2);
-      color: var(--soft);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      height: 22px;
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-pick-btn:hover,
-    .user-pick-btn.active {
-      color: var(--text);
-      border-color: var(--border-hi);
-    }
-
-    .user-picker-popover {
-      position: absolute;
-      top: 42px;
-      right: 14px;
-      width: min(290px, calc(100% - 28px));
-      z-index: 30;
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border-hi);
-      padding: 8px;
-    }
-
-    .user-picker-popover.open {
-      display: block;
-    }
-
-    .user-search-input {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      font-family: inherit;
-      font-size: 11.5px;
-      margin-bottom: 6px;
-      outline: none;
-    }
-
-    .user-search-input:focus {
-      border-color: var(--border-hi);
-    }
-
-    .user-option-list {
-      max-height: 180px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .user-option-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--surface-2);
-      color: var(--soft);
-      border: 1px solid var(--border);
-      padding: 5px 8px;
-      font-family: inherit;
-      font-size: 11.5px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .user-option-btn:hover,
-    .user-option-btn.selected {
-      color: var(--text);
-      border-color: var(--border-hi);
-      font-weight: 700;
-    }
-
-    .pixel-eye-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 22px;
-      padding: 0;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--soft);
-      cursor: pointer;
-      transition: border-color 0.14s ease, color 0.14s ease;
-    }
-
-    .pixel-eye-btn:hover,
-    .pixel-eye-btn.hidden-names {
-      color: var(--text);
-      border-color: var(--border-hi);
-    }
-
-    .pixel-eye-svg {
-      width: 18px;
-      height: 12px;
-      display: block;
-      image-rendering: pixelated;
-      shape-rendering: crispEdges;
     }
 
     .card-title {
@@ -1091,21 +405,6 @@
       font-weight: 700;
     }
 
-    .chat-link {
-      color: var(--text);
-      text-decoration: none;
-      border-bottom: 1px dashed var(--border-hi);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    .chat-link:hover {
-      color: var(--accent);
-      border-bottom-color: var(--text);
-    }
-
     .chat-tag {
       font-size: 10px;
       color: var(--muted);
@@ -1134,194 +433,25 @@
       font-size: 11.5px;
       color: var(--soft);
     }
-
-    .bars {
-      display: grid;
-      grid-template-columns: repeat(24, 1fr);
-      align-items: end;
-      gap: 3px;
-      height: 140px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-    }
-
-    .bar {
-      width: 100%;
-      min-height: 2px;
-      background: var(--border-hi);
-    }
-
-    .bar.peak {
-      background: var(--text);
-    }
-
-    .bar-lbl {
-      font-size: 9.5px;
-      color: var(--muted);
-      margin-top: 4px;
-      height: 12px;
-    }
-
-    .months {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .m-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 5px;
-      text-align: center;
-    }
-
-    .m-box.best {
-      border-color: var(--border-hi);
-    }
-
-    .m-name {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .m-num {
-      margin-top: 2px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
   </style>
 </head>
 <body data-theme="rust">
   <canvas id="bgCanvas"></canvas>
 
-  <div class="crt-shut-overlay" id="crtOverlay" aria-hidden="true">
-    <div class="crt-star">
-      <div class="crt-halo"></div>
-    </div>
-  </div>
-
-  <div class="loader-box-wrap" id="loaderWrap" aria-hidden="true">
-    <div class="loader-box">
-      <div class="loader-title" id="loaderTitle">PROCESSING</div>
-      <div class="loader-sub" id="loaderSub">result.json</div>
-      <div class="loader-bar" id="loaderBar">[....................] 0%</div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="screensModal" aria-hidden="true">
-    <div class="modal-card">
-      <div class="modal-top">
-        <span id="modalTitle">EXPORT SETTINGS</span>
-        <button class="btn" type="button" id="closeModalBtn">[ X ]</button>
-      </div>
-      <div class="screens-grid">
-        <img src="img/photo_2026-12-11_22-32-30.jpg" id="exportScreen1" alt="Chat export settings" />
-        <img src="img/photo_2026-12-11_22-32-39.jpg" id="exportScreen2" alt="Media export settings" />
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="extraInfoModal" aria-hidden="true">
-    <div class="extra-modal-card">
-      <div class="modal-top">
-        <span id="extraModalTitle">ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ</span>
-        <button class="btn" type="button" id="closeExtraModalBtn">[ X ]</button>
-      </div>
-      <div id="extraInfoBody"></div>
-    </div>
-  </div>
-
-  <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
-    <div class="player-top-bar" id="playerDragHandle" title="Drag player">
-      <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
-      <div>
-        <span id="playerIndexLbl">1/5</span>
-        <button class="player-load-btn" type="button" id="playerAddBtn" title="Load audio files">[+]</button>
-        <input type="file" id="playerFileInput" accept="audio/*" multiple style="display:none" />
-      </div>
-    </div>
-
-    <div class="player-meta">
-      <div class="player-track-line" id="playerTrackTitle">Newlove</div>
-      <div class="player-artist-line" id="playerArtist">— Sewerslvt</div>
-    </div>
-
-    <div class="player-seek-wrap">
-      <div class="player-bar-track" id="playerSeekTrack" title="Seek">
-        <div class="player-bar-fill" id="playerSeekFill"></div>
-      </div>
-      <div class="player-times">
-        <span id="playerCurTime">00:00</span>
-        <span id="playerDurTime">00:00</span>
-      </div>
-    </div>
-
-    <div class="player-controls">
-      <button class="p-btn" type="button" id="prevTrackBtn" title="Previous">[|&lt;]</button>
-      <button class="p-btn" type="button" id="playPauseBtn" title="Play / Pause">[▶]</button>
-      <button class="p-btn" type="button" id="nextTrackBtn" title="Next">[&gt;|]</button>
-    </div>
-
-    <div class="player-vol-row">
-      <span id="volLbl">VOL</span>
-      <input class="player-vol-slider" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.22" />
-      <span id="volPct">22%</span>
-    </div>
-  </aside>
-
-  <div class="wrap" id="mainWrap">
+  <div class="wrap">
     <div class="top-panel">
       <div class="top-left">
         <div class="local-mode-label">LOCAL_MODE</div>
-        <div class="theme-menu" aria-label="Theme menu">
+        <div class="theme-menu">
           <button class="theme-btn active" type="button" data-theme-choice="rust">RUST</button>
           <button class="theme-btn" type="button" data-theme-choice="gray">GRAY</button>
         </div>
       </div>
       <div class="top-right">
-        <div class="lang-switch" aria-label="Language switch">
-          <button class="lang-btn active" type="button" data-lang="ru" title="Русский">
-            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-              <rect x="0" y="0" width="15" height="3" fill="#e8e8e8" />
-              <rect x="0" y="3" width="15" height="4" fill="#2c5aa0" />
-              <rect x="0" y="7" width="15" height="3" fill="#c83737" />
-            </svg>
-          </button>
-          <span class="lang-slash">/</span>
-          <button class="lang-btn" type="button" data-lang="en" title="English">
-            <svg class="pixel-flag" viewBox="0 0 15 10" aria-hidden="true">
-              <rect x="0" y="0" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="1" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="2" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="3" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="4" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="5" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="6" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="7" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="8" width="15" height="1" fill="#c83737" />
-              <rect x="0" y="9" width="15" height="1" fill="#e8e8e8" />
-              <rect x="0" y="0" width="7" height="5" fill="#25468a" />
-              <rect x="1" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="3" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="5" y="1" width="1" height="1" fill="#e8e8e8" />
-              <rect x="2" y="2" width="1" height="1" fill="#e8e8e8" />
-              <rect x="4" y="2" width="1" height="1" fill="#e8e8e8" />
-              <rect x="1" y="3" width="1" height="1" fill="#e8e8e8" />
-              <rect x="3" y="3" width="1" height="1" fill="#e8e8e8" />
-              <rect x="5" y="3" width="1" height="1" fill="#e8e8e8" />
-            </svg>
-          </button>
+        <div class="lang-switch">
+          <button class="lang-btn active" type="button" data-lang="ru">RU</button>
+          <span>/</span>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
         </div>
         <a class="tg-handle" href="https://t.me/slashkilled" target="_blank" rel="noopener noreferrer">tg: @slashkilled</a>
       </div>
@@ -1339,9 +469,7 @@
         <div class="sub-tag">//telegram_wrapped</div>
         <p class="desc-small" id="heroDesc"></p>
       </div>
-    </div>
 
-    <div id="homeScreenBody">
       <div class="dropzone" id="dropzone">
         <div class="dz-head">[ DROP_ZONE ]</div>
         <div class="dz-sub" id="dzSub"></div>
@@ -1356,23 +484,17 @@
         <summary id="helpSummary"></summary>
         <ol>
           <li id="step1"></li>
-          <li id="step2">
-            <span id="step2Text"></span>
-            <button class="btn-mini" type="button" id="showScreensBtn"></button>
-          </li>
+          <li id="step2"></li>
           <li id="step3"></li>
         </ol>
         <div class="media-note" id="mediaNote"></div>
       </details>
 
       <p class="privacy-note" id="privacyNote"></p>
-
       <div class="status-line" id="statusLine"></div>
     </div>
 
     <div id="dashboard">
-      <div class="pre-dec-banner" id="preDecBanner"></div>
-
       <div class="controls-bar">
         <div class="controls-left">
           <button class="btn" type="button" id="backBtn"></button>
@@ -1381,77 +503,35 @@
         <button class="btn" type="button" id="pngBtn"></button>
       </div>
 
-      <div id="statsArea">
-        <div class="grid-4">
-          <div class="card">
-            <div class="card-title" id="lblTotalMsgs"></div>
-            <div class="big-val" id="valTotalMsgs">0</div>
-            <div class="sub-val" id="subTotalMsgs">—</div>
-          </div>
-          <div class="card">
-            <div class="card-title" id="lblMedia"></div>
-            <div class="big-val" id="valMedia">0</div>
-            <div class="sub-val" id="subMedia">—</div>
-          </div>
-          <div class="card">
-            <div class="card-title" id="lblPeakHour"></div>
-            <div class="big-val" id="valPeakHour">—</div>
-            <div class="sub-val" id="subPeakHour">—</div>
-          </div>
-          <div class="card">
-            <div class="card-title" id="lblExtraInfoCard"></div>
-            <button class="card-extra-btn" type="button" id="openExtraInfoBtn"></button>
-            <div class="sub-val" id="subExtraInfo"></div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head-row">
-              <div class="card-title" id="lblTopChats"></div>
-              <button class="pixel-eye-btn" type="button" id="toggleChatNamesBtn" title="Toggle chat names">
-                <svg class="pixel-eye-svg" id="pixelEyeIcon" viewBox="0 0 9 6" aria-hidden="true">
-                  <rect x="2" y="0" width="5" height="1" fill="currentColor" />
-                  <rect x="1" y="1" width="1" height="1" fill="currentColor" />
-                  <rect x="7" y="1" width="1" height="1" fill="currentColor" />
-                  <rect x="0" y="2" width="1" height="2" fill="currentColor" />
-                  <rect x="8" y="2" width="1" height="2" fill="currentColor" />
-                  <rect x="1" y="4" width="1" height="1" fill="currentColor" />
-                  <rect x="7" y="4" width="1" height="1" fill="currentColor" />
-                  <rect x="2" y="5" width="5" height="1" fill="currentColor" />
-                  <rect x="3" y="2" width="3" height="2" fill="currentColor" />
-                </svg>
-              </button>
-            </div>
-            <ul class="chat-list" id="topChatsList"></ul>
-          </div>
-
-          <div class="card">
-            <div class="card-head-row">
-              <div class="card-title" id="lblOtherData"></div>
-              <div class="card-actions-right">
-                <button class="user-pick-btn" type="button" id="userPickBtn" title="Select sender">[ ЮЗЕР ]</button>
-              </div>
-            </div>
-
-            <div class="user-picker-popover" id="userPickerPopover">
-              <input class="user-search-input" type="text" id="userSearchInput" placeholder="Поиск юзера / имени..." autocomplete="off" />
-              <div class="user-option-list" id="userOptionList"></div>
-            </div>
-
-            <div class="chips" id="achChips"></div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblTopWords"></div>
-            <div class="chips" id="wordChips"></div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblTopEmojis"></div>
-            <div class="chips" id="emojiChips"></div>
-          </div>
-        </div>
-
+      <div class="grid-3">
         <div class="card">
-          <div class="card-title" id="lblHours"></div>
-          <div class="bars" id="hoursChart"></div>
+          <div class="card-title" id="lblTotalMsgs"></div>
+          <div class="big-val" id="valTotalMsgs">0</div>
+          <div class="sub-val" id="subTotalMsgs">—</div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="lblMedia"></div>
+          <div class="big-val" id="valMedia">0</div>
+          <div class="sub-val" id="subMedia">—</div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="lblPeakHour"></div>
+          <div class="big-val" id="valPeakHour">—</div>
+          <div class="sub-val" id="subPeakHour">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" id="lblTopChats"></div>
+          <ul class="chat-list" id="topChatsList"></ul>
+        </div>
+        <div class="card">
+          <div class="card-title" id="lblTopWords"></div>
+          <div class="chips" id="wordChips"></div>
+
+          <div class="card-title" style="margin-top: 14px;" id="lblTopEmojis"></div>
+          <div class="chips" id="emojiChips"></div>
         </div>
       </div>
     </div>
@@ -1466,30 +546,19 @@
         previewBtn: "[ ПРЕВЬЮ ]",
         helpSummary: "[?] КАК ВЫГРУЗИТЬ result.json ИЗ TELEGRAM DESKTOP",
         step1: "Открой Telegram Desktop -> Настройки -> Продвинутые настройки -> Экспорт данных из Telegram.",
-        step2Text: "Отметь нужные галочки с кружочками, голосовыми сообщениями, личными переписками, закрытыми и публичными чатами и группами.",
-        showScreensBtn: "[ ПОКАЗАТЬ ]",
+        step2: "Отметь нужные галочки с кружочками, голосовыми сообщениями, личными переписками, закрытыми и публичными чатами и группами.",
         step3: "Внизу выбери формат Machine-readable JSON, нажми Экспортировать и загрузи сюда полученный result.json.",
         mediaNote: "Примечание: пункты Photos и Videos можно отметить или снять по своему выбору — от этого зависит время и размер выгрузки.",
-        privacyNote: "Политика конфиденциальности: весь анализ result.json выполняется локально прямо в твоём браузере. Утилита не загружает переписки на серверы и не создана для сбора данных.",
-        modalTitle: "СКРИНШОТЫ НАСТРОЕК ЭКСПОРТА",
-        extraModalTitle: "ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ",
-        openExtraInfoBtn: "[ ДОП. ИНФОРМАЦИЯ ]",
-        subExtraInfo: "Расширенная аналитика периода",
+        privacyNote: "Политика конфиденциальности: весь анализ result.json выполняется локально прямо в твоём браузере.",
         backBtn: "<- НА ГЛАВНУЮ",
         pngBtn: "[ СКАЧАТЬ PNG ]",
         allTime: "ВСЁ ВРЕМЯ",
-        preDecBanner: "В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.",
         lblTotalMsgs: "СООБЩЕНИЙ",
-        lblMedia: "МЕДИА",
+        lblMedia: "ВАШИ МЕДИА",
         lblPeakHour: "ПИКОВЫЙ ЧАС",
-        lblExtraInfoCard: "ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ",
         lblTopChats: "ТОП-8 ЧАТОВ",
-        lblOtherData: "ПРОЧИЕ ДАННЫЕ",
-        userPickDefault: "[ ЮЗЕР ]",
-        userSearchPlaceholder: "Поиск юзера / имени...",
         lblTopWords: "ЧАСТЫЕ СЛОВА",
         lblTopEmojis: "ТОП-10 ЭМОДЗИ",
-        lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
         pmTag: "ЧАТЫ",
         grpTag: "ГРУППЫ",
         msgsWord: "сообщений",
@@ -1498,21 +567,9 @@
         hoursUnit: "ч.",
         noData: "НЕТ ДАННЫХ",
         noEmoji: "НЕТ ЭМОДЗИ",
-        loaderProc: "ОБРАБОТКА result.json",
-        loaderPreview: "ОТКРЫТИЕ ПРЕВЬЮ КАРТОЧЕК",
         badJson: "Ошибка парсинга JSON. Проверь файл result.json.",
         monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
-        monthsShort: ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"],
-        weekdaysShort: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-        secStreak: "Самая длинная серия дней",
-        secRecordDay: "Рекордный день",
-        secQuietPeriod: "Самый «тихий» месяц и день",
-        secLongestMsg: "Самое длинное сообщение",
-        secAverages: "Среднее число сообщений на один активный чат и средний день",
-        secCallsTop: "Звонки · Топ-3 по часам",
-        secTimeOfDay: "Время суток и ритм жизни",
-        secWeekdayPeak: "Пик активности по дням недели",
-        secMonthlyStats: "Стата по месяцам"
+        monthsShort: ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
       },
       en: {
         heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
@@ -1521,30 +578,19 @@
         previewBtn: "[ PREVIEW ]",
         helpSummary: "[?] HOW TO EXPORT result.json FROM TELEGRAM DESKTOP",
         step1: "Open Telegram Desktop -> Settings -> Advanced -> Export Telegram data.",
-        step2Text: "Check the boxes for video messages, voice messages, personal chats, private and public chats and groups as needed.",
-        showScreensBtn: "[ SHOW ]",
+        step2: "Check the boxes for video messages, voice messages, personal chats, private and public chats and groups as needed.",
         step3: "Select Machine-readable JSON at the bottom, click Export, and load the generated result.json here.",
         mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
-        privacyNote: "Privacy notice: all result.json processing runs locally inside your browser. This tool does not upload your messages to external servers and is not built to collect data.",
-        modalTitle: "EXPORT SETTINGS SCREENSHOTS",
-        extraModalTitle: "EXTRA INFORMATION",
-        openExtraInfoBtn: "[ EXTRA INFO ]",
-        subExtraInfo: "Extended period analytics",
+        privacyNote: "Privacy notice: all result.json processing runs locally inside your browser.",
         backBtn: "<- HOME",
         pngBtn: "[ SAVE PNG ]",
         allTime: "ALL_TIME",
-        preDecBanner: "The loaded file contains data prior to December 1. A full annual Wrapped opens starting in December each year.",
         lblTotalMsgs: "MESSAGES",
-        lblMedia: "MEDIA",
+        lblMedia: "YOUR MEDIA",
         lblPeakHour: "PEAK HOUR",
-        lblExtraInfoCard: "EXTRA INFORMATION",
         lblTopChats: "TOP-8 CHATS",
-        lblOtherData: "OTHER DATA",
-        userPickDefault: "[ USER ]",
-        userSearchPlaceholder: "Search user / name...",
         lblTopWords: "TOP WORDS",
         lblTopEmojis: "TOP-10 EMOJI",
-        lblHours: "HOURLY ACTIVITY [00..23]",
         pmTag: "CHATS",
         grpTag: "GROUPS",
         msgsWord: "messages",
@@ -1553,267 +599,21 @@
         hoursUnit: "h",
         noData: "NO DATA",
         noEmoji: "NO EMOJI",
-        loaderProc: "PROCESSING result.json",
-        loaderPreview: "OPENING CARD PREVIEW",
         badJson: "JSON parse error. Check your result.json file.",
         monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-        monthsShort: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
-        weekdaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        secStreak: "Longest streak of active days",
-        secRecordDay: "Record day",
-        secQuietPeriod: "Quiet month and quietest day",
-        secLongestMsg: "Longest message",
-        secAverages: "Average messages per active chat and per day",
-        secCallsTop: "Calls · Top-3 by hours",
-        secTimeOfDay: "Time of day and daily rhythm",
-        secWeekdayPeak: "Peak activity by day of week",
-        secMonthlyStats: "Monthly stats"
-      }
-    };
-
-    const sewerslvtTracks = [
-      { title: "Newlove", artist: "Sewerslvt", src: "audio/Newlove.mp3" },
-      { title: "Hopelessness", artist: "Sewerslvt", src: "audio/Hopelessness.mp3" },
-      { title: "This Fleeting Feeling", artist: "Sewerslvt", src: "audio/This Fleeting Feeling.mp3" },
-      { title: "Slowdeath", artist: "Sewerslvt", src: "audio/Slowdeath.mp3" },
-      { title: "Ruined Snowy Day", artist: "Sewerslvt", src: "audio/Ruined Snowy Day.mp3" }
-    ];
-
-    (function initRetroPlayer() {
-      const playerEl = document.getElementById("ipodPlayer");
-      const dragHandle = document.getElementById("playerDragHandle");
-      const titleBoxEl = document.querySelector(".title-box");
-      const homeScreenEl = document.getElementById("homeScreen");
-      const audio = new Audio();
-      audio.preload = "metadata";
-      audio.volume = 0.22;
-
-      let playlist = [...sewerslvtTracks];
-      let trackIdx = 0;
-
-      const titleEl = document.getElementById("playerTrackTitle");
-      const artistEl = document.getElementById("playerArtist");
-      const indexEl = document.getElementById("playerIndexLbl");
-      const seekTrack = document.getElementById("playerSeekTrack");
-      const seekFill = document.getElementById("playerSeekFill");
-      const curTimeEl = document.getElementById("playerCurTime");
-      const durTimeEl = document.getElementById("playerDurTime");
-      const playPauseBtn = document.getElementById("playPauseBtn");
-      const prevBtn = document.getElementById("prevTrackBtn");
-      const nextBtn = document.getElementById("nextTrackBtn");
-      const volSlider = document.getElementById("volSlider");
-      const volPct = document.getElementById("volPct");
-      const addBtn = document.getElementById("playerAddBtn");
-      const fileInput = document.getElementById("playerFileInput");
-
-      function syncPlayerToTitleBox() {
-        if (!playerEl || playerEl.classList.contains("free-drag")) return;
-        if (window.innerWidth <= 820) {
-          playerEl.style.minHeight = "";
-          playerEl.style.top = "";
-          playerEl.style.setProperty("--player-gap", "10px");
-          playerEl.style.setProperty("--player-meta-pad-y", "8px");
-          return;
-        }
-        const playerTop = 20;
-        playerEl.style.top = `${playerTop}px`;
-        if (titleBoxEl && homeScreenEl && !homeScreenEl.classList.contains("hidden")) {
-          const rect = titleBoxEl.getBoundingClientRect();
-          const targetBottom = Math.max(rect.bottom, playerTop + 260);
-          const desiredHeight = Math.round(targetBottom - playerTop);
-          playerEl.style.minHeight = `${desiredHeight}px`;
-          const extra = Math.max(0, desiredHeight - 260);
-          const gapPx = Math.min(20, 10 + extra * 0.08);
-          const metaPadPx = Math.min(16, 8 + extra * 0.06);
-          playerEl.style.setProperty("--player-gap", `${gapPx.toFixed(1)}px`);
-          playerEl.style.setProperty("--player-meta-pad-y", `${metaPadPx.toFixed(1)}px`);
-        } else {
-          playerEl.style.minHeight = "";
-          playerEl.style.setProperty("--player-gap", "10px");
-          playerEl.style.setProperty("--player-meta-pad-y", "8px");
-        }
-      }
-
-      syncPlayerToTitleBox();
-      window.addEventListener("resize", syncPlayerToTitleBox);
-      if (typeof ResizeObserver !== "undefined" && titleBoxEl) {
-        const ro = new ResizeObserver(syncPlayerToTitleBox);
-        ro.observe(titleBoxEl);
-      }
-
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let originLeft = 0;
-      let originTop = 0;
-
-      dragHandle.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button")) return;
-        const rect = playerEl.getBoundingClientRect();
-        playerEl.classList.add("free-drag");
-        originLeft = rect.left;
-        originTop = rect.top;
-        playerEl.style.transform = `translate3d(${originLeft}px, ${originTop}px, 0)`;
-        startX = e.clientX;
-        startY = e.clientY;
-        dragging = true;
-        dragHandle.setPointerCapture(e.pointerId);
-      });
-
-      dragHandle.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const maxX = Math.max(0, window.innerWidth - playerEl.offsetWidth);
-        const maxY = Math.max(0, window.innerHeight - playerEl.offsetHeight);
-        const nextX = Math.max(0, Math.min(maxX, originLeft + dx));
-        const nextY = Math.max(0, Math.min(maxY, originTop + dy));
-        playerEl.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)`;
-      });
-
-      function stopDragging(e) {
-        if (!dragging) return;
-        dragging = false;
-        if (e && dragHandle.hasPointerCapture && dragHandle.hasPointerCapture(e.pointerId)) {
-          dragHandle.releasePointerCapture(e.pointerId);
-        }
-      }
-
-      dragHandle.addEventListener("pointerup", stopDragging);
-      dragHandle.addEventListener("pointercancel", stopDragging);
-
-      function fmtSec(sec) {
-        if (!Number.isFinite(sec) || sec < 0) return "00:00";
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
-        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      }
-
-      function syncUi() {
-        const item = playlist[trackIdx] || { title: "—", artist: "Sewerslvt" };
-        titleEl.textContent = item.title;
-        artistEl.textContent = `— ${item.artist}`;
-        indexEl.textContent = `${trackIdx + 1}/${playlist.length}`;
-        playPauseBtn.textContent = audio.paused ? "[▶]" : "[||]";
-      }
-
-      function loadTrack(idx, autoPlay = false) {
-        if (!playlist.length) return;
-        trackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
-        const item = playlist[trackIdx];
-        audio.src = item.src;
-        seekFill.style.width = "0%";
-        curTimeEl.textContent = "00:00";
-        durTimeEl.textContent = "00:00";
-        syncUi();
-        if (autoPlay) {
-          audio.play().then(syncUi).catch(() => syncUi());
-        }
-      }
-
-      playPauseBtn.addEventListener("click", () => {
-        if (!audio.src && playlist.length) {
-          audio.src = playlist[trackIdx].src;
-        }
-        if (audio.paused) {
-          audio.play().then(syncUi).catch(() => syncUi());
-        } else {
-          audio.pause();
-          syncUi();
-        }
-      });
-
-      prevBtn.addEventListener("click", () => {
-        loadTrack(trackIdx - 1, !audio.paused);
-      });
-
-      nextBtn.addEventListener("click", () => {
-        loadTrack(trackIdx + 1, !audio.paused);
-      });
-
-      seekTrack.addEventListener("click", (e) => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        const rect = seekTrack.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        audio.currentTime = ratio * audio.duration;
-      });
-
-      volSlider.addEventListener("input", () => {
-        const v = Number(volSlider.value);
-        audio.volume = v;
-        volPct.textContent = `${Math.round(v * 100)}%`;
-      });
-
-      addBtn.addEventListener("click", () => fileInput.click());
-
-      fileInput.addEventListener("change", () => {
-        const files = [...(fileInput.files || [])];
-        if (!files.length) return;
-        const loaded = files.map((f) => ({
-          title: f.name.replace(/\.[^.]+$/, ""),
-          artist: "Sewerslvt",
-          src: URL.createObjectURL(f)
-        }));
-        playlist = loaded;
-        loadTrack(0, true);
-      });
-
-      audio.addEventListener("loadedmetadata", () => {
-        durTimeEl.textContent = fmtSec(audio.duration);
-      });
-
-      audio.addEventListener("timeupdate", () => {
-        curTimeEl.textContent = fmtSec(audio.currentTime);
-        if (Number.isFinite(audio.duration) && audio.duration > 0) {
-          seekFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
-        }
-      });
-
-      audio.addEventListener("ended", () => {
-        loadTrack(trackIdx + 1, true);
-      });
-
-      audio.addEventListener("play", syncUi);
-      audio.addEventListener("pause", syncUi);
-
-      loadTrack(0, false);
-    })();
-
-    const themePalette = {
-      rust: {
-        dash: "152, 114, 62",
-        art: "198, 152, 88",
-        warmRgb: [158, 118, 66],
-        softWhiteRgb: [215, 200, 178],
-        darkRgb: [22, 16, 10]
-      },
-      gray: {
-        dash: "104, 110, 122",
-        art: "150, 158, 172",
-        warmRgb: [122, 128, 140],
-        softWhiteRgb: [195, 200, 210],
-        darkRgb: [14, 16, 20]
+        monthsShort: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
       }
     };
 
     let currentLang = "ru";
     let currentTheme = "rust";
-    let isCrtAnimating = false;
-    let isYearSnapping = false;
     let parsedData = null;
     let availableYears = [];
-    let selectedYear = 2026;
+    let selectedYear = "all";
     let currentStats = null;
-    let isPreviewMode = false;
-    let hideChatNames = false;
-    let manualUserOverride = null;
-    let candidateUsers = [];
 
-    const crtOverlay = document.getElementById("crtOverlay");
     const homeScreen = document.getElementById("homeScreen");
-    const homeScreenBody = document.getElementById("homeScreenBody");
     const dashboard = document.getElementById("dashboard");
-    const statsArea = document.getElementById("statsArea");
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const pickBtn = document.getElementById("pickBtn");
@@ -1822,513 +622,49 @@
     const pngBtn = document.getElementById("pngBtn");
     const statusLine = document.getElementById("statusLine");
     const yearTabs = document.getElementById("yearTabs");
-    const preDecBanner = document.getElementById("preDecBanner");
-    const loaderWrap = document.getElementById("loaderWrap");
-    const loaderTitle = document.getElementById("loaderTitle");
-    const loaderSub = document.getElementById("loaderSub");
-    const loaderBar = document.getElementById("loaderBar");
-    const screensModal = document.getElementById("screensModal");
-    const showScreensBtn = document.getElementById("showScreensBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const extraInfoModal = document.getElementById("extraInfoModal");
-    const openExtraInfoBtn = document.getElementById("openExtraInfoBtn");
-    const closeExtraModalBtn = document.getElementById("closeExtraModalBtn");
-    const extraInfoBody = document.getElementById("extraInfoBody");
-    const toggleChatNamesBtn = document.getElementById("toggleChatNamesBtn");
-    const pixelEyeIcon = document.getElementById("pixelEyeIcon");
-    const userPickBtn = document.getElementById("userPickBtn");
-    const userPickerPopover = document.getElementById("userPickerPopover");
-    const userSearchInput = document.getElementById("userSearchInput");
-    const userOptionList = document.getElementById("userOptionList");
 
-    function updatePixelEyeSvg() {
-      if (hideChatNames) {
-        pixelEyeIcon.innerHTML = `
-          <rect x="0" y="2" width="1" height="2" fill="currentColor" />
-          <rect x="1" y="4" width="2" height="1" fill="currentColor" />
-          <rect x="3" y="5" width="3" height="1" fill="currentColor" />
-          <rect x="6" y="4" width="2" height="1" fill="currentColor" />
-          <rect x="8" y="2" width="1" height="2" fill="currentColor" />
-          <rect x="2" y="1" width="1" height="1" fill="currentColor" />
-          <rect x="4" y="1" width="1" height="1" fill="currentColor" />
-          <rect x="6" y="1" width="1" height="1" fill="currentColor" />
-        `;
-      } else {
-        pixelEyeIcon.innerHTML = `
-          <rect x="2" y="0" width="5" height="1" fill="currentColor" />
-          <rect x="1" y="1" width="1" height="1" fill="currentColor" />
-          <rect x="7" y="1" width="1" height="1" fill="currentColor" />
-          <rect x="0" y="2" width="1" height="2" fill="currentColor" />
-          <rect x="8" y="2" width="1" height="2" fill="currentColor" />
-          <rect x="1" y="4" width="1" height="1" fill="currentColor" />
-          <rect x="7" y="4" width="1" height="1" fill="currentColor" />
-          <rect x="2" y="5" width="5" height="1" fill="currentColor" />
-          <rect x="3" y="2" width="3" height="2" fill="currentColor" />
-        `;
-      }
-      toggleChatNamesBtn.classList.toggle("hidden-names", hideChatNames);
-    }
-
-    toggleChatNamesBtn.addEventListener("click", () => {
-      hideChatNames = !hideChatNames;
-      updatePixelEyeSvg();
-      if (currentStats) {
-        renderStats(currentStats);
-      } else if (isPreviewMode) {
-        renderEmptyPreview();
-      }
-    });
-
-    userPickBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!parsedData) return;
-      const willOpen = !userPickerPopover.classList.contains("open");
-      userPickerPopover.classList.toggle("open", willOpen);
-      if (willOpen) {
-        userSearchInput.value = "";
-        renderUserOptions("");
-        setTimeout(() => userSearchInput.focus(), 0);
-      }
-    });
-
-    userSearchInput.addEventListener("input", () => {
-      renderUserOptions(userSearchInput.value.trim().toLowerCase());
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!userPickerPopover.contains(e.target) && e.target !== userPickBtn) {
-        userPickerPopover.classList.remove("open");
-      }
-    });
-
-    function renderUserOptions(query) {
-      const filtered = candidateUsers.filter((u) => {
-        if (!query) return true;
-        return u.label.toLowerCase().includes(query) || u.key.toLowerCase().includes(query);
-      }).slice(0, 40);
-
-      if (!filtered.length) {
-        userOptionList.innerHTML = `<div class="chip">${escapeHtml(i18n[currentLang].noData)}</div>`;
-        return;
-      }
-
-      userOptionList.innerHTML = filtered.map((u) => {
-        const isSel = currentStats && currentStats.activeIdentityKey === u.key;
-        return `
-          <button type="button" class="user-option-btn ${isSel ? "selected" : ""}" data-user-key="${escapeHtml(u.key)}">
-            <span>${escapeHtml(u.label)}</span>
-            <span>${u.msgs}</span>
-          </button>
-        `;
-      }).join("");
-
-      userOptionList.querySelectorAll(".user-option-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const chosenKey = btn.dataset.userKey;
-          const found = candidateUsers.find((x) => x.key === chosenKey);
-          if (found) {
-            manualUserOverride = found;
-            userPickerPopover.classList.remove("open");
-            currentStats = analyzeExport(parsedData, selectedYear);
-            renderStats(currentStats);
-            renderExtraInfoModal();
-          }
-        });
-      });
-    }
-
-    const nonRepeatingPatternPool = [
-      [
-        "              /           ",
-        "             /  /\\        ",
-        "         /\\ /  /  \\   /\\  ",
-        "     <--/  /  /    \\-/  \\ ",
-        "       /  /  / /\\   \\/  / ",
-        "   /\\ /  /  / /  \\  /  /  ",
-        "  /  /  /  / /    \\/  /   ",
-        "  \\ /  /  / / /\\  /  /    ",
-        "   /  /  / / /  \\/  /     ",
-        "  /  /  / / /   /  /      ",
-        "  `-'  / / /   /  /       ",
-        "      / / /   /  /        ",
-        "     / / /   /  /         ",
-        "      / /   /  /          ",
-        "       /   /  /           ",
-        "          /  /            ",
-        "            /             "
-      ],
-      [
-        "           /\\   /         ",
-        "          /  \\ /  /\\      ",
-        "      /\\ / /\\ \\/ /  \\     ",
-        "  <--/  / /  \\  / /\\ \\--> ",
-        "    /  / / /\\ \\/ /  \\ \\   ",
-        "   /  / / /  \\  / /\\ \\ \\  ",
-        "  /  / / / /\\ \\/ /  \\ \\ \\ ",
-        "  `-' / / /  \\/ / /\\ \\ `-'",
-        "     / / / /\\  / /  \\ \\   ",
-        "    / / / /  \\/ / /\\ \\ \\  ",
-        "   / / / /   / / /  \\ \\   ",
-        "  / / / /   / / /    \\ \\  ",
-        "   / / /   / / /      \\   ",
-        "    / /   / / /           ",
-        "     /   / / /            ",
-        "        / / /             ",
-        "         / /              "
-      ],
-      [
-        "            |             ",
-        "           /|\\   /|       ",
-        "       /\\ / | \\-/ | /\\    ",
-        "   <--/  /  |  \\/ |/  \\-->",
-        "     /  /   |  /| |   /   ",
-        "    /  /  .-+-. / |  /    ",
-        "   /  /  / / \\ /  | / /   ",
-        "  /  /  / /   /   |/ /    ",
-        "  `-'  / /   /\\   | /     ",
-        "      / /   /  \\  |/      ",
-        "     / /   / /\\ \\ /       ",
-        "    / /   / /  \\ /        ",
-        "   / /   / /    /         ",
-        "  / /   / /    /|         ",
-        "   /   / /      |         ",
-        "      / /       v         ",
-        "       /                  "
-      ],
-      [
-        "         .-^-.   .-^-.    ",
-        "        /  |  \\ /  |  \\   ",
-        "   <---<   +---X---+   >-->",
-        "        \\  |  / \\  |  /   ",
-        "         '-v-'   '-v-'    ",
-        "          /|\\     /|\\     ",
-        "         / | \\   / | \\    ",
-        "        /  |  \\ /  |  \\   ",
-        "       /  /+\\  X  /+\\  \\  ",
-        "          | |  |  | |     ",
-        "         /  |  |  |  \\    ",
-        "        v   |  v  |   v   ",
-        "            /     \\       ",
-        "           /       \\      ",
-        "          /         \\     ",
-        "         v           v    "
-      ],
-      [
-        "       \\     |     /      ",
-        "        \\   /|\\   /       ",
-        "      ---\\-/ | \\-/---     ",
-        "        /  \\ | /  \\       ",
-        "       /    \\|/    \\      ",
-        "      <---<  *  >--->     ",
-        "       \\    /|\\    /      ",
-        "        \\  / | \\  /       ",
-        "      ---/-- | --\\---     ",
-        "        /   \\|/   \\       ",
-        "       /  /\\ | /\\  \\      ",
-        "      /  /  \\|/  \\  \\     ",
-        "     v  /    |    \\  v    ",
-        "       /     v     \\      ",
-        "      /             \\     ",
-        "     v               v    "
-      ],
-      [
-        "          /\\   /\\         ",
-        "         /  \\ /  \\        ",
-        "    <---<    X    >--->   ",
-        "         \\  / \\  /        ",
-        "          \\/   \\/         ",
-        "         /|     |\\        ",
-        "        / |\\   /| \\       ",
-        "       /  | \\-/ |  \\      ",
-        "      /  /+\\ | /+\\  \\     ",
-        "     /  / |  X  | \\  \\    ",
-        "    <--<  | / \\ |  >-->   ",
-        "        \\ |/   \\| /       ",
-        "         \\|     |/        ",
-        "         /       \\        ",
-        "        /         \\       ",
-        "       v           v      "
-      ]
-    ];
-
-    const usedPatternIndices = new Set();
-
-    function pickNeverRepeatingPattern() {
-      if (usedPatternIndices.size >= nonRepeatingPatternPool.length) {
-        usedPatternIndices.clear();
-      }
-      const candidates = [];
-      for (let i = 0; i < nonRepeatingPatternPool.length; i++) {
-        if (!usedPatternIndices.has(i)) candidates.push(i);
-      }
-      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
-      usedPatternIndices.add(chosenIdx);
-      return nonRepeatingPatternPool[chosenIdx];
-    }
-
-    (function initWallpaperEngine() {
+    (function initBg() {
       const canvas = document.getElementById("bgCanvas");
       const ctx = canvas.getContext("2d");
-
-      const noiseCanvas = document.createElement("canvas");
-      const noiseCtx = noiseCanvas.getContext("2d");
-
-      const pixelScale = 2;
-      let width = 0;
-      let height = 0;
-      let nw = 0;
-      let nh = 0;
-      let imgData = null;
-      let upwardBands = [];
-      let floaters = [];
-
-      function buildUpwardBands() {
-        const bandH = 16;
-        const count = Math.ceil(height / bandH) + 4;
-        upwardBands = Array.from({ length: count }, (_, idx) => ({
-          y: idx * bandH,
-          h: bandH,
-          dark: idx % 2 === 0
-        }));
-      }
-
-      function randomFloater(spawnEdge = true, existingList = floaters) {
-        const lines = pickNeverRepeatingPattern();
-        const boxW = 235;
-        const boxH = lines.length * 13;
-
-        for (let attempt = 0; attempt < 24; attempt++) {
-          let x = Math.random() * Math.max(100, width - boxW);
-          let y = Math.random() * Math.max(100, height - boxH);
-          if (spawnEdge) {
-            const side = Math.floor(Math.random() * 4);
-            if (side === 0) { x = -boxW - 30; y = Math.random() * height; }
-            else if (side === 1) { x = width + 30; y = Math.random() * height; }
-            else if (side === 2) { x = Math.random() * width; y = -boxH - 30; }
-            else { x = Math.random() * width; y = height + 30; }
-          }
-
-          const cx = x + boxW * 0.5;
-          const cy = y + boxH * 0.5;
-          const collides = existingList.some((other) => {
-            if (!other) return false;
-            const ocx = other.x + other.w * 0.5;
-            const ocy = other.y + other.h * 0.5;
-            return Math.hypot(cx - ocx, cy - ocy) < 310;
-          });
-
-          if (!collides || attempt === 23) {
-            const targetX = (Math.random() * 0.7 + 0.15) * width;
-            const targetY = (Math.random() * 0.7 + 0.15) * height;
-            const angle = Math.atan2(targetY - cy, targetX - cx);
-            const speed = 0.14 + Math.random() * 0.09;
-            return {
-              lines,
-              w: boxW,
-              h: boxH,
-              x,
-              y,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              alpha: 0.18 + Math.random() * 0.07,
-              size: 11
-            };
-          }
-        }
-      }
-
-      function renderSubtleFilmGrain(pal) {
-        if (!imgData) return;
-        const data = imgData.data;
-        const [wr, wg, wb] = pal.warmRgb;
-        const [sr, sg, sb] = pal.softWhiteRgb;
-        const [dr, dg, db] = pal.darkRgb;
-
-        for (let i = 0; i < data.length; i += 4) {
-          const r = Math.random();
-          if (r < 0.015) {
-            data[i] = sr;
-            data[i + 1] = sg;
-            data[i + 2] = sb;
-            data[i + 3] = Math.floor(8 + Math.random() * 12);
-          } else if (r < 0.14) {
-            data[i] = wr;
-            data[i + 1] = wg;
-            data[i + 2] = wb;
-            data[i + 3] = Math.floor(7 + Math.random() * 14);
-          } else if (r < 0.28) {
-            data[i] = dr;
-            data[i + 1] = dg;
-            data[i + 2] = db;
-            data[i + 3] = Math.floor(10 + Math.random() * 16);
-          } else {
-            data[i + 3] = 0;
-          }
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-      }
-
-      function drawGrainLayer() {
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(noiseCanvas, 0, 0, nw, nh, 0, 0, width, height);
-        ctx.restore();
-      }
+      let w = 0, h = 0;
 
       function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        nw = Math.max(1, Math.ceil(width / pixelScale));
-        nh = Math.max(1, Math.ceil(height / pixelScale));
-        noiseCanvas.width = nw;
-        noiseCanvas.height = nh;
-        imgData = noiseCtx.createImageData(nw, nh);
-        renderSubtleFilmGrain(themePalette[currentTheme] || themePalette.rust);
-        buildUpwardBands();
-        if (!floaters.length) {
-          const initial = [];
-          for (let i = 0; i < 3; i++) {
-            initial.push(randomFloater(false, initial));
-          }
-          floaters = initial;
-        }
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
       }
-
       resize();
       window.addEventListener("resize", resize);
 
-      let frameCounter = 0;
       function draw() {
-        frameCounter++;
-        ctx.clearRect(0, 0, width, height);
-        const pal = themePalette[currentTheme] || themePalette.rust;
-
-        if (frameCounter % 6 === 0) {
-          renderSubtleFilmGrain(pal);
-        }
-        drawGrainLayer();
-
-        ctx.font = 'bold 13px Consolas, monospace';
+        ctx.clearRect(0, 0, w, h);
+        const isRust = currentTheme === "rust";
+        ctx.font = "bold 13px Consolas, monospace";
         ctx.textBaseline = "top";
-        ctx.fillStyle = `rgba(${pal.dash}, 0.24)`;
-        const stepX = 16;
-        const stepY = 10;
-        for (let y = 0; y < height + stepY; y += stepY) {
-          for (let x = 0; x < width + stepX; x += stepX) {
+        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
+        for (let y = 0; y < h; y += 10) {
+          for (let x = 0; x < w; x += 16) {
             ctx.fillText("-", x, y);
           }
         }
-
-        for (let i = 0; i < floaters.length; i++) {
-          const f = floaters[i];
-          f.x += f.vx;
-          f.y += f.vy;
-
-          for (let j = 0; j < floaters.length; j++) {
-            if (i === j) continue;
-            const other = floaters[j];
-            const dx = (f.x + f.w * 0.5) - (other.x + other.w * 0.5);
-            const dy = (f.y + f.h * 0.5) - (other.y + other.h * 0.5);
-            const dist = Math.hypot(dx, dy) || 1;
-            const minDist = 295;
-            if (dist < minDist) {
-              const push = ((minDist - dist) / minDist) * 0.012;
-              f.vx += (dx / dist) * push;
-              f.vy += (dy / dist) * push;
-            }
-          }
-
-          if (f.x < -f.w - 70 || f.x > width + 70 || f.y < -f.h - 70 || f.y > height + 70) {
-            floaters[i] = randomFloater(true, floaters);
-            continue;
-          }
-
-          ctx.font = `${f.size}px Consolas, monospace`;
-          ctx.fillStyle = `rgba(${pal.art}, ${f.alpha.toFixed(3)})`;
-          f.lines.forEach((line, rowIdx) => {
-            ctx.fillText(line, f.x, f.y + rowIdx * (f.size + 2));
-          });
-        }
-
-        const upwardSpeed = 0.14;
-        const bandH = 16;
-        const totalBandSpan = upwardBands.length * bandH;
-        for (const band of upwardBands) {
-          band.y -= upwardSpeed;
-          if (band.y < -band.h) {
-            band.y += totalBandSpan;
-          }
-          if (band.dark) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
-            ctx.fillRect(0, band.y, width, band.h);
-          }
-        }
-
         requestAnimationFrame(draw);
       }
-
       requestAnimationFrame(draw);
     })();
 
-    function runTvTransition(midCallback, holdMs = 75) {
-      if (isCrtAnimating) {
-        midCallback();
-        return;
-      }
-      isCrtAnimating = true;
-      crtOverlay.classList.remove("opening", "closing");
-      void crtOverlay.offsetWidth;
-      crtOverlay.classList.add("closing");
-
-      setTimeout(() => {
-        midCallback();
-        setTimeout(() => {
-          crtOverlay.classList.remove("closing");
-          void crtOverlay.offsetWidth;
-          crtOverlay.classList.add("opening");
-          setTimeout(() => {
-            crtOverlay.classList.remove("opening");
-            isCrtAnimating = false;
-          }, 460);
-        }, holdMs);
-      }, 440);
-    }
-
-    function runYearSnapTransition(updateCallback) {
-      if (isYearSnapping) {
-        updateCallback();
-        return;
-      }
-      isYearSnapping = true;
-      statsArea.classList.add("snap-out");
-
-      setTimeout(() => {
-        updateCallback();
-        statsArea.classList.remove("snap-out");
-        statsArea.classList.add("snap-in-prep");
-        void statsArea.offsetWidth;
-        statsArea.classList.remove("snap-in-prep");
-        setTimeout(() => {
-          isYearSnapping = false;
-        }, 150);
-      }, 135);
-    }
-
-    function applyTheme(themeName) {
-      currentTheme = themeName;
-      document.body.setAttribute("data-theme", themeName);
-      document.querySelectorAll(".theme-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.themeChoice === themeName);
-      });
-    }
-
     document.querySelectorAll(".theme-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const chosen = btn.dataset.themeChoice;
-        if (chosen === currentTheme) return;
-        runTvTransition(() => {
-          applyTheme(chosen);
-        }, 120);
+        currentTheme = btn.dataset.themeChoice;
+        document.body.setAttribute("data-theme", currentTheme);
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.themeChoice === currentTheme);
+        });
+      });
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLang = btn.dataset.lang;
+        applyTranslations();
       });
     });
 
@@ -2341,92 +677,29 @@
       previewBtn.textContent = t.previewBtn;
       document.getElementById("helpSummary").textContent = t.helpSummary;
       document.getElementById("step1").textContent = t.step1;
-      document.getElementById("step2Text").textContent = t.step2Text;
-      showScreensBtn.textContent = t.showScreensBtn;
+      document.getElementById("step2").textContent = t.step2;
       document.getElementById("step3").textContent = t.step3;
       document.getElementById("mediaNote").textContent = t.mediaNote;
       document.getElementById("privacyNote").textContent = t.privacyNote;
-      document.getElementById("modalTitle").textContent = t.modalTitle;
-      document.getElementById("extraModalTitle").textContent = t.extraModalTitle;
-      openExtraInfoBtn.textContent = t.openExtraInfoBtn;
-      document.getElementById("subExtraInfo").textContent = t.subExtraInfo;
       backBtn.textContent = t.backBtn;
       pngBtn.textContent = t.pngBtn;
-      preDecBanner.textContent = t.preDecBanner;
-
       document.getElementById("lblTotalMsgs").textContent = t.lblTotalMsgs;
       document.getElementById("lblMedia").textContent = t.lblMedia;
       document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
-      document.getElementById("lblExtraInfoCard").textContent = t.lblExtraInfoCard;
       document.getElementById("lblTopChats").textContent = t.lblTopChats;
-      document.getElementById("lblOtherData").textContent = t.lblOtherData;
-      userSearchInput.placeholder = t.userSearchPlaceholder;
       document.getElementById("lblTopWords").textContent = t.lblTopWords;
       document.getElementById("lblTopEmojis").textContent = t.lblTopEmojis;
-      document.getElementById("lblHours").textContent = t.lblHours;
 
       document.querySelectorAll(".lang-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.lang === currentLang);
       });
 
-      if (isPreviewMode) {
-        renderEmptyPreview();
-      } else if (parsedData) {
+      if (parsedData) {
         renderYearTabs();
         currentStats = analyzeExport(parsedData, selectedYear);
         renderStats(currentStats);
-      } else {
-        userPickBtn.textContent = t.userPickDefault;
       }
-      renderExtraInfoModal();
-      window.dispatchEvent(new Event("resize"));
     }
-
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextLang = btn.dataset.lang;
-        if (nextLang === currentLang) return;
-        runTvTransition(() => {
-          currentLang = nextLang;
-          applyTranslations();
-        }, 160);
-      });
-    });
-
-    showScreensBtn.addEventListener("click", () => {
-      screensModal.classList.add("open");
-      screensModal.setAttribute("aria-hidden", "false");
-    });
-
-    closeModalBtn.addEventListener("click", () => {
-      screensModal.classList.remove("open");
-      screensModal.setAttribute("aria-hidden", "true");
-    });
-
-    screensModal.addEventListener("click", (e) => {
-      if (e.target === screensModal) {
-        screensModal.classList.remove("open");
-        screensModal.setAttribute("aria-hidden", "true");
-      }
-    });
-
-    openExtraInfoBtn.addEventListener("click", () => {
-      renderExtraInfoModal();
-      extraInfoModal.classList.add("open");
-      extraInfoModal.setAttribute("aria-hidden", "false");
-    });
-
-    closeExtraModalBtn.addEventListener("click", () => {
-      extraInfoModal.classList.remove("open");
-      extraInfoModal.setAttribute("aria-hidden", "true");
-    });
-
-    extraInfoModal.addEventListener("click", (e) => {
-      if (e.target === extraInfoModal) {
-        extraInfoModal.classList.remove("open");
-        extraInfoModal.setAttribute("aria-hidden", "true");
-      }
-    });
 
     pickBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2435,8 +708,8 @@
 
     dropzone.addEventListener("click", () => fileInput.click());
 
-    ["dragenter", "dragover"].forEach((evName) => {
-      window.addEventListener(evName, (e) => {
+    ["dragenter", "dragover"].forEach((ev) => {
+      window.addEventListener(ev, (e) => {
         e.preventDefault();
         if (dropzone.contains(e.target) || e.target === dropzone) {
           dropzone.classList.add("dragover");
@@ -2453,93 +726,66 @@
     window.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
-      const files = e.dataTransfer?.files;
-      if (files && files.length > 0) {
-        handleFile(files[0]);
+      if (e.dataTransfer?.files?.length) {
+        handleFile(e.dataTransfer.files[0]);
       }
     });
 
     fileInput.addEventListener("change", () => {
-      if (fileInput.files && fileInput.files.length > 0) {
+      if (fileInput.files?.length) {
         handleFile(fileInput.files[0]);
       }
     });
 
     previewBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const t = i18n[currentLang];
-      playProgress(t.loaderPreview, "PREVIEW_LAYOUT", 1400, () => {
-        runTvTransition(() => {
-          isPreviewMode = true;
-          parsedData = null;
-          manualUserOverride = null;
-          candidateUsers = [];
-          userPickerPopover.classList.remove("open");
-          yearTabs.innerHTML = "";
-          preDecBanner.classList.remove("show");
-          homeScreen.classList.add("hidden");
-          homeScreenBody.style.display = "none";
-          dashboard.classList.add("visible");
-          renderEmptyPreview();
-          renderExtraInfoModal();
-          window.dispatchEvent(new Event("resize"));
-        }, 80);
-      });
+      currentStats = {
+        targetYear: "all",
+        activeIdentityLabel: "PREVIEW",
+        totalMsgs: 12450,
+        activeDays: 240,
+        peakHour: 1,
+        peakHourCount: 980,
+        totalMediaDurationSec: 5400,
+        voiceCount: 42,
+        videoMsgCount: 118,
+        videoFileCount: 19,
+        photoCount: 64,
+        stickerCount: 89,
+        topCallPartners: [],
+        topChats: [
+          ["Chat #1", { count: 4120, type: i18n[currentLang].pmTag }],
+          ["Chat #2", { count: 2890, type: i18n[currentLang].grpTag }],
+          ["Chat #3", { count: 1540, type: i18n[currentLang].pmTag }]
+        ],
+        topWords: [["норм", 120], ["понял", 95], ["круто", 74]],
+        topEmojis: [["💀", 210], ["😂", 165], ["🔥", 120]],
+        months: Array(12).fill(500)
+      };
+      yearTabs.innerHTML = "";
+      renderStats(currentStats);
+      homeScreen.classList.add("hidden");
+      dashboard.classList.add("visible");
     });
 
     backBtn.addEventListener("click", () => {
-      runTvTransition(() => {
-        userPickerPopover.classList.remove("open");
-        dashboard.classList.remove("visible");
-        homeScreen.classList.remove("hidden");
-        homeScreenBody.style.display = "";
-        statusLine.textContent = "";
-        window.dispatchEvent(new Event("resize"));
-      }, 80);
+      dashboard.classList.remove("visible");
+      homeScreen.classList.remove("hidden");
+      statusLine.textContent = "";
     });
 
     pngBtn.addEventListener("click", () => {
       if (currentStats) exportPng(currentStats);
     });
 
-    function playProgress(title, sub, durationMs, done) {
-      loaderTitle.textContent = title;
-      loaderSub.textContent = sub;
-      loaderWrap.classList.add("active");
-      const total = 24;
-      const start = performance.now();
-
-      const iv = setInterval(() => {
-        const p = Math.min(1, (performance.now() - start) / Math.max(400, durationMs - 200));
-        const n = Math.round(p * total);
-        loaderBar.textContent = `[${"#".repeat(n)}${".".repeat(total - n)}] ${Math.round(p * 100)}%`;
-        if (p >= 1) clearInterval(iv);
-      }, 60);
-
-      setTimeout(() => {
-        clearInterval(iv);
-        loaderBar.textContent = `[${"#".repeat(total)}] 100%`;
-        loaderWrap.classList.remove("active");
-        done();
-      }, durationMs);
-    }
-
     function handleFile(file) {
       const t = i18n[currentLang];
-      statusLine.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const json = JSON.parse(reader.result);
-          playProgress(t.loaderProc, file.name, 2000, () => {
-            runTvTransition(() => {
-              isPreviewMode = false;
-              manualUserOverride = null;
-              initData(json, file.name);
-            }, 80);
-          });
-        } catch (err) {
-          console.error(err);
+          initData(json, file.name);
+        } catch {
           statusLine.textContent = t.badJson;
         }
       };
@@ -2567,56 +813,9 @@
       return "";
     }
 
-    function isSavedMessagesChat(chat, name) {
-      const lowerName = String(name || "").trim().toLowerCase();
-      const rawType = String(chat?.type || "").toLowerCase();
-      if (rawType.includes("saved")) return true;
-      if (lowerName === "избранное" || lowerName === "saved messages") return true;
-      return false;
-    }
-
-    function extractChatUsername(chat, name) {
-      const candidates = [
-        chat?.username,
-        chat?.user_name,
-        chat?.handle,
-        name
-      ];
-      for (const c of candidates) {
-        if (!c || typeof c !== "string") continue;
-        const m = c.match(/@([A-Za-z0-9_]{3,})/);
-        if (m && m[1]) return m[1];
-      }
-      return "";
-    }
-
-    function computeLongestStreak(dayKeys) {
-      if (!dayKeys.length) return { days: 0, start: null, end: null };
-      const sorted = [...new Set(dayKeys)].sort();
-      let bestLen = 1;
-      let bestStart = sorted[0];
-      let bestEnd = sorted[0];
-
-      let curLen = 1;
-      let curStart = sorted[0];
-
-      for (let i = 1; i < sorted.length; i++) {
-        const prevDate = new Date(`${sorted[i - 1]}T00:00:00Z`);
-        const curDate = new Date(`${sorted[i]}T00:00:00Z`);
-        const diffDays = Math.round((curDate - prevDate) / 86400000);
-        if (diffDays === 1) {
-          curLen++;
-          if (curLen > bestLen) {
-            bestLen = curLen;
-            bestStart = curStart;
-            bestEnd = sorted[i];
-          }
-        } else {
-          curLen = 1;
-          curStart = sorted[i];
-        }
-      }
-      return { days: bestLen, start: bestStart, end: bestEnd };
+    function normalizeUserId(raw) {
+      if (raw == null) return "";
+      return String(raw).trim().replace(/^user/i, "");
     }
 
     function initData(json, fileName) {
@@ -2633,217 +832,86 @@
       }
 
       availableYears = [...years].sort((a, b) => b - a);
-      if (availableYears.includes(2026)) selectedYear = 2026;
-      else if (availableYears.length) selectedYear = availableYears[0];
-      else selectedYear = "all";
+      selectedYear = availableYears.includes(2026) ? 2026 : (availableYears[0] || "all");
 
       renderYearTabs();
       currentStats = analyzeExport(parsedData, selectedYear);
       renderStats(currentStats);
-      renderExtraInfoModal();
-      updateDecBanner(currentStats);
 
       homeScreen.classList.add("hidden");
-      homeScreenBody.style.display = "none";
       dashboard.classList.add("visible");
       statusLine.textContent = `OK: ${fileName}`;
-      window.dispatchEvent(new Event("resize"));
-    }
-
-    function updateDecBanner(s) {
-      const dec1 = new Date(new Date().getFullYear(), 11, 1);
-      if (s.earliestDate && s.earliestDate < dec1 && new Date() < dec1) {
-        preDecBanner.classList.add("show");
-      } else {
-        preDecBanner.classList.remove("show");
-      }
     }
 
     function renderYearTabs() {
       const t = i18n[currentLang];
       yearTabs.innerHTML = "";
-      const orderedTabs = ["all", ...availableYears];
-      orderedTabs.forEach((yr) => {
+      ["all", ...availableYears].forEach((yr) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "year-btn" + (yr === selectedYear ? " active" : "");
         b.textContent = yr === "all" ? t.allTime : String(yr);
         b.addEventListener("click", () => {
-          if (yr === selectedYear) return;
-          runYearSnapTransition(() => {
-            selectedYear = yr;
-            renderYearTabs();
-            currentStats = analyzeExport(parsedData, selectedYear);
-            renderStats(currentStats);
-            renderExtraInfoModal();
-            updateDecBanner(currentStats);
-          });
+          selectedYear = yr;
+          renderYearTabs();
+          currentStats = analyzeExport(parsedData, selectedYear);
+          renderStats(currentStats);
         });
         yearTabs.appendChild(b);
       });
     }
 
-    function formatRecordDayText(dayKey, isAllTime) {
-      const t = i18n[currentLang];
-      const [yStr, mStr, dStr] = dayKey.split("-");
-      const yearNum = Number(yStr);
-      const monthIdx = Math.max(0, Math.min(11, Number(mStr) - 1));
-      const dayNum = Number(dStr);
-      const monthWord = t.monthsWords[monthIdx];
-      if (isAllTime) {
-        return currentLang === "ru"
-          ? `${yearNum} ${dayNum} ${monthWord}`
-          : `${yearNum} ${monthWord} ${dayNum}`;
-      }
-      return currentLang === "ru"
-        ? `${dayNum} ${monthWord}`
-        : `${monthWord} ${dayNum}`;
-    }
-
     const stopWords = new Set([
       "это", "как", "так", "что", "для", "или", "но", "да", "нет", "не", "на", "в", "с", "по", "из", "у", "к", "о",
       "же", "бы", "ли", "вот", "там", "тут", "ну", "ок", "ага", "угу", "просто", "вообще", "типа", "если", "когда",
-      "меня", "мне", "мной", "ты", "тебя", "тебе", "он", "она", "они", "мы", "вы", "их", "его", "её", "ее", "был",
-      "была", "было", "были", "буду", "будет", "будут", "есть", "уже", "ещё", "еще", "тоже", "даже", "только",
-      "очень", "надо", "можно", "кстати", "короче", "щас", "сейчас", "потом", "сегодня", "завтра", "вчера",
+      "меня", "мне", "мной", "ты", "тебя", "тебе", "он", "она", "они", "мы", "вы", "их", "его", "её", "ее",
       "the", "and", "for", "that", "with", "you", "this", "are", "was", "have", "not", "but", "from", "they", "what"
     ]);
-
-    function normalizeUserId(raw) {
-      if (raw == null) return "";
-      return String(raw).trim().replace(/^user/i, "");
-    }
-
-    function resolveOwnIdentity(data, list) {
-      const rawId = data?.personal_information?.user_id ?? data?.user_id ?? null;
-      let ownId = normalizeUserId(rawId);
-      const ownName = (data?.personal_information?.name || "").trim();
-
-      const candidatesMap = new Map();
-      for (const chat of list) {
-        for (const msg of chat.messages || []) {
-          if (msg.type !== "message") continue;
-          const normId = normalizeUserId(msg.from_id);
-          const fName = msg.from ? String(msg.from).trim() : "";
-          if (!normId && !fName) continue;
-          const key = normId ? `id:${normId}` : `name:${fName}`;
-          const prev = candidatesMap.get(key) || {
-            key,
-            id: normId,
-            name: fName,
-            label: fName ? `${fName}${normId ? ` (${normId})` : ""}` : `ID ${normId}`,
-            msgs: 0
-          };
-          prev.msgs++;
-          if (fName && !prev.name) {
-            prev.name = fName;
-            prev.label = `${fName}${normId ? ` (${normId})` : ""}`;
-          }
-          candidatesMap.set(key, prev);
-        }
-      }
-
-      candidateUsers = [...candidatesMap.values()].sort((a, b) => b.msgs - a.msgs);
-
-      if (manualUserOverride) {
-        return {
-          ownId: manualUserOverride.id || "",
-          ownName: manualUserOverride.name || "",
-          activeIdentityKey: manualUserOverride.key,
-          activeIdentityLabel: manualUserOverride.name || manualUserOverride.label
-        };
-      }
-
-      if (!ownId && candidateUsers.length) {
-        ownId = candidateUsers[0].id || "";
-      }
-
-      const matched = candidateUsers.find((c) =>
-        (ownId && c.id === ownId) || (ownName && c.name === ownName)
-      );
-
-      return {
-        ownId,
-        ownName,
-        activeIdentityKey: matched ? matched.key : (ownId ? `id:${ownId}` : (ownName ? `name:${ownName}` : "")),
-        activeIdentityLabel: ownName || matched?.name || (ownId ? `ID ${ownId}` : "")
-      };
-    }
-
-    function isOwnMessage(msg, ownId, ownName) {
-      const fId = normalizeUserId(msg.from_id);
-      const fName = msg.from ? String(msg.from).trim() : "";
-      if (ownId && fId && fId === ownId) return true;
-      if (ownName && fName && fName === ownName) return true;
-      return false;
-    }
-
-    function getCallDurationSec(msg) {
-      if (msg.type !== "service") return 0;
-      const act = String(msg.action || "").toLowerCase();
-      const isCallAction = act.includes("call") || act.includes("phone") || act.includes("group_call") || act.includes("conference");
-      if (!isCallAction) return 0;
-      if (typeof msg.duration_seconds === "number" && Number.isFinite(msg.duration_seconds) && msg.duration_seconds > 0) {
-        return msg.duration_seconds;
-      }
-      if (typeof msg.duration === "number" && Number.isFinite(msg.duration) && msg.duration > 0) {
-        return msg.duration;
-      }
-      return 0;
-    }
 
     function analyzeExport(data, targetYear) {
       const t = i18n[currentLang];
       const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
-      const { ownId, ownName, activeIdentityKey, activeIdentityLabel } = resolveOwnIdentity(data, list);
+      const ownId = normalizeUserId(data?.personal_information?.user_id ?? data?.user_id ?? "");
+      const ownName = (data?.personal_information?.name || "").trim();
 
       const chatMap = new Map();
       const callPartnerMap = new Map();
       const hours = Array(24).fill(0);
       const months = Array(12).fill(0);
-      const weekdaysMonSun = Array(7).fill(0);
       const dayMap = new Map();
       const wordMap = new Map();
       const emojiMap = new Map();
 
       let totalMsgs = 0;
       let totalChars = 0;
-      let ownMediaDurationSec = 0;
-      let totalCallDurationSec = 0;
+      let totalMediaDurationSec = 0;
       let voiceCount = 0;
       let videoMsgCount = 0;
       let videoFileCount = 0;
       let photoCount = 0;
       let stickerCount = 0;
-      let pmCount = 0;
-      let grpCount = 0;
-      let earliestDate = null;
-
-      let longestMsg = null;
+      let bestDay = null;
 
       const emojiRe = /\p{Extended_Pictographic}/gu;
 
       for (const chat of list) {
         const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
         const isPm = chat.type === "personal_chat";
-        const skipSavedForLongest = isSavedMessagesChat(chat, name);
-        const username = extractChatUsername(chat, name);
         let inPeriod = 0;
 
         for (const msg of chat.messages || []) {
           const dt = parseDate(msg);
           if (!dt) continue;
-          if (!earliestDate || dt < earliestDate) earliestDate = dt;
           if (targetYear !== "all" && dt.getFullYear() !== targetYear) continue;
 
           if (msg.type === "service") {
-            const callSec = getCallDurationSec(msg);
-            if (callSec > 0) {
-              totalCallDurationSec += callSec;
-              const partnerName = (!isPm && msg.actor && String(msg.actor).trim() && String(msg.actor).trim() !== ownName)
+            const act = String(msg.action || "").toLowerCase();
+            const dur = Number(msg.duration_seconds ?? msg.duration ?? 0);
+            if ((act.includes("call") || act.includes("phone")) && dur > 0) {
+              const partner = (!isPm && msg.actor && String(msg.actor).trim() !== ownName)
                 ? String(msg.actor).trim()
                 : name;
-              callPartnerMap.set(partnerName, (callPartnerMap.get(partnerName) || 0) + callSec);
+              callPartnerMap.set(partner, (callPartnerMap.get(partner) || 0) + dur);
             }
             continue;
           }
@@ -2854,20 +922,20 @@
           inPeriod++;
           hours[dt.getHours()]++;
           months[dt.getMonth()]++;
-          const monSunIdx = (dt.getDay() + 6) % 7;
-          weekdaysMonSun[monSunIdx]++;
 
           const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-          dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
+          const nextDayCount = (dayMap.get(dayKey) || 0) + 1;
+          dayMap.set(dayKey, nextDayCount);
+          if (!bestDay || nextDayCount > bestDay.count) {
+            bestDay = { day: dayKey, count: nextDayCount };
+          }
 
-          const fromMe = isOwnMessage(msg, ownId, ownName);
+          const fromMe = (ownId && normalizeUserId(msg.from_id) === ownId) ||
+            (ownName && msg.from && String(msg.from).trim() === ownName);
 
           if (fromMe) {
-            if (typeof msg.duration_seconds === "number" && Number.isFinite(msg.duration_seconds)) {
-              ownMediaDurationSec += msg.duration_seconds;
-            } else if (typeof msg.duration === "number" && Number.isFinite(msg.duration)) {
-              ownMediaDurationSec += msg.duration;
-            }
+            const dur = Number(msg.duration_seconds ?? msg.duration ?? 0);
+            if (Number.isFinite(dur) && dur > 0) totalMediaDurationSec += dur;
 
             if (msg.media_type === "voice_message") voiceCount++;
             else if (msg.media_type === "video_message") videoMsgCount++;
@@ -2875,22 +943,15 @@
             else if (msg.photo) photoCount++;
             else if (msg.sticker_emoji || msg.media_type === "sticker") {
               stickerCount++;
-              if (msg.sticker_emoji) emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
+              if (msg.sticker_emoji) {
+                emojiMap.set(msg.sticker_emoji, (emojiMap.get(msg.sticker_emoji) || 0) + 1);
+              }
             }
           }
 
           const txt = extractText(msg.text);
           if (txt) {
             totalChars += txt.length;
-            if (!skipSavedForLongest && (!longestMsg || txt.length > longestMsg.length)) {
-              longestMsg = {
-                text: txt,
-                length: txt.length,
-                chatName: name,
-                dayKey
-              };
-            }
-
             const ems = txt.match(emojiRe);
             if (ems) {
               for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
@@ -2903,156 +964,54 @@
         }
 
         if (inPeriod > 0) {
-          if (isPm) pmCount++;
-          else grpCount++;
           const prev = chatMap.get(name);
           chatMap.set(name, {
             count: (prev ? prev.count : 0) + inPeriod,
-            type: isPm ? t.pmTag : t.grpTag,
-            isPm,
-            username: username || prev?.username || ""
+            type: isPm ? t.pmTag : t.grpTag
           });
         }
       }
-
-      const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
-      const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-      const topCallPartners = [...callPartnerMap.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([partnerName, sec]) => ({
-          name: partnerName,
-          hours: +(sec / 3600).toFixed(1)
-        }));
 
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
         if (hours[h] > hours[peakHour]) peakHour = h;
       }
 
-      let quietHour = 0;
-      for (let h = 1; h < 24; h++) {
-        if (hours[h] < hours[quietHour]) quietHour = h;
-      }
-
-      let bestDay = null;
-      let quietDay = null;
-      for (const [day, count] of dayMap.entries()) {
-        if (!bestDay || count > bestDay.count) bestDay = { day, count };
-        if (!quietDay || count < quietDay.count) quietDay = { day, count };
-      }
-
-      let quietMonthIdx = 0;
-      for (let m = 1; m < 12; m++) {
-        if (months[m] < months[quietMonthIdx]) quietMonthIdx = m;
-      }
-
-      let peakWeekdayIdx = 0;
-      for (let wd = 1; wd < 7; wd++) {
-        if (weekdaysMonSun[wd] > weekdaysMonSun[peakWeekdayIdx]) peakWeekdayIdx = wd;
-      }
-
-      const nightMsgs = hours.slice(0, 6).reduce((a, b) => a + b, 0);
-      const morningMsgs = hours.slice(6, 12).reduce((a, b) => a + b, 0);
-      const dayMsgs = hours.slice(12, 18).reduce((a, b) => a + b, 0);
-      const eveningMsgs = hours.slice(18, 24).reduce((a, b) => a + b, 0);
-
-      const streak = computeLongestStreak([...dayMap.keys()]);
-      const callHours = +(totalCallDurationSec / 3600).toFixed(1);
-
-      const hasPhotos = photoCount > 0;
-      const hasVideos = videoMsgCount + videoFileCount > 0;
-      const tags = [];
-      if (totalMsgs >= 10000) tags.push(currentLang === "ru" ? "10 000+ сообщений" : "10,000+ messages");
-      else if (totalMsgs >= 2000) tags.push(currentLang === "ru" ? "2 000+ сообщений" : "2,000+ messages");
-
-      if (voiceCount > 0) {
-        tags.push(currentLang === "ru" ? `Голосовых: ${voiceCount}` : `Voice messages: ${voiceCount}`);
-      }
-      if (videoMsgCount > 0) {
-        tags.push(currentLang === "ru" ? `Кружочков: ${videoMsgCount}` : `Video messages: ${videoMsgCount}`);
-      }
-      if (stickerCount > 0) {
-        tags.push(currentLang === "ru" ? `Стикеров: ${stickerCount}` : `Stickers: ${stickerCount}`);
-      }
-      if (hasPhotos) {
-        tags.push(currentLang === "ru" ? `Фото: ${photoCount}` : `Photos: ${photoCount}`);
-      }
-      if (hasVideos) {
-        const vidTotal = videoMsgCount + videoFileCount;
-        tags.push(currentLang === "ru" ? `Видео: ${vidTotal}` : `Videos: ${vidTotal}`);
-      }
-      tags.push(currentLang === "ru" ? `Звонков: ${callHours} ч.` : `Calls: ${callHours} h`);
-
       return {
         targetYear,
-        activeIdentityKey,
-        activeIdentityLabel,
-        earliestDate,
+        activeIdentityLabel: ownName || (ownId ? `ID ${ownId}` : ""),
         totalMsgs,
         activeDays: dayMap.size,
-        activeChats: chatMap.size,
-        pmCount,
-        grpCount,
+        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
+        bestDay,
         peakHour,
         peakHourCount: hours[peakHour],
-        quietHour,
-        quietHourCount: hours[quietHour],
-        totalMediaDurationSec: ownMediaDurationSec,
-        totalCallDurationSec,
-        callHours,
-        topCallPartners,
+        totalMediaDurationSec,
         voiceCount,
         videoMsgCount,
         videoFileCount,
         photoCount,
         stickerCount,
-        hasPhotos,
-        hasVideos,
-        avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
-        bestDay,
-        quietDay,
-        quietMonthIdx,
-        peakWeekdayIdx,
-        weekdaysMonSun,
-        nightMsgs,
-        morningMsgs,
-        dayMsgs,
-        eveningMsgs,
-        streak,
-        longestMsg,
-        topChats,
-        topWords,
-        topEmojis,
-        hours,
-        months,
-        tags
+        topCallPartners: [...callPartnerMap.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([partnerName, sec]) => ({ name: partnerName, hours: +(sec / 3600).toFixed(1) })),
+        topChats: [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8),
+        topWords: [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
+        topEmojis: [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
+        months
       };
-    }
-
-    function formatDisplayName(rawName, idx) {
-      if (!hideChatNames) return rawName;
-      return currentLang === "ru" ? `ЮЗЕРНЕЙМ ${idx + 1}` : `USERNAME ${idx + 1}`;
     }
 
     function renderStats(s) {
       const t = i18n[currentLang];
-      userPickBtn.textContent = s.activeIdentityLabel ? `[ ${s.activeIdentityLabel} ]` : t.userPickDefault;
-      userPickBtn.classList.toggle("active", Boolean(manualUserOverride));
-
       document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
       const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
       document.getElementById("subTotalMsgs").textContent = `~${perDay} ${t.perDaySuffix} · ${s.avgLen} ${t.charsWord}`;
 
-      const mediaSum = (s.hasPhotos || s.hasVideos)
-        ? (s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount)
-        : (s.voiceCount + s.stickerCount);
+      const mediaSum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
       document.getElementById("valMedia").textContent = mediaSum.toLocaleString("ru-RU");
-      const mediaHours = (s.totalMediaDurationSec / 3600).toFixed(2);
-      document.getElementById("subMedia").textContent = currentLang === "ru"
-        ? `Суммарно медиа: ${mediaHours} ч.`
-        : `Total media duration: ${mediaHours} h`;
+      document.getElementById("subMedia").textContent = `${(s.totalMediaDurationSec / 3600).toFixed(2)} ${t.hoursUnit}`;
 
       document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
       document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`;
@@ -3060,19 +1019,12 @@
       const ul = document.getElementById("topChatsList");
       ul.innerHTML = "";
       s.topChats.forEach(([name, info], idx) => {
-        const displayN = formatDisplayName(name, idx);
-        const safeLabel = escapeHtml(displayN);
-        const canLink = !hideChatNames && info.isPm && info.username;
-        const nameHtml = canLink
-          ? `<a class="chat-link" href="https://t.me/${encodeURIComponent(info.username)}" target="_blank" rel="noopener noreferrer">${safeLabel}</a>`
-          : `<span class="chat-name">${safeLabel}</span>`;
-
         const li = document.createElement("li");
         li.className = "chat-item";
         li.innerHTML = `
           <div class="chat-left">
             <span>#${idx + 1}</span>
-            ${nameHtml}
+            <span class="chat-name">${escapeHtml(name)}</span>
             <span class="chat-tag">${info.type}</span>
           </div>
           <span class="chat-num">${info.count.toLocaleString("ru-RU")} ${t.msgsWord}</span>
@@ -3080,603 +1032,207 @@
         ul.appendChild(li);
       });
 
-      const achEl = document.getElementById("achChips");
-      achEl.innerHTML = "";
-      s.tags.forEach((tg) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = tg;
-        achEl.appendChild(d);
-      });
-
       const wEl = document.getElementById("wordChips");
-      wEl.innerHTML = "";
-      s.topWords.forEach(([w, c]) => {
-        const d = document.createElement("div");
-        d.className = "chip";
-        d.textContent = `${w}: ${c}`;
-        wEl.appendChild(d);
-      });
+      wEl.innerHTML = s.topWords.length
+        ? s.topWords.map(([w, c]) => `<div class="chip">${escapeHtml(w)}: ${c}</div>`).join("")
+        : `<div class="chip">${t.noData}</div>`;
 
       const eEl = document.getElementById("emojiChips");
-      eEl.innerHTML = "";
-      if (s.topEmojis.length) {
-        s.topEmojis.forEach(([em, c]) => {
-          const d = document.createElement("div");
-          d.className = "chip";
-          d.textContent = `${em} ${c}`;
-          eEl.appendChild(d);
-        });
-      } else {
-        eEl.innerHTML = `<div class="chip">${t.noEmoji}</div>`;
-      }
-
-      const hChart = document.getElementById("hoursChart");
-      hChart.innerHTML = "";
-      const maxH = Math.max(...s.hours, 1);
-      s.hours.forEach((val, h) => {
-        const pct = Math.max(2, Math.round((val / maxH) * 100));
-        const col = document.createElement("div");
-        col.className = "bar-col";
-        col.title = `${String(h).padStart(2, "0")}:00 — ${val} ${t.msgsWord}`;
-        col.innerHTML = `
-          <div class="bar ${h === s.peakHour && val > 0 ? "peak" : ""}" style="height:${pct}%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        `;
-        hChart.appendChild(col);
-      });
+      eEl.innerHTML = s.topEmojis.length
+        ? s.topEmojis.map(([em, c]) => `<div class="chip">${escapeHtml(em)} ${c}</div>`).join("")
+        : `<div class="chip">${t.noEmoji}</div>`;
     }
 
-    function renderExtraInfoModal() {
+    function formatDay(dayKey, isAllTime) {
       const t = i18n[currentLang];
-      const orderedTitles = [
-        t.secStreak,
-        t.secRecordDay,
-        t.secQuietPeriod,
-        t.secLongestMsg,
-        t.secAverages,
-        t.secCallsTop,
-        t.secTimeOfDay,
-        t.secWeekdayPeak,
-        t.secMonthlyStats
-      ];
-
-      if (!currentStats) {
-        extraInfoBody.innerHTML = orderedTitles.map((title) => `
-          <div class="extra-section">
-            <div class="extra-sec-title">${escapeHtml(title)}</div>
-            <div class="extra-sec-body">—</div>
-          </div>
-        `).join("");
-        return;
-      }
-
-      const s = currentStats;
-      const isAll = s.targetYear === "all";
-      const avgPerChat = s.activeChats ? (s.totalMsgs / s.activeChats).toFixed(1) : "0";
-      const avgPerDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
-      const quietMonthName = t.monthsWords[s.quietMonthIdx];
-      const quietMonthCount = s.months[s.quietMonthIdx] || 0;
-      const quietDayStr = s.quietDay
-        ? `${formatRecordDayText(s.quietDay.day, isAll)} (${s.quietDay.count} ${t.msgsWord})`
-        : t.noData;
-
-      const streakText = s.streak.days > 0
-        ? (currentLang === "ru"
-          ? `${s.streak.days} дн. (${formatRecordDayText(s.streak.start, true)} — ${formatRecordDayText(s.streak.end, true)})`
-          : `${s.streak.days} days (${formatRecordDayText(s.streak.start, true)} — ${formatRecordDayText(s.streak.end, true)})`)
-        : t.noData;
-
-      const bestDayText = s.bestDay
-        ? `${formatRecordDayText(s.bestDay.day, isAll)} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
-        : t.noData;
-
-      const longestText = s.longestMsg
-        ? (currentLang === "ru"
-          ? `${s.longestMsg.length} ${t.charsWord}: «${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}»`
-          : `${s.longestMsg.length} ${t.charsWord}: "${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}"`)
-        : t.noData;
-
-      const rhythmText = currentLang === "ru"
-        ? `Ночь (00–05): ${s.nightMsgs} · Утро (06–11): ${s.morningMsgs} · День (12–17): ${s.dayMsgs} · Вечер (18–23): ${s.eveningMsgs}`
-        : `Night (00–05): ${s.nightMsgs} · Morning (06–11): ${s.morningMsgs} · Day (12–17): ${s.dayMsgs} · Evening (18–23): ${s.eveningMsgs}`;
-
-      const peakWdShort = t.weekdaysShort[s.peakWeekdayIdx];
-      const peakWdCount = s.weekdaysMonSun[s.peakWeekdayIdx] || 0;
-      const weekdayCellsHtml = t.weekdaysShort.map((wd, idx) => {
-        const val = s.weekdaysMonSun[idx] || 0;
-        const isPeak = idx === s.peakWeekdayIdx && val > 0;
-        return `
-          <div class="wd-box ${isPeak ? "peak" : ""}">
-            <div class="wd-name">${escapeHtml(wd)}</div>
-            <div class="wd-num">${val.toLocaleString("ru-RU")}</div>
-          </div>
-        `;
-      }).join("");
-
-      const callsTopHtml = s.topCallPartners.length
-        ? `<ul class="call-top-list">${s.topCallPartners.slice(0, 3).map((p, idx) => `
-            <li class="chat-item">
-              <div class="chat-left">
-                <span>#${idx + 1}</span>
-                <span class="chat-name">${escapeHtml(formatDisplayName(p.name, idx))}</span>
-              </div>
-              <span class="chat-num">${p.hours} ${t.hoursUnit}</span>
-            </li>
-          `).join("")}</ul>`
-        : `<div class="extra-sec-body">${escapeHtml(t.noData)}</div>`;
-
-      const maxM = Math.max(...s.months, 1);
-      const monthsCellsHtml = t.monthsShort.map((mName, idx) => {
-        const val = s.months[idx] || 0;
-        const isBest = val === maxM && val > 0;
-        return `
-          <div class="m-box ${isBest ? "best" : ""}">
-            <div class="m-name">${escapeHtml(mName)}</div>
-            <div class="m-num">${val.toLocaleString("ru-RU")}</div>
-          </div>
-        `;
-      }).join("");
-
-      extraInfoBody.innerHTML = `
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secStreak)}</div>
-          <div class="extra-sec-body">${escapeHtml(streakText)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
-          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secQuietPeriod)}</div>
-          <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
-            ? `Месяц: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · День: ${quietDayStr}`
-            : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secLongestMsg)}</div>
-          <div class="extra-sec-body">${longestText}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secAverages)}</div>
-          <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
-            ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
-            : `Per active chat: ${avgPerChat} · Per active day: ${avgPerDay}`)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secCallsTop)}</div>
-          ${callsTopHtml}
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secTimeOfDay)}</div>
-          <div class="extra-sec-body">${escapeHtml(rhythmText)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secWeekdayPeak)}</div>
-          <div class="extra-sec-body">${escapeHtml(`${peakWdShort} — ${peakWdCount} ${t.msgsWord}`)}</div>
-          <div class="weekday-row">${weekdayCellsHtml}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secMonthlyStats)}</div>
-          <div class="months">${monthsCellsHtml}</div>
-        </div>
-      `;
+      const [yStr, mStr, dStr] = dayKey.split("-");
+      const mWord = t.monthsWords[Math.max(0, Math.min(11, Number(mStr) - 1))];
+      const dNum = Number(dStr);
+      return isAllTime ? `${Number(yStr)} ${dNum} ${mWord}` : `${dNum} ${mWord}`;
     }
 
-    function renderEmptyPreview() {
-      currentStats = null;
-      const t = i18n[currentLang];
-      userPickBtn.textContent = t.userPickDefault;
-      userPickBtn.classList.remove("active");
-      document.getElementById("valTotalMsgs").textContent = "—";
-      document.getElementById("subTotalMsgs").textContent = "—";
-      document.getElementById("valMedia").textContent = "—";
-      document.getElementById("subMedia").textContent = "—";
-      document.getElementById("valPeakHour").textContent = "—";
-      document.getElementById("subPeakHour").textContent = "—";
-
-      document.getElementById("topChatsList").innerHTML = Array.from({ length: 8 }, (_, i) => `
-        <li class="chat-item">
-          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">${formatDisplayName("—", i)}</span><span class="chat-tag">—</span></div>
-          <span class="chat-num">—</span>
-        </li>
-      `).join("");
-
-      document.getElementById("achChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("wordChips").innerHTML = `<div class="chip">—</div>`;
-      document.getElementById("emojiChips").innerHTML = `<div class="chip">—</div>`;
-
-      document.getElementById("hoursChart").innerHTML = Array.from({ length: 24 }, (_, h) => `
-        <div class="bar-col">
-          <div class="bar" style="height:4%"></div>
-          <div class="bar-lbl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</div>
-        </div>
-      `).join("");
-
-      statusLine.textContent = t.previewBtn;
-      renderExtraInfoModal();
-    }
-
-    function drawPngCard(ctx, x, y, w, h, isRust, highlight = false) {
-      const grad = ctx.createLinearGradient(x, y, x, y + h);
-      if (isRust) {
-        grad.addColorStop(0, "rgba(24, 18, 12, 0.94)");
-        grad.addColorStop(1, "rgba(13, 10, 7, 0.96)");
-      } else {
-        grad.addColorStop(0, "rgba(20, 23, 28, 0.94)");
-        grad.addColorStop(1, "rgba(10, 12, 15, 0.96)");
-      }
-      ctx.fillStyle = grad;
+    function drawPngCard(ctx, x, y, w, h, isRust, hi = false) {
+      ctx.fillStyle = isRust ? "rgba(20, 15, 10, 0.94)" : "rgba(16, 19, 24, 0.94)";
       ctx.fillRect(x, y, w, h);
-
-      ctx.strokeStyle = highlight
+      ctx.strokeStyle = hi
         ? (isRust ? "rgba(212, 166, 98, 0.56)" : "rgba(172, 180, 196, 0.52)")
         : (isRust ? "rgba(182, 140, 82, 0.28)" : "rgba(138, 145, 158, 0.25)");
-      ctx.lineWidth = highlight ? 2 : 1.5;
+      ctx.lineWidth = hi ? 2 : 1.5;
       ctx.strokeRect(x, y, w, h);
-
-      ctx.strokeStyle = isRust ? "#c4934b" : "#9198a6";
-      ctx.lineWidth = 2;
-      const tick = 7;
-      ctx.beginPath();
-      ctx.moveTo(x, y + tick); ctx.lineTo(x, y); ctx.lineTo(x + tick, y);
-      ctx.moveTo(x + w - tick, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + tick);
-      ctx.stroke();
     }
 
     function exportPng(s) {
       const t = i18n[currentLang];
       const W = 1080;
-      const H = 1136;
+      const H = 1020;
       const canvas = document.createElement("canvas");
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
       const isRust = currentTheme === "rust";
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      if (isRust) {
-        bgGrad.addColorStop(0, "#120d08");
-        bgGrad.addColorStop(0.5, "#0c0906");
-        bgGrad.addColorStop(1, "#080604");
-      } else {
-        bgGrad.addColorStop(0, "#0b0d10");
-        bgGrad.addColorStop(0.5, "#07080a");
-        bgGrad.addColorStop(1, "#050607");
-      }
-      ctx.fillStyle = bgGrad;
+      ctx.fillStyle = isRust ? "#0c0906" : "#07080a";
       ctx.fillRect(0, 0, W, H);
-
-      ctx.font = "bold 13px Consolas, monospace";
-      ctx.textBaseline = "top";
-      for (let y = 0; y < H; y += 10) {
-        if (Math.floor(y / 16) % 2 === 0) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
-          ctx.fillRect(0, y, W, 16);
-        }
-        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.17)" : "rgba(104, 110, 122, 0.17)";
-        for (let x = 0; x < W; x += 16) {
-          ctx.fillText("-", x, y);
-        }
-      }
-
-      ctx.font = "10.5px Consolas, monospace";
-      ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.13)" : "rgba(150, 158, 172, 0.13)";
-      nonRepeatingPatternPool[3].slice(0, 10).forEach((ln, idx) => {
-        ctx.fillText(ln, 815, 42 + idx * 11);
-      });
-
-      const padX = 56;
-      const gap = 14;
-      const contentW = W - padX * 2;
-
-      ctx.strokeStyle = isRust ? "rgba(212, 166, 98, 0.45)" : "rgba(172, 180, 196, 0.38)";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(28, 28, W - 56, H - 56);
 
       const cText = isRust ? "#d4be95" : "#c9cfd9";
       const cSoft = isRust ? "#a8916b" : "#969da8";
       const cMuted = isRust ? "#7d6c50" : "#6e7480";
       const cAccent = isRust ? "#c4934b" : "#9198a6";
 
+      const padX = 56;
+      const gap = 14;
+      const contentW = W - padX * 2;
       const isAll = s.targetYear === "all";
-      const yearLabel = isAll
-        ? t.allTime
-        : (currentLang === "ru" ? `${s.targetYear} ГОД` : `YEAR ${s.targetYear}`);
+      const yearLabel = isAll ? t.allTime : `${s.targetYear}`;
+
+      ctx.strokeStyle = isRust ? "rgba(212, 166, 98, 0.42)" : "rgba(172, 180, 196, 0.36)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
 
       ctx.fillStyle = cAccent;
-      ctx.font = "bold 17px monospace";
+      ctx.font = "bold 16px monospace";
+      ctx.textBaseline = "top";
       ctx.fillText(`//telegram_wrapped · LOCAL_MODE · ${yearLabel}`, padX, 44);
 
       ctx.fillStyle = cText;
-      ctx.font = "bold 36px monospace";
-      const headerTitle = s.activeIdentityLabel
-        ? `TG WRAPPED · ${s.activeIdentityLabel.slice(0, 18)}`
-        : `TG WRAPPED · ${yearLabel}`;
-      ctx.fillText(headerTitle, padX, 70);
+      ctx.font = "bold 34px monospace";
+      ctx.fillText(s.activeIdentityLabel ? `TG WRAPPED · ${s.activeIdentityLabel}` : `TG WRAPPED · ${yearLabel}`, padX, 70);
 
-      // ROW 1: Сообщения (слева) + Ваши медиа (справа, топ в правой части карточки)
-      const r1Y = 118;
-      const r1H = 164;
-      const msgW = 392;
+      // Ряд 1: Сообщения слева + ВАШИ МЕДИА справа (топ справа внутри карточки)
+      const r1Y = 122;
+      const r1H = 166;
+      const msgW = 390;
       const medX = padX + msgW + gap;
       const medW = contentW - msgW - gap;
 
       drawPngCard(ctx, padX, r1Y, msgW, r1H, isRust, true);
       ctx.fillStyle = cMuted;
-      ctx.font = "bold 14px monospace";
-      ctx.fillText(t.lblTotalMsgs, padX + 18, r1Y + 14);
-
-      ctx.fillStyle = cText;
-      ctx.font = "bold 34px monospace";
-      ctx.fillText(s.totalMsgs.toLocaleString("ru-RU"), padX + 18, r1Y + 40);
-
-      const recDayStr = s.bestDay
-        ? (currentLang === "ru"
-          ? `Рекордный день: ${formatRecordDayText(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`
-          : `Record day: ${formatRecordDayText(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`)
-        : (currentLang === "ru" ? `Рекордный день: ${t.noData}` : `Record day: ${t.noData}`);
-      ctx.fillStyle = cSoft;
       ctx.font = "bold 13.5px monospace";
-      ctx.fillText(recDayStr.length > 36 ? recDayStr.slice(0, 36) + "…" : recDayStr, padX + 18, r1Y + 102);
-
-      const avgDayStr = s.activeDays
-        ? `~${(s.totalMsgs / s.activeDays).toFixed(1)} ${t.perDaySuffix}`
-        : `0 ${t.perDaySuffix}`;
-      ctx.fillStyle = cMuted;
-      ctx.font = "13px monospace";
-      ctx.fillText(avgDayStr, padX + 18, r1Y + 130);
-
-      // Карточка ВАШИ МЕДИА: слева число + часы медиа общие, справа компактный топ (кружки, стикеры, фото, видео)
-      drawPngCard(ctx, medX, r1Y, medW, r1H, isRust, true);
-      const ownMediaTotal = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-      const leftMedColW = 248;
-      const rightTopX = medX + leftMedColW + 10;
-      const rightTopW = medX + medW - 14 - rightTopX;
-
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 14px monospace";
-      ctx.fillText(currentLang === "ru" ? "ВАШИ МЕДИА" : "YOUR MEDIA", medX + 18, r1Y + 14);
-
+      ctx.fillText(t.lblTotalMsgs, padX + 18, r1Y + 14);
       ctx.fillStyle = cText;
       ctx.font = "bold 34px monospace";
-      ctx.fillText(ownMediaTotal.toLocaleString("ru-RU"), medX + 18, r1Y + 40);
-
-      const totalMediaHoursText = currentLang === "ru"
-        ? `${(s.totalMediaDurationSec / 3600).toFixed(2)} ч. медиа общие`
-        : `${(s.totalMediaDurationSec / 3600).toFixed(2)} h total media`;
+      ctx.fillText(s.totalMsgs.toLocaleString("ru-RU"), padX + 18, r1Y + 42);
       ctx.fillStyle = cSoft;
       ctx.font = "bold 13px monospace";
-      ctx.fillText(totalMediaHoursText, medX + 18, r1Y + 104);
+      const recStr = s.bestDay
+        ? `Рекордный день: ${formatDay(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`
+        : `Рекордный день: ${t.noData}`;
+      ctx.fillText(recStr.slice(0, 38), padX + 18, r1Y + 104);
+      ctx.fillStyle = cMuted;
+      ctx.font = "12.5px monospace";
+      const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
+      ctx.fillText(`~${perDay} ${t.perDaySuffix}`, padX + 18, r1Y + 132);
 
-      const vidOwnTotal = s.videoMsgCount + s.videoFileCount;
-      const mediaTopRanked = [
-        { label: currentLang === "ru" ? "Кружки" : "Circles", count: s.videoMsgCount },
-        { label: currentLang === "ru" ? "Стикеры" : "Stickers", count: s.stickerCount },
-        { label: currentLang === "ru" ? "Фото" : "Photos", count: s.photoCount },
-        { label: currentLang === "ru" ? "Видео" : "Videos", count: vidOwnTotal }
+      // Карточка ВАШИ МЕДИА
+      drawPngCard(ctx, medX, r1Y, medW, r1H, isRust, true);
+      const ownMediaTotal = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
+      const leftMedW = 248;
+      const topListX = medX + leftMedW + 10;
+      const topListW = medX + medW - 14 - topListX;
+
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 13.5px monospace";
+      ctx.fillText(currentLang === "ru" ? "ВАШИ МЕДИА" : "YOUR MEDIA", medX + 18, r1Y + 14);
+      ctx.fillStyle = cText;
+      ctx.font = "bold 34px monospace";
+      ctx.fillText(ownMediaTotal.toLocaleString("ru-RU"), medX + 18, r1Y + 42);
+      ctx.fillStyle = cSoft;
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(`${(s.totalMediaDurationSec / 3600).toFixed(2)} ч. медиа общие`, medX + 18, r1Y + 106);
+
+      const vidTotal = s.videoMsgCount + s.videoFileCount;
+      const topMediaItems = [
+        { label: "Кружки", count: s.videoMsgCount },
+        { label: "Стикеры", count: s.stickerCount },
+        { label: "Фото", count: s.photoCount },
+        { label: "Видео", count: vidTotal }
       ].sort((a, b) => b.count - a.count);
 
-      const rowH = 30;
-      const rowGap = 4;
-      mediaTopRanked.forEach((item, idx) => {
-        const ry = r1Y + 14 + idx * (rowH + rowGap);
+      topMediaItems.forEach((item, idx) => {
+        const iy = r1Y + 14 + idx * 35;
         ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.9)" : "rgba(22, 25, 30, 0.9)";
-        ctx.fillRect(rightTopX, ry, rightTopW, rowH);
+        ctx.fillRect(topListX, iy, topListW, 30);
         ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.24)" : "rgba(138, 145, 158, 0.22)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(rightTopX, ry, rightTopW, rowH);
+        ctx.strokeRect(topListX, iy, topListW, 30);
 
         ctx.fillStyle = cSoft;
         ctx.font = "bold 12px monospace";
-        ctx.fillText(`#${idx + 1} ${item.label}`, rightTopX + 8, ry + 8);
+        ctx.fillText(`#${idx + 1} ${item.label}`, topListX + 8, iy + 8);
 
         ctx.fillStyle = cText;
         ctx.font = "bold 12.5px monospace";
-        ctx.fillText(item.count.toLocaleString("ru-RU"), rightTopX + rightTopW - 62, ry + 8);
+        ctx.fillText(item.count.toLocaleString("ru-RU"), topListX + topListW - 64, iy + 8);
       });
 
-      // ROW 2: Слева разделённый час (пиковый + самый тихий), справа доп. инфо со статой по месяцам
-      const r2Y = 296;
-      const r2H = 196;
-      const leftZoneW = 472;
-      const rightZoneX = padX + leftZoneW + gap;
-      const rightZoneW = contentW - leftZoneW - gap;
-      const hourSplitW = (leftZoneW - 10) / 2;
+      // Ряд 2: Топ-5 чатов слева + Топ-5 в звонках справа
+      const r2Y = 304;
+      const r2H = 290;
+      const colW = (contentW - gap) / 2;
+      const rightColX = padX + colW + gap;
 
-      drawPngCard(ctx, padX, r2Y, hourSplitW, r2H, isRust, false);
+      drawPngCard(ctx, padX, r2Y, colW, r2H, isRust, false);
       ctx.fillStyle = cMuted;
-      ctx.font = "bold 12.5px monospace";
-      ctx.fillText(currentLang === "ru" ? "ПИКОВЫЙ ЧАС" : "PEAK HOUR", padX + 14, r2Y + 14);
-      ctx.fillStyle = cText;
-      ctx.font = "bold 30px monospace";
-      ctx.fillText(`${String(s.peakHour).padStart(2, "0")}:00`, padX + 14, r2Y + 46);
-      ctx.fillStyle = cSoft;
-      ctx.font = "bold 14.5px monospace";
-      ctx.fillText(`${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`, padX + 14, r2Y + 96);
-      ctx.fillStyle = cMuted;
-      ctx.font = "12px monospace";
-      ctx.fillText(currentLang === "ru" ? "за выбранный период" : "for selected period", padX + 14, r2Y + 122);
-
-      const qHourX = padX + hourSplitW + 10;
-      drawPngCard(ctx, qHourX, r2Y, hourSplitW, r2H, isRust, false);
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 12.5px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТИХИЙ ЧАС" : "QUIET HOUR", qHourX + 14, r2Y + 14);
-      ctx.fillStyle = cText;
-      ctx.font = "bold 30px monospace";
-      ctx.fillText(`${String(s.quietHour).padStart(2, "0")}:00`, qHourX + 14, r2Y + 46);
-      ctx.fillStyle = cSoft;
-      ctx.font = "bold 14.5px monospace";
-      ctx.fillText(`${s.quietHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`, qHourX + 14, r2Y + 96);
-      ctx.fillStyle = cMuted;
-      ctx.font = "12px monospace";
-      ctx.fillText(currentLang === "ru" ? "за выбранный период" : "for selected period", qHourX + 14, r2Y + 122);
-
-      drawPngCard(ctx, rightZoneX, r2Y, rightZoneW, r2H, isRust, true);
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 12.5px monospace";
-      ctx.fillText(
-        currentLang === "ru" ? "ДОП. ИНФОРМАЦИЯ · СТАТА ПО МЕСЯЦАМ" : "EXTRA INFO · MONTHLY STATS",
-        rightZoneX + 14,
-        r2Y + 13
-      );
-
-      const maxMonthVal = Math.max(...s.months, 1);
-      const mGap = 6;
-      const mCols = 6;
-      const mBoxW = Math.floor((rightZoneW - 28 - mGap * (mCols - 1)) / mCols);
-      const mBoxH = 68;
-
-      for (let mIdx = 0; mIdx < 12; mIdx++) {
-        const mc = mIdx % mCols;
-        const mr = Math.floor(mIdx / mCols);
-        const mx = rightZoneX + 14 + mc * (mBoxW + mGap);
-        const my = r2Y + 38 + mr * (mBoxH + mGap);
-        const mVal = s.months[mIdx] || 0;
-        const isBestMonth = mVal === maxMonthVal && mVal > 0;
-
-        ctx.fillStyle = isBestMonth
-          ? (isRust ? "rgba(196, 147, 75, 0.16)" : "rgba(145, 152, 166, 0.16)")
-          : (isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)");
-        ctx.fillRect(mx, my, mBoxW, mBoxH);
-        ctx.strokeStyle = isBestMonth
-          ? cAccent
-          : (isRust ? "rgba(182, 140, 82, 0.24)" : "rgba(138, 145, 158, 0.22)");
-        ctx.lineWidth = isBestMonth ? 1.5 : 1;
-        ctx.strokeRect(mx, my, mBoxW, mBoxH);
-
-        ctx.fillStyle = cMuted;
-        ctx.font = "bold 11px monospace";
-        ctx.fillText(t.monthsShort[mIdx], mx + 7, my + 8);
-
+      ctx.font = "bold 13px monospace";
+      ctx.fillText("ТОП-5 ЧАТОВ", padX + 16, r2Y + 14);
+      s.topChats.slice(0, 5).forEach(([cName, cInfo], idx) => {
+        const y = r2Y + 42 + idx * 46;
         ctx.fillStyle = cText;
         ctx.font = "bold 14px monospace";
-        const mDisp = mVal >= 10000 ? `${(mVal / 1000).toFixed(1)}k` : mVal.toLocaleString("ru-RU");
-        ctx.fillText(mDisp, mx + 7, my + 34);
-      }
+        ctx.fillText(`#${idx + 1} ${String(cName).slice(0, 20)}`, padX + 16, y);
+        ctx.fillStyle = cSoft;
+        ctx.fillText(cInfo.count.toLocaleString("ru-RU"), padX + colW - 96, y);
+      });
 
-      // ROW 3: Топ-5 чатов (слева) + Топ-5 по времени в звонках (справа)
-      const r3Y = 506;
-      const r3H = 298;
-      const listColW = (contentW - gap) / 2;
-      const leftListX = padX;
-      const rightListX = padX + listColW + gap;
-
-      drawPngCard(ctx, leftListX, r3Y, listColW, r3H, isRust, false);
+      drawPngCard(ctx, rightColX, r2Y, colW, r2H, isRust, false);
       ctx.fillStyle = cMuted;
       ctx.font = "bold 13px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-5 ЧАТОВ" : "TOP-5 CHATS", leftListX + 16, r3Y + 13);
-
-      const top5Chats = s.topChats.slice(0, 5);
-      for (let i = 0; i < 5; i++) {
-        const itemY = r3Y + 38 + i * 48;
-        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)");
-        ctx.fillRect(leftListX + 16, itemY, listColW - 32, 40);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.22)" : "rgba(138, 145, 158, 0.2)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(leftListX + 16, itemY, listColW - 32, 40);
-
-        if (top5Chats[i]) {
-          const [cName, cInfo] = top5Chats[i];
-          const dispName = formatDisplayName(cName, i);
-          const shortName = dispName.length > 19 ? dispName.slice(0, 19) + "…" : dispName;
+      ctx.fillText("ТОП-5 ПО ВРЕМЕНИ В ЗВОНКАХ", rightColX + 16, r2Y + 14);
+      if (s.topCallPartners.length) {
+        s.topCallPartners.slice(0, 5).forEach((p, idx) => {
+          const y = r2Y + 42 + idx * 46;
           ctx.fillStyle = cText;
-          ctx.font = "bold 14.5px monospace";
-          ctx.fillText(`#${i + 1} ${shortName}`, leftListX + 26, itemY + 12);
-
-          ctx.fillStyle = cSoft;
-          ctx.font = "bold 13.5px monospace";
-          ctx.fillText(`${cInfo.count.toLocaleString("ru-RU")}`, leftListX + listColW - 102, itemY + 13);
-        } else {
-          ctx.fillStyle = cMuted;
-          ctx.font = "13.5px monospace";
-          ctx.fillText(`#${i + 1} —`, leftListX + 26, itemY + 13);
-        }
-      }
-
-      drawPngCard(ctx, rightListX, r3Y, listColW, r3H, isRust, false);
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 13px monospace";
-      ctx.fillText(
-        currentLang === "ru" ? "ТОП-5 ПО ВРЕМЕНИ В ЗВОНКАХ" : "TOP-5 BY CALL DURATION",
-        rightListX + 16,
-        r3Y + 13
-      );
-
-      const top5Calls = s.topCallPartners.slice(0, 5);
-      for (let i = 0; i < 5; i++) {
-        const itemY = r3Y + 38 + i * 48;
-        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)";
-        ctx.fillRect(rightListX + 16, itemY, listColW - 32, 40);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.22)" : "rgba(138, 145, 158, 0.2)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(rightListX + 16, itemY, listColW - 32, 40);
-
-        if (top5Calls[i]) {
-          const callItem = top5Calls[i];
-          const dispCall = formatDisplayName(callItem.name, i);
-          const shortCall = dispCall.length > 19 ? dispCall.slice(0, 19) + "…" : dispCall;
-          ctx.fillStyle = cText;
-          ctx.font = "bold 14.5px monospace";
-          ctx.fillText(`#${i + 1} ${shortCall}`, rightListX + 26, itemY + 12);
-
+          ctx.font = "bold 14px monospace";
+          ctx.fillText(`#${idx + 1} ${String(p.name).slice(0, 20)}`, rightColX + 16, y);
           ctx.fillStyle = cAccent;
-          ctx.font = "bold 13.5px monospace";
-          ctx.fillText(`${callItem.hours} ${t.hoursUnit}`, rightListX + listColW - 88, itemY + 13);
-        } else {
-          ctx.fillStyle = cMuted;
-          ctx.font = "13.5px monospace";
-          ctx.fillText(`#${i + 1} —`, rightListX + 26, itemY + 13);
-        }
-      }
-
-      // ROW 4: Топ-5 слов (слева) + Топ-3 эмодзи (справа)
-      const r4Y = 818;
-      const r4H = 224;
-      const wordsW = 556;
-      const emoX = padX + wordsW + gap;
-      const emoW = contentW - wordsW - gap;
-
-      drawPngCard(ctx, padX, r4Y, wordsW, r4H, isRust, false);
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 13px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-5 СЛОВ" : "TOP-5 WORDS", padX + 18, r4Y + 15);
-
-      const top5Words = s.topWords.slice(0, 5);
-      ctx.fillStyle = cText;
-      ctx.font = "17px monospace";
-      if (top5Words.length) {
-        top5Words.forEach(([w, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${w} — ${c}`, padX + 18, r4Y + 46 + idx * 32);
+          ctx.fillText(`${p.hours} ${t.hoursUnit}`, rightColX + rightColX - 80, y);
         });
       } else {
         ctx.fillStyle = cMuted;
-        ctx.fillText(t.noData, padX + 18, r4Y + 50);
+        ctx.font = "13.5px monospace";
+        ctx.fillText(t.noData, rightColX + 16, r2Y + 46);
       }
 
-      drawPngCard(ctx, emoX, r4Y, emoW, r4H, isRust, false);
+      // Ряд 3: Топ-5 слов слева + Топ-3 эмодзи справа
+      const r3Y = 610;
+      const r3H = 230;
+      const wCol = 556;
+      const eColX = padX + wCol + gap;
+      const eColW = contentW - wCol - gap;
+
+      drawPngCard(ctx, padX, r3Y, wCol, r3H, isRust, false);
       ctx.fillStyle = cMuted;
       ctx.font = "bold 13px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-3 ЭМОДЗИ" : "TOP-3 EMOJI", emoX + 18, r4Y + 15);
+      ctx.fillText("ТОП-5 СЛОВ", padX + 16, r3Y + 14);
+      s.topWords.slice(0, 5).forEach(([w, c], idx) => {
+        ctx.fillStyle = cText;
+        ctx.font = "16px monospace";
+        ctx.fillText(`${idx + 1}. ${w} — ${c}`, padX + 16, r3Y + 46 + idx * 32);
+      });
 
-      const top3Emojis = s.topEmojis.slice(0, 3);
-      ctx.fillStyle = cText;
-      ctx.font = "21px monospace";
-      if (top3Emojis.length) {
-        top3Emojis.forEach(([em, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${em}  ×${c}`, emoX + 18, r4Y + 54 + idx * 46);
-        });
-      } else {
-        ctx.fillStyle = cMuted;
-        ctx.font = "17px monospace";
-        ctx.fillText(t.noEmoji, emoX + 18, r4Y + 54);
-      }
-
-      // Footer
+      drawPngCard(ctx, eColX, r3Y, eColW, r3H, isRust, false);
       ctx.fillStyle = cMuted;
-      ctx.font = "15px monospace";
-      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, padX, 1072);
+      ctx.font = "bold 13px monospace";
+      ctx.fillText("ТОП-3 ЭМОДЗИ", eColX + 16, r3Y + 14);
+      s.topEmojis.slice(0, 3).forEach(([em, c], idx) => {
+        ctx.fillStyle = cText;
+        ctx.font = "20px monospace";
+        ctx.fillText(`${idx + 1}. ${em} ×${c}`, eColX + 16, r3Y + 52 + idx * 46);
+      });
+
+      ctx.fillStyle = cMuted;
+      ctx.font = "14px monospace";
+      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, padX, 946);
 
       const link = document.createElement("a");
       link.download = `tg-wrapped-${s.targetYear}.png`;
@@ -3692,7 +1248,6 @@
         .replaceAll('"', "&quot;");
     }
 
-    updatePixelEyeSvg();
     applyTranslations();
   </script>
 </body>
