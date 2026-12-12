@@ -3327,7 +3327,7 @@
     function exportPng(s) {
       const t = i18n[currentLang];
       const W = 1080;
-      const H = 1350;
+      const H = 1136;
       const canvas = document.createElement("canvas");
       canvas.width = W;
       canvas.height = H;
@@ -3362,8 +3362,8 @@
 
       ctx.font = "10.5px Consolas, monospace";
       ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.13)" : "rgba(150, 158, 172, 0.13)";
-      nonRepeatingPatternPool[3].slice(0, 11).forEach((ln, idx) => {
-        ctx.fillText(ln, 815, 44 + idx * 11);
+      nonRepeatingPatternPool[3].slice(0, 10).forEach((ln, idx) => {
+        ctx.fillText(ln, 815, 42 + idx * 11);
       });
 
       const padX = 56;
@@ -3386,19 +3386,19 @@
 
       ctx.fillStyle = cAccent;
       ctx.font = "bold 17px monospace";
-      ctx.fillText(`//telegram_wrapped · LOCAL_MODE · ${yearLabel}`, padX, 46);
+      ctx.fillText(`//telegram_wrapped · LOCAL_MODE · ${yearLabel}`, padX, 44);
 
       ctx.fillStyle = cText;
       ctx.font = "bold 36px monospace";
       const headerTitle = s.activeIdentityLabel
         ? `TG WRAPPED · ${s.activeIdentityLabel.slice(0, 18)}`
         : `TG WRAPPED · ${yearLabel}`;
-      ctx.fillText(headerTitle, padX, 72);
+      ctx.fillText(headerTitle, padX, 70);
 
-      // ROW 1: Сообщения (слева) + Медиа владельца (справа)
-      const r1Y = 122;
-      const r1H = 152;
-      const msgW = 416;
+      // ROW 1: Сообщения (слева) + Ваши медиа (справа, топ в правой части карточки)
+      const r1Y = 118;
+      const r1H = 164;
+      const msgW = 392;
       const medX = padX + msgW + gap;
       const medW = contentW - msgW - gap;
 
@@ -3409,7 +3409,7 @@
 
       ctx.fillStyle = cText;
       ctx.font = "bold 34px monospace";
-      ctx.fillText(s.totalMsgs.toLocaleString("ru-RU"), padX + 18, r1Y + 38);
+      ctx.fillText(s.totalMsgs.toLocaleString("ru-RU"), padX + 18, r1Y + 40);
 
       const recDayStr = s.bestDay
         ? (currentLang === "ru"
@@ -3417,67 +3417,73 @@
           : `Record day: ${formatRecordDayText(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`)
         : (currentLang === "ru" ? `Рекордный день: ${t.noData}` : `Record day: ${t.noData}`);
       ctx.fillStyle = cSoft;
-      ctx.font = "bold 14px monospace";
-      ctx.fillText(recDayStr.length > 40 ? recDayStr.slice(0, 40) + "…" : recDayStr, padX + 18, r1Y + 94);
+      ctx.font = "bold 13.5px monospace";
+      ctx.fillText(recDayStr.length > 36 ? recDayStr.slice(0, 36) + "…" : recDayStr, padX + 18, r1Y + 102);
 
       const avgDayStr = s.activeDays
         ? `~${(s.totalMsgs / s.activeDays).toFixed(1)} ${t.perDaySuffix}`
         : `0 ${t.perDaySuffix}`;
       ctx.fillStyle = cMuted;
       ctx.font = "13px monospace";
-      ctx.fillText(avgDayStr, padX + 18, r1Y + 120);
+      ctx.fillText(avgDayStr, padX + 18, r1Y + 130);
 
+      // Карточка ВАШИ МЕДИА: слева число + часы медиа общие, справа компактный топ (кружки, стикеры, фото, видео)
       drawPngCard(ctx, medX, r1Y, medW, r1H, isRust, true);
       const ownMediaTotal = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
+      const leftMedColW = 248;
+      const rightTopX = medX + leftMedColW + 10;
+      const rightTopW = medX + medW - 14 - rightTopX;
+
       ctx.fillStyle = cMuted;
       ctx.font = "bold 14px monospace";
-      ctx.fillText(currentLang === "ru" ? "МЕДИА ВЛАДЕЛЬЦА" : "OWN MEDIA", medX + 18, r1Y + 14);
+      ctx.fillText(currentLang === "ru" ? "ВАШИ МЕДИА" : "YOUR MEDIA", medX + 18, r1Y + 14);
 
       ctx.fillStyle = cText;
       ctx.font = "bold 34px monospace";
-      ctx.fillText(ownMediaTotal.toLocaleString("ru-RU"), medX + 18, r1Y + 38);
+      ctx.fillText(ownMediaTotal.toLocaleString("ru-RU"), medX + 18, r1Y + 40);
 
-      ctx.fillStyle = cSoft;
-      ctx.font = "13px monospace";
       const totalMediaHoursText = currentLang === "ru"
         ? `${(s.totalMediaDurationSec / 3600).toFixed(2)} ч. медиа общие`
         : `${(s.totalMediaDurationSec / 3600).toFixed(2)} h total media`;
-      ctx.fillText(totalMediaHoursText, medX + 168, r1Y + 49);
+      ctx.fillStyle = cSoft;
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(totalMediaHoursText, medX + 18, r1Y + 104);
 
       const vidOwnTotal = s.videoMsgCount + s.videoFileCount;
-      const mediaBreakdown = [
-        [currentLang === "ru" ? "Кружки" : "Circles", s.videoMsgCount],
-        [currentLang === "ru" ? "Стикеры" : "Stickers", s.stickerCount],
-        [currentLang === "ru" ? "Фото" : "Photos", s.photoCount],
-        [currentLang === "ru" ? "Видео" : "Videos", vidOwnTotal]
-      ];
-      const subChipW = Math.floor((medW - 36 - 14) / 2);
-      const subChipH = 24;
-      mediaBreakdown.forEach(([mLbl, mCnt], idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const bx = medX + 18 + col * (subChipW + 14);
-        const by = r1Y + 86 + row * (subChipH + 6);
+      const mediaTopRanked = [
+        { label: currentLang === "ru" ? "Кружки" : "Circles", count: s.videoMsgCount },
+        { label: currentLang === "ru" ? "Стикеры" : "Stickers", count: s.stickerCount },
+        { label: currentLang === "ru" ? "Фото" : "Photos", count: s.photoCount },
+        { label: currentLang === "ru" ? "Видео" : "Videos", count: vidOwnTotal }
+      ].sort((a, b) => b.count - a.count);
+
+      const rowH = 30;
+      const rowGap = 4;
+      mediaTopRanked.forEach((item, idx) => {
+        const ry = r1Y + 14 + idx * (rowH + rowGap);
         ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.9)" : "rgba(22, 25, 30, 0.9)";
-        ctx.fillRect(bx, by, subChipW, subChipH);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
+        ctx.fillRect(rightTopX, ry, rightTopW, rowH);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.24)" : "rgba(138, 145, 158, 0.22)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, subChipW, subChipH);
+        ctx.strokeRect(rightTopX, ry, rightTopW, rowH);
 
         ctx.fillStyle = cSoft;
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(`#${idx + 1} ${item.label}`, rightTopX + 8, ry + 8);
+
+        ctx.fillStyle = cText;
         ctx.font = "bold 12.5px monospace";
-        ctx.fillText(`${mLbl}: ${mCnt.toLocaleString("ru-RU")}`, bx + 9, by + 5);
+        ctx.fillText(item.count.toLocaleString("ru-RU"), rightTopX + rightTopW - 62, ry + 8);
       });
 
       // ROW 2: Слева разделённый час (пиковый + самый тихий), справа доп. инфо со статой по месяцам
-      const r2Y = 288;
+      const r2Y = 296;
       const r2H = 196;
       const leftZoneW = 472;
       const rightZoneX = padX + leftZoneW + gap;
       const rightZoneW = contentW - leftZoneW - gap;
       const hourSplitW = (leftZoneW - 10) / 2;
 
-      // Пиковый час
       drawPngCard(ctx, padX, r2Y, hourSplitW, r2H, isRust, false);
       ctx.fillStyle = cMuted;
       ctx.font = "bold 12.5px monospace";
@@ -3492,7 +3498,6 @@
       ctx.font = "12px monospace";
       ctx.fillText(currentLang === "ru" ? "за выбранный период" : "for selected period", padX + 14, r2Y + 122);
 
-      // Самый тихий час
       const qHourX = padX + hourSplitW + 10;
       drawPngCard(ctx, qHourX, r2Y, hourSplitW, r2H, isRust, false);
       ctx.fillStyle = cMuted;
@@ -3508,7 +3513,6 @@
       ctx.font = "12px monospace";
       ctx.fillText(currentLang === "ru" ? "за выбранный период" : "for selected period", qHourX + 14, r2Y + 122);
 
-      // Справа: Доп. информация — стата по месяцам компактно
       drawPngCard(ctx, rightZoneX, r2Y, rightZoneW, r2H, isRust, true);
       ctx.fillStyle = cMuted;
       ctx.font = "bold 12.5px monospace";
@@ -3553,7 +3557,7 @@
       }
 
       // ROW 3: Топ-5 чатов (слева) + Топ-5 по времени в звонках (справа)
-      const r3Y = 498;
+      const r3Y = 506;
       const r3H = 298;
       const listColW = (contentW - gap) / 2;
       const leftListX = padX;
@@ -3567,7 +3571,7 @@
       const top5Chats = s.topChats.slice(0, 5);
       for (let i = 0; i < 5; i++) {
         const itemY = r3Y + 38 + i * 48;
-        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)";
+        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)");
         ctx.fillRect(leftListX + 16, itemY, listColW - 32, 40);
         ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.22)" : "rgba(138, 145, 158, 0.2)";
         ctx.lineWidth = 1;
@@ -3628,7 +3632,7 @@
       }
 
       // ROW 4: Топ-5 слов (слева) + Топ-3 эмодзи (справа)
-      const r4Y = 810;
+      const r4Y = 818;
       const r4H = 224;
       const wordsW = 556;
       const emoX = padX + wordsW + gap;
@@ -3669,44 +3673,10 @@
         ctx.fillText(t.noEmoji, emoX + 18, r4Y + 54);
       }
 
-      // Мини-полоса активности по часам внизу, чтобы карточка оставалась живой и компактной
-      const r5Y = 1048;
-      const r5H = 192;
-      drawPngCard(ctx, padX, r5Y, contentW, r5H, isRust, false);
-      ctx.fillStyle = cMuted;
-      ctx.font = "bold 13px monospace";
-      ctx.fillText(t.lblHours, padX + 18, r5Y + 14);
-
-      const maxH = Math.max(...s.hours, 1);
-      const barsAreaX = padX + 18;
-      const barsAreaY = r5Y + 44;
-      const barsAreaW = contentW - 36;
-      const barsAreaH = 112;
-      const barGap = 6;
-      const barW = (barsAreaW - barGap * 23) / 24;
-
-      for (let h = 0; h < 24; h++) {
-        const val = s.hours[h] || 0;
-        const bh = Math.max(3, Math.round((val / maxH) * barsAreaH));
-        const bx = barsAreaX + h * (barW + barGap);
-        const by = barsAreaY + (barsAreaH - bh);
-        const isPeak = h === s.peakHour && val > 0;
-        ctx.fillStyle = isPeak
-          ? cText
-          : (isRust ? "rgba(212, 166, 98, 0.45)" : "rgba(172, 180, 196, 0.42)");
-        ctx.fillRect(bx, by, barW, bh);
-
-        if (h % 3 === 0) {
-          ctx.fillStyle = cMuted;
-          ctx.font = "11px monospace";
-          ctx.fillText(String(h).padStart(2, "0"), bx + 2, barsAreaY + barsAreaH + 8);
-        }
-      }
-
       // Footer
       ctx.fillStyle = cMuted;
       ctx.font = "15px monospace";
-      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, padX, 1276);
+      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, padX, 1072);
 
       const link = document.createElement("a");
       link.download = `tg-wrapped-${s.targetYear}.png`;
