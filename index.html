@@ -2920,7 +2920,7 @@
       const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       const topCallPartners = [...callPartnerMap.entries()]
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 3)
+        .slice(0, 5)
         .map(([partnerName, sec]) => ({
           name: partnerName,
           hours: +(sec / 3600).toFixed(1)
@@ -2929,6 +2929,11 @@
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
         if (hours[h] > hours[peakHour]) peakHour = h;
+      }
+
+      let quietHour = 0;
+      for (let h = 1; h < 24; h++) {
+        if (hours[h] < hours[quietHour]) quietHour = h;
       }
 
       let bestDay = null;
@@ -2992,6 +2997,8 @@
         grpCount,
         peakHour,
         peakHourCount: hours[peakHour],
+        quietHour,
+        quietHourCount: hours[quietHour],
         totalMediaDurationSec: ownMediaDurationSec,
         totalCallDurationSec,
         callHours,
@@ -3188,7 +3195,7 @@
       }).join("");
 
       const callsTopHtml = s.topCallPartners.length
-        ? `<ul class="call-top-list">${s.topCallPartners.map((p, idx) => `
+        ? `<ul class="call-top-list">${s.topCallPartners.slice(0, 3).map((p, idx) => `
             <li class="chat-item">
               <div class="chat-left">
                 <span>#${idx + 1}</span>
@@ -3290,139 +3297,374 @@
       renderExtraInfoModal();
     }
 
+    function drawPngCard(ctx, x, y, w, h, isRust, highlight = false) {
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      if (isRust) {
+        grad.addColorStop(0, "rgba(24, 18, 12, 0.94)");
+        grad.addColorStop(1, "rgba(13, 10, 7, 0.96)");
+      } else {
+        grad.addColorStop(0, "rgba(20, 23, 28, 0.94)");
+        grad.addColorStop(1, "rgba(10, 12, 15, 0.96)");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = highlight
+        ? (isRust ? "rgba(212, 166, 98, 0.56)" : "rgba(172, 180, 196, 0.52)")
+        : (isRust ? "rgba(182, 140, 82, 0.28)" : "rgba(138, 145, 158, 0.25)");
+      ctx.lineWidth = highlight ? 2 : 1.5;
+      ctx.strokeRect(x, y, w, h);
+
+      // Subtle corner accent ticks
+      ctx.strokeStyle = isRust ? "#c4934b" : "#9198a6";
+      ctx.lineWidth = 2;
+      const tick = 8;
+      ctx.beginPath();
+      ctx.moveTo(x, y + tick); ctx.lineTo(x, y); ctx.lineTo(x + tick, y);
+      ctx.moveTo(x + w - tick, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + tick);
+      ctx.stroke();
+    }
+
     function exportPng(s) {
       const t = i18n[currentLang];
+      const W = 1080;
+      const H = 1380;
       const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1350;
+      canvas.width = W;
+      canvas.height = H;
       const ctx = canvas.getContext("2d");
 
       const isRust = currentTheme === "rust";
-      ctx.fillStyle = isRust ? "#0c0906" : "#07080a";
-      ctx.fillRect(0, 0, 1080, 1350);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isRust) {
+        bgGrad.addColorStop(0, "#120d08");
+        bgGrad.addColorStop(0.5, "#0c0906");
+        bgGrad.addColorStop(1, "#080604");
+      } else {
+        bgGrad.addColorStop(0, "#0b0d10");
+        bgGrad.addColorStop(0.5, "#07080a");
+        bgGrad.addColorStop(1, "#050607");
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
 
+      // Grid dashes + scan bands
       ctx.font = "bold 13px Consolas, monospace";
       ctx.textBaseline = "top";
-      for (let y = 0; y < 1350; y += 10) {
+      for (let y = 0; y < H; y += 10) {
         if (Math.floor(y / 16) % 2 === 0) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-          ctx.fillRect(0, y, 1080, 16);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+          ctx.fillRect(0, y, W, 16);
         }
-        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.22)" : "rgba(104, 110, 122, 0.22)";
-        for (let x = 0; x < 1080; x += 16) {
+        ctx.fillStyle = isRust ? "rgba(152, 114, 62, 0.18)" : "rgba(104, 110, 122, 0.18)";
+        for (let x = 0; x < W; x += 16) {
           ctx.fillText("-", x, y);
         }
       }
 
+      // Decorative ASCII motif in top-right
       ctx.font = "11px Consolas, monospace";
-      ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.16)" : "rgba(150, 158, 172, 0.16)";
+      ctx.fillStyle = isRust ? "rgba(198, 152, 88, 0.14)" : "rgba(150, 158, 172, 0.14)";
       nonRepeatingPatternPool[3].forEach((ln, idx) => {
-        ctx.fillText(ln, 760, 105 + idx * 13);
+        ctx.fillText(ln, 795, 62 + idx * 12);
       });
 
+      // Outer border
       ctx.strokeStyle = isRust ? "rgba(212, 166, 98, 0.45)" : "rgba(172, 180, 196, 0.38)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 36, 1008, 1278);
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
 
-      const yearLabel = s.targetYear === "all"
+      const cText = isRust ? "#d4be95" : "#c9cfd9";
+      const cSoft = isRust ? "#a8916b" : "#969da8";
+      const cMuted = isRust ? "#7d6c50" : "#6e7480";
+      const cAccent = isRust ? "#c4934b" : "#9198a6";
+
+      const isAll = s.targetYear === "all";
+      const yearLabel = isAll
         ? t.allTime
         : (currentLang === "ru" ? `${s.targetYear} ГОД` : `YEAR ${s.targetYear}`);
 
-      ctx.fillStyle = isRust ? "#c4934b" : "#9198a6";
-      ctx.font = "bold 22px monospace";
-      ctx.fillText(`//telegram_wrapped // ${yearLabel}`, 76, 86);
-
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "bold 50px monospace";
-      ctx.fillText(`TG WRAPPED · ${yearLabel}`, 76, 144);
-
-      const totalMedia = s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount;
-      const blocks = [
-        [t.lblTotalMsgs, `${s.totalMsgs.toLocaleString("ru-RU")}`],
-        [t.lblMedia, String(totalMedia)],
-        [t.lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
-        [t.lblExtraInfoCard, t.openExtraInfoBtn]
-      ];
-
-      blocks.forEach(([label, val], i) => {
-        const x = 76 + (i % 2) * 474;
-        const y = 192 + Math.floor(i / 2) * 164;
-        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
-        ctx.fillRect(x, y, 444, 142);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 444, 142);
-
-        ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-        ctx.font = "18px monospace";
-        ctx.fillText(label, x + 22, y + 24);
-        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 32px monospace";
-        ctx.fillText(val, x + 22, y + 70);
-      });
-
-      s.topChats.slice(0, 5).forEach(([name, info], idx) => {
-        const y = 556 + idx * 66;
-        const displayN = formatDisplayName(name, idx);
-        ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
-        ctx.fillRect(76, y, 928, 54);
-        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(76, y, 928, 54);
-
-        ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 22px monospace";
-        const shortN = displayN.length > 30 ? displayN.slice(0, 30) + "..." : displayN;
-        ctx.fillText(`#${idx + 1} ${shortN} [${info.type}]`, 96, y + 16);
-
-        ctx.fillStyle = isRust ? "#a8916b" : "#969da8";
-        ctx.fillText(`${info.count.toLocaleString("ru-RU")} ${t.msgsWord}`, 730, y + 16);
-      });
-
-      const extrasY = 922;
-      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
-      ctx.fillRect(76, extrasY, 560, 250);
-      ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.32)" : "rgba(138, 145, 158, 0.28)";
-      ctx.strokeRect(76, extrasY, 560, 250);
-
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
+      ctx.fillStyle = cAccent;
       ctx.font = "bold 18px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-5 СЛОВ" : "TOP-5 WORDS", 98, extrasY + 22);
+      ctx.fillText(`//telegram_wrapped · LOCAL_MODE · ${yearLabel}`, 64, 58);
+
+      ctx.fillStyle = cText;
+      ctx.font = "bold 40px monospace";
+      const headerTitle = s.activeIdentityLabel
+        ? `TG WRAPPED · ${s.activeIdentityLabel.slice(0, 18)}`
+        : `TG WRAPPED · ${yearLabel}`;
+      ctx.fillText(headerTitle, 64, 88);
+
+      // ROW 1: Messages (left) + Media with own counts (right)
+      const r1Y = 148;
+      const r1H = 166;
+      const msgW = 420;
+      const medX = 64 + msgW + 16;
+      const medW = W - 64 - medX;
+
+      drawPngCard(ctx, 64, r1Y, msgW, r1H, isRust, true);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 15px monospace";
+      ctx.fillText(t.lblTotalMsgs, 84, r1Y + 18);
+
+      ctx.fillStyle = cText;
+      ctx.font = "bold 36px monospace";
+      ctx.fillText(s.totalMsgs.toLocaleString("ru-RU"), 84, r1Y + 46);
+
+      const recDayStr = s.bestDay
+        ? (currentLang === "ru"
+          ? `Рекордный день: ${formatRecordDayText(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`
+          : `Record day: ${formatRecordDayText(s.bestDay.day, isAll)} (${s.bestDay.count.toLocaleString("ru-RU")})`)
+        : (currentLang === "ru" ? `Рекордный день: ${t.noData}` : `Record day: ${t.noData}`);
+      ctx.fillStyle = cSoft;
+      ctx.font = "bold 15px monospace";
+      const recShort = recDayStr.length > 38 ? recDayStr.slice(0, 38) + "…" : recDayStr;
+      ctx.fillText(recShort, 84, r1Y + 104);
+
+      const avgDayStr = s.activeDays
+        ? `~${(s.totalMsgs / s.activeDays).toFixed(1)} ${t.perDaySuffix}`
+        : `0 ${t.perDaySuffix}`;
+      ctx.fillStyle = cMuted;
+      ctx.font = "14px monospace";
+      ctx.fillText(avgDayStr, 84, r1Y + 132);
+
+      // Media card with own кружки, стикеры, фото, видео
+      drawPngCard(ctx, medX, r1Y, medW, r1H, isRust, true);
+      const ownMediaTotal = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 15px monospace";
+      ctx.fillText(currentLang === "ru" ? "МЕДИА ВЛАДЕЛЬЦА" : "OWN MEDIA", medX + 20, r1Y + 18);
+
+      ctx.fillStyle = cText;
+      ctx.font = "bold 36px monospace";
+      ctx.fillText(ownMediaTotal.toLocaleString("ru-RU"), medX + 20, r1Y + 46);
+
+      ctx.fillStyle = cSoft;
+      ctx.font = "13px monospace";
+      ctx.fillText(`${(s.totalMediaDurationSec / 3600).toFixed(2)} ${t.hoursUnit}`, medX + 180, r1Y + 58);
+
+      const vidOwnTotal = s.videoMsgCount + s.videoFileCount;
+      const mediaBreakdown = [
+        [currentLang === "ru" ? "Кружки" : "Circles", s.videoMsgCount],
+        [currentLang === "ru" ? "Стикеры" : "Stickers", s.stickerCount],
+        [currentLang === "ru" ? "Фото" : "Photos", s.photoCount],
+        [currentLang === "ru" ? "Видео" : "Videos", vidOwnTotal]
+      ];
+      const subChipW = Math.floor((medW - 40 - 18) / 2);
+      const subChipH = 26;
+      mediaBreakdown.forEach(([mLbl, mCnt], idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = medX + 20 + col * (subChipW + 18);
+        const by = r1Y + 96 + row * (subChipH + 8);
+        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.9)" : "rgba(22, 25, 30, 0.9)";
+        ctx.fillRect(bx, by, subChipW, subChipH);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, subChipW, subChipH);
+
+        ctx.fillStyle = cSoft;
+        ctx.font = "bold 13px monospace";
+        ctx.fillText(`${mLbl}: ${mCnt.toLocaleString("ru-RU")}`, bx + 10, by + 6);
+      });
+
+      // ROW 2: Split hour card (left: peak hour + msgs, right: quietest hour + msgs)
+      const r2Y = 328;
+      const r2H = 136;
+      const halfW = (W - 128 - 16) / 2;
+
+      drawPngCard(ctx, 64, r2Y, halfW, r2H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(currentLang === "ru" ? "ПИКОВЫЙ ЧАС ЗА ПЕРИОД" : "PEAK HOUR", 84, r2Y + 18);
+      ctx.fillStyle = cText;
+      ctx.font = "bold 32px monospace";
+      ctx.fillText(`${String(s.peakHour).padStart(2, "0")}:00`, 84, r2Y + 46);
+      ctx.fillStyle = cSoft;
+      ctx.font = "bold 16px monospace";
+      ctx.fillText(`${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`, 84, r2Y + 92);
+
+      const qX = 64 + halfW + 16;
+      drawPngCard(ctx, qX, r2Y, halfW, r2H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(currentLang === "ru" ? "САМЫЙ ТИХИЙ ЧАС ЗА ПЕРИОД" : "QUIETEST HOUR", qX + 20, r2Y + 18);
+      ctx.fillStyle = cText;
+      ctx.font = "bold 32px monospace";
+      ctx.fillText(`${String(s.quietHour).padStart(2, "0")}:00`, qX + 20, r2Y + 46);
+      ctx.fillStyle = cSoft;
+      ctx.font = "bold 16px monospace";
+      ctx.fillText(`${s.quietHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`, qX + 20, r2Y + 92);
+
+      // ROW 3: Extra info card containing monthly activity grid
+      const r3Y = 478;
+      const r3H = 192;
+      drawPngCard(ctx, 64, r3Y, W - 128, r3H, isRust, true);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(
+        currentLang === "ru"
+          ? `${t.lblExtraInfoCard} · ${t.secMonthlyStats.toUpperCase()}`
+          : `${t.lblExtraInfoCard} · ${t.secMonthlyStats.toUpperCase()}`,
+        84,
+        r3Y + 16
+      );
+
+      const maxMonthVal = Math.max(...s.months, 1);
+      const mGap = 8;
+      const mCols = 6;
+      const mRows = 2;
+      const mBoxW = Math.floor((W - 168 - mGap * (mCols - 1)) / mCols);
+      const mBoxH = 62;
+
+      for (let mIdx = 0; mIdx < 12; mIdx++) {
+        const mc = mIdx % mCols;
+        const mr = Math.floor(mIdx / mCols);
+        const mx = 84 + mc * (mBoxW + mGap);
+        const my = r3Y + 44 + mr * (mBoxH + mGap);
+        const mVal = s.months[mIdx] || 0;
+        const isBestMonth = mVal === maxMonthVal && mVal > 0;
+
+        ctx.fillStyle = isBestMonth
+          ? (isRust ? "rgba(196, 147, 75, 0.16)" : "rgba(145, 152, 166, 0.16)")
+          : (isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)");
+        ctx.fillRect(mx, my, mBoxW, mBoxH);
+        ctx.strokeStyle = isBestMonth
+          ? cAccent
+          : (isRust ? "rgba(182, 140, 82, 0.24)" : "rgba(138, 145, 158, 0.22)");
+        ctx.lineWidth = isBestMonth ? 1.5 : 1;
+        ctx.strokeRect(mx, my, mBoxW, mBoxH);
+
+        ctx.fillStyle = cMuted;
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(t.monthsShort[mIdx], mx + 10, my + 9);
+
+        ctx.fillStyle = cText;
+        ctx.font = "bold 17px monospace";
+        ctx.fillText(mVal.toLocaleString("ru-RU"), mx + 10, my + 31);
+      }
+
+      // ROW 4: Top-5 chats (left) + Top-5 call duration (right)
+      const r4Y = 684;
+      const r4H = 342;
+      const listColW = (W - 128 - 16) / 2;
+      const leftListX = 64;
+      const rightListX = 64 + listColW + 16;
+
+      drawPngCard(ctx, leftListX, r4Y, listColW, r4H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(currentLang === "ru" ? "ТОП-5 ЧАТОВ" : "TOP-5 CHATS", leftListX + 18, r4Y + 16);
+
+      const top5Chats = s.topChats.slice(0, 5);
+      for (let i = 0; i < 5; i++) {
+        const itemY = r4Y + 46 + i * 54;
+        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)";
+        ctx.fillRect(leftListX + 18, itemY, listColW - 36, 44);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.22)" : "rgba(138, 145, 158, 0.2)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(leftListX + 18, itemY, listColW - 36, 44);
+
+        if (top5Chats[i]) {
+          const [cName, cInfo] = top5Chats[i];
+          const dispName = formatDisplayName(cName, i);
+          const shortName = dispName.length > 18 ? dispName.slice(0, 18) + "…" : dispName;
+          ctx.fillStyle = cText;
+          ctx.font = "bold 15px monospace";
+          ctx.fillText(`#${i + 1} ${shortName}`, leftListX + 28, itemY + 13);
+
+          ctx.fillStyle = cSoft;
+          ctx.font = "bold 14px monospace";
+          ctx.fillText(`${cInfo.count.toLocaleString("ru-RU")}`, leftListX + listColW - 115, itemY + 14);
+        } else {
+          ctx.fillStyle = cMuted;
+          ctx.font = "14px monospace";
+          ctx.fillText(`#${i + 1} —`, leftListX + 28, itemY + 14);
+        }
+      }
+
+      drawPngCard(ctx, rightListX, r4Y, listColW, r4H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(
+        currentLang === "ru" ? "ТОП-5 ПО ВРЕМЕНИ В ЗВОНКАХ" : "TOP-5 BY CALL DURATION",
+        rightListX + 18,
+        r4Y + 16
+      );
+
+      const top5Calls = s.topCallPartners.slice(0, 5);
+      for (let i = 0; i < 5; i++) {
+        const itemY = r4Y + 46 + i * 54;
+        ctx.fillStyle = isRust ? "rgba(25, 19, 14, 0.88)" : "rgba(22, 25, 30, 0.88)";
+        ctx.fillRect(rightListX + 18, itemY, listColW - 36, 44);
+        ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.22)" : "rgba(138, 145, 158, 0.2)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rightListX + 18, itemY, listColW - 36, 44);
+
+        if (top5Calls[i]) {
+          const callItem = top5Calls[i];
+          const dispCall = formatDisplayName(callItem.name, i);
+          const shortCall = dispCall.length > 18 ? dispCall.slice(0, 18) + "…" : dispCall;
+          ctx.fillStyle = cText;
+          ctx.font = "bold 15px monospace";
+          ctx.fillText(`#${i + 1} ${shortCall}`, rightListX + 28, itemY + 13);
+
+          ctx.fillStyle = cAccent;
+          ctx.font = "bold 14px monospace";
+          ctx.fillText(`${callItem.hours} ${t.hoursUnit}`, rightListX + listColW - 95, itemY + 14);
+        } else {
+          ctx.fillStyle = cMuted;
+          ctx.font = "14px monospace";
+          ctx.fillText(`#${i + 1} —`, rightListX + 28, itemY + 14);
+        }
+      }
+
+      // ROW 5: Top-5 words (left) + Top-3 emojis (right)
+      const r5Y = 1040;
+      const r5H = 236;
+      const wordsW = 556;
+      const emoX = 64 + wordsW + 16;
+      const emoW = W - 64 - emoX;
+
+      drawPngCard(ctx, 64, r5Y, wordsW, r5H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(currentLang === "ru" ? "ТОП-5 СЛОВ" : "TOP-5 WORDS", 84, r5Y + 18);
 
       const top5Words = s.topWords.slice(0, 5);
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "21px monospace";
+      ctx.fillStyle = cText;
+      ctx.font = "18px monospace";
       if (top5Words.length) {
         top5Words.forEach(([w, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${w} — ${c}`, 98, extrasY + 62 + idx * 36);
+          ctx.fillText(`${idx + 1}. ${w} — ${c}`, 84, r5Y + 52 + idx * 34);
         });
       } else {
-        ctx.fillText(t.noData, 98, extrasY + 66);
+        ctx.fillStyle = cMuted;
+        ctx.fillText(t.noData, 84, r5Y + 56);
       }
 
-      ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.9)" : "rgba(14, 16, 19, 0.9)";
-      ctx.fillRect(656, extrasY, 348, 250);
-      ctx.strokeRect(656, extrasY, 348, 250);
-
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(currentLang === "ru" ? "ТОП-3 ЭМОДЗИ" : "TOP-3 EMOJI", 678, extrasY + 22);
+      drawPngCard(ctx, emoX, r5Y, emoW, r5H, isRust, false);
+      ctx.fillStyle = cMuted;
+      ctx.font = "bold 14px monospace";
+      ctx.fillText(currentLang === "ru" ? "ТОП-3 ЭМОДЗИ" : "TOP-3 EMOJI", emoX + 20, r5Y + 18);
 
       const top3Emojis = s.topEmojis.slice(0, 3);
-      ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-      ctx.font = "24px monospace";
+      ctx.fillStyle = cText;
+      ctx.font = "22px monospace";
       if (top3Emojis.length) {
         top3Emojis.forEach(([em, c], idx) => {
-          ctx.fillText(`${idx + 1}. ${em}  ×${c}`, 678, extrasY + 68 + idx * 48);
+          ctx.fillText(`${idx + 1}. ${em}  ×${c}`, emoX + 20, r5Y + 60 + idx * 48);
         });
       } else {
-        ctx.font = "21px monospace";
-        ctx.fillText(t.noEmoji, 678, extrasY + 68);
+        ctx.fillStyle = cMuted;
+        ctx.font = "18px monospace";
+        ctx.fillText(t.noEmoji, emoX + 20, r5Y + 60);
       }
 
-      ctx.fillStyle = isRust ? "#7d6c50" : "#6e7480";
-      ctx.font = "19px monospace";
-      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, 76, 1245);
+      // Footer
+      ctx.fillStyle = cMuted;
+      ctx.font = "16px monospace";
+      ctx.fillText(`LOCAL_MODE // ${yearLabel} // tg: @slashkilled`, 64, 1304);
 
       const link = document.createElement("a");
       link.download = `tg-wrapped-${s.targetYear}.png`;
