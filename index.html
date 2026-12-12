@@ -678,6 +678,37 @@
       margin-top: 4px;
     }
 
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .wd-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .wd-box.peak {
+      border-color: var(--border-hi);
+    }
+
+    .wd-name {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .wd-num {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
     .modal-top {
       position: sticky;
       top: -18px;
@@ -860,7 +891,7 @@
       border: 1px solid var(--border-hi);
       padding: 10px 12px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -964,6 +995,21 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       font-weight: 700;
+    }
+
+    .chat-link {
+      color: var(--text);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border-hi);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .chat-link:hover {
+      color: var(--accent);
+      border-bottom-color: var(--text);
     }
 
     .chat-tag {
@@ -1095,7 +1141,7 @@
   <div class="modal-backdrop" id="extraInfoModal" aria-hidden="true">
     <div class="extra-modal-card">
       <div class="modal-top">
-        <span id="extraModalTitle">ДОПОЛНИТЕЛЬНАЯ ИНФА</span>
+        <span id="extraModalTitle">ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ</span>
         <button class="btn" type="button" id="closeExtraModalBtn">[ X ]</button>
       </div>
       <div id="extraInfoBody"></div>
@@ -1279,7 +1325,6 @@
                   <rect x="1" y="4" width="1" height="1" fill="currentColor" />
                   <rect x="7" y="4" width="1" height="1" fill="currentColor" />
                   <rect x="2" y="5" width="5" height="1" fill="currentColor" />
-                  <rect x="4" y="2" width="1" height="2" fill="currentColor" />
                   <rect x="3" y="2" width="3" height="2" fill="currentColor" />
                 </svg>
               </button>
@@ -1288,11 +1333,8 @@
           </div>
 
           <div class="card">
-            <div class="card-title" id="lblAchievements"></div>
+            <div class="card-title" id="lblOtherData"></div>
             <div class="chips" id="achChips"></div>
-
-            <div class="card-title" style="margin-top: 14px;" id="lblBestDay"></div>
-            <div class="sub-val" id="valBestDay" style="color: var(--text);">—</div>
 
             <div class="card-title" style="margin-top: 14px;" id="lblTopWords"></div>
             <div class="chips" id="wordChips"></div>
@@ -1330,8 +1372,8 @@
         mediaNote: "Примечание: пункты Photos и Videos можно отметить или снять по своему выбору — от этого зависит время и размер выгрузки.",
         privacyNote: "Политика конфиденциальности: весь анализ result.json выполняется локально прямо в твоём браузере. Утилита не загружает переписки на серверы и не создана для сбора данных.",
         modalTitle: "СКРИНШОТЫ НАСТРОЕК ЭКСПОРТА",
-        extraModalTitle: "ДОПОЛНИТЕЛЬНАЯ ИНФА",
-        openExtraInfoBtn: "[ ДОП. ИНФА ]",
+        extraModalTitle: "ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ",
+        openExtraInfoBtn: "[ ДОП. ИНФОРМАЦИЯ ]",
         subExtraInfo: "Расширенная аналитика периода",
         backBtn: "<- НА ГЛАВНУЮ",
         pngBtn: "[ СКАЧАТЬ PNG ]",
@@ -1340,10 +1382,9 @@
         lblTotalMsgs: "СООБЩЕНИЙ",
         lblMedia: "МЕДИА",
         lblPeakHour: "ПИКОВЫЙ ЧАС",
-        lblExtraInfoCard: "ДОПОЛНИТЕЛЬНАЯ ИНФА",
+        lblExtraInfoCard: "ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ",
         lblTopChats: "ТОП-8 ЧАТОВ",
-        lblAchievements: "МЕТКИ ПЕРИОДА",
-        lblBestDay: "РЕКОРДНЫЙ ДЕНЬ",
+        lblOtherData: "ПРОЧИЕ ДАННЫЕ",
         lblTopWords: "ЧАСТЫЕ СЛОВА",
         lblTopEmojis: "ТОП-10 ЭМОДЗИ",
         lblHours: "АКТИВНОСТЬ ПО ЧАСАМ [00..23]",
@@ -1360,16 +1401,16 @@
         badJson: "Ошибка парсинга JSON. Проверь файл result.json.",
         monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
         monthsShort: ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"],
-        weekdays: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+        weekdaysShort: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
         secStreak: "Самая длинная серия дней",
         secQuietPeriod: "Самый «тихий» месяц и день",
         secAverages: "Среднее число сообщений на один активный чат и средний день",
         secLongestMsg: "Самое длинное сообщение",
         secPunctuation: "Вопросы и восклицания",
         secMentions: "Ссылки и упоминания",
-        secUniqueWords: "Редкие или уникальные слова / личные слова-маркеры",
         secTimeOfDay: "Время суток и ритм жизни",
-        secWeekdayPeak: "Пик активности по дням недели"
+        secWeekdayPeak: "Пик активности по дням недели",
+        secRecordDay: "Рекордный день"
       },
       en: {
         heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
@@ -1384,7 +1425,7 @@
         mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
         privacyNote: "Privacy notice: all result.json processing runs locally inside your browser. This tool does not upload your messages to external servers and is not built to collect data.",
         modalTitle: "EXPORT SETTINGS SCREENSHOTS",
-        extraModalTitle: "EXTRA INFO",
+        extraModalTitle: "EXTRA INFORMATION",
         openExtraInfoBtn: "[ EXTRA INFO ]",
         subExtraInfo: "Extended period analytics",
         backBtn: "<- HOME",
@@ -1394,10 +1435,9 @@
         lblTotalMsgs: "MESSAGES",
         lblMedia: "MEDIA",
         lblPeakHour: "PEAK HOUR",
-        lblExtraInfoCard: "EXTRA INFO",
+        lblExtraInfoCard: "EXTRA INFORMATION",
         lblTopChats: "TOP-8 CHATS",
-        lblAchievements: "PERIOD TAGS",
-        lblBestDay: "TOP DAY",
+        lblOtherData: "OTHER DATA",
         lblTopWords: "TOP WORDS",
         lblTopEmojis: "TOP-10 EMOJI",
         lblHours: "HOURLY ACTIVITY [00..23]",
@@ -1414,16 +1454,16 @@
         badJson: "JSON parse error. Check your result.json file.",
         monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         monthsShort: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
-        weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        weekdaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         secStreak: "Longest streak of active days",
         secQuietPeriod: "Quiet month and quietest day",
         secAverages: "Average messages per active chat and per day",
         secLongestMsg: "Longest message",
         secPunctuation: "Questions and exclamations",
         secMentions: "Mentions",
-        secUniqueWords: "Rare or unique words / personal marker words",
         secTimeOfDay: "Time of day and daily rhythm",
-        secWeekdayPeak: "Peak activity by day of week"
+        secWeekdayPeak: "Peak activity by day of week",
+        secRecordDay: "Record day"
       }
     };
 
@@ -2151,8 +2191,7 @@
       document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
       document.getElementById("lblExtraInfoCard").textContent = t.lblExtraInfoCard;
       document.getElementById("lblTopChats").textContent = t.lblTopChats;
-      document.getElementById("lblAchievements").textContent = t.lblAchievements;
-      document.getElementById("lblBestDay").textContent = t.lblBestDay;
+      document.getElementById("lblOtherData").textContent = t.lblOtherData;
       document.getElementById("lblTopWords").textContent = t.lblTopWords;
       document.getElementById("lblTopEmojis").textContent = t.lblTopEmojis;
       document.getElementById("lblHours").textContent = t.lblHours;
@@ -2353,6 +2392,29 @@
       return "";
     }
 
+    function isSavedMessagesChat(chat, name) {
+      const lowerName = String(name || "").trim().toLowerCase();
+      const rawType = String(chat?.type || "").toLowerCase();
+      if (rawType.includes("saved")) return true;
+      if (lowerName === "избранное" || lowerName === "saved messages") return true;
+      return false;
+    }
+
+    function extractChatUsername(chat, name) {
+      const candidates = [
+        chat?.username,
+        chat?.user_name,
+        chat?.handle,
+        name
+      ];
+      for (const c of candidates) {
+        if (!c || typeof c !== "string") continue;
+        const m = c.match(/@([A-Za-z0-9_]{3,})/);
+        if (m && m[1]) return m[1];
+      }
+      return "";
+    }
+
     function computeLongestStreak(dayKeys) {
       if (!dayKeys.length) return { days: 0, start: null, end: null };
       const sorted = [...new Set(dayKeys)].sort();
@@ -2489,7 +2551,8 @@
       const chatMap = new Map();
       const hours = Array(24).fill(0);
       const months = Array(12).fill(0);
-      const weekdays = Array(7).fill(0);
+      // Индексы 0..6 соответствуют Пн..Вс
+      const weekdaysMonSun = Array(7).fill(0);
       const dayMap = new Map();
       const wordMap = new Map();
       const emojiMap = new Map();
@@ -2517,6 +2580,8 @@
       for (const chat of list) {
         const name = chat.name || chat.title || `CHAT_${chat.id ?? "?"}`;
         const isPm = chat.type === "personal_chat";
+        const skipSavedForLongest = isSavedMessagesChat(chat, name);
+        const username = extractChatUsername(chat, name);
         let inPeriod = 0;
 
         for (const msg of chat.messages || []) {
@@ -2530,7 +2595,8 @@
           inPeriod++;
           hours[dt.getHours()]++;
           months[dt.getMonth()]++;
-          weekdays[dt.getDay()]++;
+          const monSunIdx = (dt.getDay() + 6) % 7;
+          weekdaysMonSun[monSunIdx]++;
 
           const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
           dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
@@ -2553,7 +2619,7 @@
           const txt = extractText(msg.text);
           if (txt) {
             totalChars += txt.length;
-            if (!longestMsg || txt.length > longestMsg.length) {
+            if (!skipSavedForLongest && (!longestMsg || txt.length > longestMsg.length)) {
               longestMsg = {
                 text: txt,
                 length: txt.length,
@@ -2591,7 +2657,9 @@
           const prev = chatMap.get(name);
           chatMap.set(name, {
             count: (prev ? prev.count : 0) + inPeriod,
-            type: isPm ? t.pmTag : t.grpTag
+            type: isPm ? t.pmTag : t.grpTag,
+            isPm,
+            username: username || prev?.username || ""
           });
         }
       }
@@ -2599,12 +2667,6 @@
       const topChats = [...chatMap.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
       const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-
-      const rareWords = [...wordMap.entries()]
-        .filter(([, c]) => c === 1 || c === 2)
-        .sort((a, b) => b[0].length - a[0].length)
-        .slice(0, 8)
-        .map(([w, c]) => `${w} (${c})`);
 
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
@@ -2625,7 +2687,7 @@
 
       let peakWeekdayIdx = 0;
       for (let wd = 1; wd < 7; wd++) {
-        if (weekdays[wd] > weekdays[peakWeekdayIdx]) peakWeekdayIdx = wd;
+        if (weekdaysMonSun[wd] > weekdaysMonSun[peakWeekdayIdx]) peakWeekdayIdx = wd;
       }
 
       const nightMsgs = hours.slice(0, 6).reduce((a, b) => a + b, 0);
@@ -2684,7 +2746,7 @@
         quietDay,
         quietMonthIdx,
         peakWeekdayIdx,
-        weekdays,
+        weekdaysMonSun,
         nightMsgs,
         morningMsgs,
         dayMsgs,
@@ -2695,7 +2757,6 @@
         exclamationMsgs,
         mentionedYouCount,
         youMentionedCount,
-        rareWords,
         topChats,
         topWords,
         topEmojis,
@@ -2707,7 +2768,7 @@
 
     function formatDisplayName(rawName, idx) {
       if (!hideChatNames) return rawName;
-      return currentLang === "ru" ? `УЧАСТНИК_${idx + 1}` : `USER_${idx + 1}`;
+      return currentLang === "ru" ? `ЮЗЕРНЕЙМ ${idx + 1}` : `USERNAME ${idx + 1}`;
     }
 
     function renderStats(s) {
@@ -2732,12 +2793,18 @@
       ul.innerHTML = "";
       s.topChats.forEach(([name, info], idx) => {
         const displayN = formatDisplayName(name, idx);
+        const safeLabel = escapeHtml(displayN);
+        const canLink = !hideChatNames && info.isPm && info.username;
+        const nameHtml = canLink
+          ? `<a class="chat-link" href="https://t.me/${encodeURIComponent(info.username)}" target="_blank" rel="noopener noreferrer">${safeLabel}</a>`
+          : `<span class="chat-name">${safeLabel}</span>`;
+
         const li = document.createElement("li");
         li.className = "chat-item";
         li.innerHTML = `
           <div class="chat-left">
             <span>#${idx + 1}</span>
-            <span class="chat-name">${escapeHtml(displayN)}</span>
+            ${nameHtml}
             <span class="chat-tag">${info.type}</span>
           </div>
           <span class="chat-num">${info.count.toLocaleString("ru-RU")} ${t.msgsWord}</span>
@@ -2753,10 +2820,6 @@
         d.textContent = tg;
         achEl.appendChild(d);
       });
-
-      document.getElementById("valBestDay").textContent = s.bestDay
-        ? `${formatRecordDayText(s.bestDay.day, s.targetYear === "all")} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
-        : t.noData;
 
       const wEl = document.getElementById("wordChips");
       wEl.innerHTML = "";
@@ -2817,9 +2880,9 @@
           t.secLongestMsg,
           t.secPunctuation,
           t.secMentions,
-          t.secUniqueWords,
           t.secTimeOfDay,
-          t.secWeekdayPeak
+          t.secWeekdayPeak,
+          t.secRecordDay
         ];
         extraInfoBody.innerHTML = emptySections.map((title) => `
           <div class="extra-section">
@@ -2860,71 +2923,70 @@
         ? `Тегали тебя: ${s.mentionedYouCount.toLocaleString("ru-RU")} · Тегал ты: ${s.youMentionedCount.toLocaleString("ru-RU")}`
         : `Mentioned you: ${s.mentionedYouCount.toLocaleString("ru-RU")} · You mentioned: ${s.youMentionedCount.toLocaleString("ru-RU")}`;
 
-      const rareText = s.rareWords.length
-        ? s.rareWords.map((w) => escapeHtml(w)).join(", ")
-        : t.noData;
-
       const rhythmText = currentLang === "ru"
         ? `Ночь (00–05): ${s.nightMsgs} · Утро (06–11): ${s.morningMsgs} · День (12–17): ${s.dayMsgs} · Вечер (18–23): ${s.eveningMsgs}`
         : `Night (00–05): ${s.nightMsgs} · Morning (06–11): ${s.morningMsgs} · Day (12–17): ${s.dayMsgs} · Evening (18–23): ${s.eveningMsgs}`;
 
-      const peakWdName = t.weekdays[s.peakWeekdayIdx];
-      const peakWdCount = s.weekdays[s.peakWeekdayIdx] || 0;
-      const weekdayBreakdown = t.weekdays
-        .map((wd, idx) => `${wd.slice(0, 2)}: ${s.weekdays[idx]}`)
-        .join(" · ");
+      const peakWdShort = t.weekdaysShort[s.peakWeekdayIdx];
+      const peakWdCount = s.weekdaysMonSun[s.peakWeekdayIdx] || 0;
+      const weekdayCellsHtml = t.weekdaysShort.map((wd, idx) => {
+        const val = s.weekdaysMonSun[idx] || 0;
+        const isPeak = idx === s.peakWeekdayIdx && val > 0;
+        return `
+          <div class="wd-box ${isPeak ? "peak" : ""}">
+            <div class="wd-name">${escapeHtml(wd)}</div>
+            <div class="wd-num">${val.toLocaleString("ru-RU")}</div>
+          </div>
+        `;
+      }).join("");
 
-      const sections = [
-        {
-          title: t.secStreak,
-          body: streakText
-        },
-        {
-          title: t.secQuietPeriod,
-          body: currentLang === "ru"
-            ? `Месяц: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · День: ${quietDayStr}`
-            : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`
-        },
-        {
-          title: t.secAverages,
-          body: currentLang === "ru"
-            ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
-            : `Per active chat: ${avgPerChat} · Per active day: ${avgPerDay}`
-        },
-        {
-          title: t.secLongestMsg,
-          body: longestText
-        },
-        {
-          title: t.secPunctuation,
-          body: punctText
-        },
-        {
-          title: t.secMentions,
-          body: mentionsText
-        },
-        {
-          title: t.secUniqueWords,
-          body: rareText
-        },
-        {
-          title: t.secTimeOfDay,
-          body: rhythmText
-        },
-        {
-          title: t.secWeekdayPeak,
-          body: `${peakWdName} — ${peakWdCount} ${t.msgsWord}`,
-          sub: weekdayBreakdown
-        }
-      ];
+      const bestDayText = s.bestDay
+        ? `${formatRecordDayText(s.bestDay.day, isAll)} — ${s.bestDay.count.toLocaleString("ru-RU")} ${t.msgsWord}`
+        : t.noData;
 
-      extraInfoBody.innerHTML = sections.map((sec) => `
+      extraInfoBody.innerHTML = `
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(sec.title)}</div>
-          <div class="extra-sec-body">${sec.body}</div>
-          ${sec.sub ? `<div class="extra-sec-sub">${escapeHtml(sec.sub)}</div>` : ""}
+          <div class="extra-sec-title">${escapeHtml(t.secStreak)}</div>
+          <div class="extra-sec-body">${escapeHtml(streakText)}</div>
         </div>
-      `).join("");
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secQuietPeriod)}</div>
+          <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
+            ? `Месяц: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · День: ${quietDayStr}`
+            : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secAverages)}</div>
+          <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
+            ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
+            : `Per active chat: ${avgPerChat} · Per active day: ${avgPerDay}`)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secLongestMsg)}</div>
+          <div class="extra-sec-body">${longestText}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
+          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secMentions)}</div>
+          <div class="extra-sec-body">${escapeHtml(mentionsText)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secTimeOfDay)}</div>
+          <div class="extra-sec-body">${escapeHtml(rhythmText)}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secWeekdayPeak)}</div>
+          <div class="extra-sec-body">${escapeHtml(`${peakWdShort} — ${peakWdCount} ${t.msgsWord}`)}</div>
+          <div class="weekday-row">${weekdayCellsHtml}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
+          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
+        </div>
+      `;
     }
 
     function renderEmptyPreview() {
@@ -2936,7 +2998,6 @@
       document.getElementById("subMedia").textContent = "—";
       document.getElementById("valPeakHour").textContent = "—";
       document.getElementById("subPeakHour").textContent = "—";
-      document.getElementById("valBestDay").textContent = "—";
 
       document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
         <li class="chat-item">
@@ -3031,8 +3092,8 @@
         ctx.font = "18px monospace";
         ctx.fillText(label, x + 22, y + 24);
         ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 36px monospace";
-        ctx.fillText(val, x + 22, y + 68);
+        ctx.font = "bold 32px monospace";
+        ctx.fillText(val, x + 22, y + 70);
       });
 
       s.topChats.slice(0, 5).forEach(([name, info], idx) => {
