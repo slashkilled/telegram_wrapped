@@ -175,7 +175,6 @@
       100% { opacity: 0; transform: scale(2.9, 2.4); filter: blur(14px); }
     }
 
-    /* Центральная колонка остаётся ровно по центру */
     .wrap {
       position: relative;
       z-index: 2;
@@ -184,7 +183,6 @@
       padding: 20px 14px 76px;
     }
 
-    /* Плеер сидит в правом верхнем углу и подгоняется по высоте под титульную табличку */
     .detached-right-player {
       --player-gap: 12px;
       --player-meta-pad-y: 10px;
@@ -638,7 +636,53 @@
       padding: 18px;
     }
 
+    .extra-modal-card {
+      width: min(96vw, 720px);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      padding: 18px;
+    }
+
+    .extra-section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .extra-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .extra-sec-title {
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .extra-sec-body {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .extra-sec-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .modal-top {
+      position: sticky;
+      top: -18px;
+      background: var(--surface);
+      z-index: 2;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -806,6 +850,65 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 14px;
+    }
+
+    .card-extra-btn {
+      margin-top: 4px;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card-extra-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--text);
+    }
+
+    .card-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-head-row .card-title {
+      margin-bottom: 0;
+    }
+
+    .pixel-eye-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 22px;
+      padding: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--soft);
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .pixel-eye-btn:hover,
+    .pixel-eye-btn.hidden-names {
+      color: var(--text);
+      border-color: var(--border-hi);
+    }
+
+    .pixel-eye-svg {
+      width: 18px;
+      height: 12px;
+      display: block;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
     }
 
     .card-title {
@@ -989,6 +1092,16 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="extraInfoModal" aria-hidden="true">
+    <div class="extra-modal-card">
+      <div class="modal-top">
+        <span id="extraModalTitle">ДОПОЛНИТЕЛЬНАЯ ИНФА</span>
+        <button class="btn" type="button" id="closeExtraModalBtn">[ X ]</button>
+      </div>
+      <div id="extraInfoBody"></div>
+    </div>
+  </div>
+
   <aside class="detached-right-player" id="ipodPlayer" aria-label="iPod nano music player">
     <div class="player-top-bar" id="playerDragHandle" title="Drag player">
       <span><span class="player-drag-grip">[::]</span> IPOD_NANO // BGM</span>
@@ -1136,9 +1249,9 @@
             <div class="sub-val" id="subTotalMsgs">—</div>
           </div>
           <div class="card">
-            <div class="card-title" id="lblActiveChats"></div>
-            <div class="big-val" id="valActiveChats">0</div>
-            <div class="sub-val" id="subActiveChats">—</div>
+            <div class="card-title" id="lblMedia"></div>
+            <div class="big-val" id="valMedia">0</div>
+            <div class="sub-val" id="subMedia">—</div>
           </div>
           <div class="card">
             <div class="card-title" id="lblPeakHour"></div>
@@ -1146,15 +1259,31 @@
             <div class="sub-val" id="subPeakHour">—</div>
           </div>
           <div class="card">
-            <div class="card-title" id="lblMedia"></div>
-            <div class="big-val" id="valMedia">0</div>
-            <div class="sub-val" id="subMedia">—</div>
+            <div class="card-title" id="lblExtraInfoCard"></div>
+            <button class="card-extra-btn" type="button" id="openExtraInfoBtn"></button>
+            <div class="sub-val" id="subExtraInfo"></div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-title" id="lblTopChats"></div>
+            <div class="card-head-row">
+              <div class="card-title" id="lblTopChats"></div>
+              <button class="pixel-eye-btn" type="button" id="toggleChatNamesBtn" title="Toggle chat names">
+                <svg class="pixel-eye-svg" id="pixelEyeIcon" viewBox="0 0 9 6" aria-hidden="true">
+                  <rect x="2" y="0" width="5" height="1" fill="currentColor" />
+                  <rect x="1" y="1" width="1" height="1" fill="currentColor" />
+                  <rect x="7" y="1" width="1" height="1" fill="currentColor" />
+                  <rect x="0" y="2" width="1" height="2" fill="currentColor" />
+                  <rect x="8" y="2" width="1" height="2" fill="currentColor" />
+                  <rect x="1" y="4" width="1" height="1" fill="currentColor" />
+                  <rect x="7" y="4" width="1" height="1" fill="currentColor" />
+                  <rect x="2" y="5" width="5" height="1" fill="currentColor" />
+                  <rect x="4" y="2" width="1" height="2" fill="currentColor" />
+                  <rect x="3" y="2" width="3" height="2" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
             <ul class="chat-list" id="topChatsList"></ul>
           </div>
 
@@ -1201,14 +1330,17 @@
         mediaNote: "Примечание: пункты Photos и Videos можно отметить или снять по своему выбору — от этого зависит время и размер выгрузки.",
         privacyNote: "Политика конфиденциальности: весь анализ result.json выполняется локально прямо в твоём браузере. Утилита не загружает переписки на серверы и не создана для сбора данных.",
         modalTitle: "СКРИНШОТЫ НАСТРОЕК ЭКСПОРТА",
+        extraModalTitle: "ДОПОЛНИТЕЛЬНАЯ ИНФА",
+        openExtraInfoBtn: "[ ДОП. ИНФА ]",
+        subExtraInfo: "Расширенная аналитика периода",
         backBtn: "<- НА ГЛАВНУЮ",
         pngBtn: "[ СКАЧАТЬ PNG ]",
         allTime: "ВСЁ ВРЕМЯ",
         preDecBanner: "В загруженном файле есть данные до 1 декабря. Полноценный годовой Wrapped открывается с декабря каждого года.",
         lblTotalMsgs: "СООБЩЕНИЙ",
-        lblActiveChats: "АКТИВНЫХ ЧАТОВ",
-        lblPeakHour: "ПИКОВЫЙ ЧАС",
         lblMedia: "МЕДИА",
+        lblPeakHour: "ПИКОВЫЙ ЧАС",
+        lblExtraInfoCard: "ДОПОЛНИТЕЛЬНАЯ ИНФА",
         lblTopChats: "ТОП-8 ЧАТОВ",
         lblAchievements: "МЕТКИ ПЕРИОДА",
         lblBestDay: "РЕКОРДНЫЙ ДЕНЬ",
@@ -1226,7 +1358,18 @@
         loaderProc: "ОБРАБОТКА result.json",
         loaderPreview: "ОТКРЫТИЕ ПРЕВЬЮ КАРТОЧЕК",
         badJson: "Ошибка парсинга JSON. Проверь файл result.json.",
-        monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+        monthsWords: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+        monthsShort: ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"],
+        weekdays: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+        secStreak: "Самая длинная серия дней",
+        secQuietPeriod: "Самый «тихий» месяц и день",
+        secAverages: "Среднее число сообщений на один активный чат и средний день",
+        secLongestMsg: "Самое длинное сообщение",
+        secPunctuation: "Вопросы и восклицания",
+        secMentions: "Ссылки и упоминания",
+        secUniqueWords: "Редкие или уникальные слова / личные слова-маркеры",
+        secTimeOfDay: "Время суток и ритм жизни",
+        secWeekdayPeak: "Пик активности по дням недели"
       },
       en: {
         heroDesc: "Utility for displaying yearly wrap-ups and general account stats using result.json exported from Telegram Desktop.",
@@ -1241,14 +1384,17 @@
         mediaNote: "Note: Photos and Videos checkboxes can be enabled or disabled as you prefer — export time and size depend on this choice.",
         privacyNote: "Privacy notice: all result.json processing runs locally inside your browser. This tool does not upload your messages to external servers and is not built to collect data.",
         modalTitle: "EXPORT SETTINGS SCREENSHOTS",
+        extraModalTitle: "EXTRA INFO",
+        openExtraInfoBtn: "[ EXTRA INFO ]",
+        subExtraInfo: "Extended period analytics",
         backBtn: "<- HOME",
         pngBtn: "[ SAVE PNG ]",
         allTime: "ALL_TIME",
         preDecBanner: "The loaded file contains data prior to December 1. A full annual Wrapped opens starting in December each year.",
         lblTotalMsgs: "MESSAGES",
-        lblActiveChats: "ACTIVE CHATS",
-        lblPeakHour: "PEAK HOUR",
         lblMedia: "MEDIA",
+        lblPeakHour: "PEAK HOUR",
+        lblExtraInfoCard: "EXTRA INFO",
         lblTopChats: "TOP-8 CHATS",
         lblAchievements: "PERIOD TAGS",
         lblBestDay: "TOP DAY",
@@ -1266,7 +1412,18 @@
         loaderProc: "PROCESSING result.json",
         loaderPreview: "OPENING CARD PREVIEW",
         badJson: "JSON parse error. Check your result.json file.",
-        monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        monthsWords: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        monthsShort: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
+        weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        secStreak: "Longest streak of active days",
+        secQuietPeriod: "Quiet month and quietest day",
+        secAverages: "Average messages per active chat and per day",
+        secLongestMsg: "Longest message",
+        secPunctuation: "Questions and exclamations",
+        secMentions: "Mentions",
+        secUniqueWords: "Rare or unique words / personal marker words",
+        secTimeOfDay: "Time of day and daily rhythm",
+        secWeekdayPeak: "Peak activity by day of week"
       }
     };
 
@@ -1504,6 +1661,7 @@
     let selectedYear = 2026;
     let currentStats = null;
     let isPreviewMode = false;
+    let hideChatNames = false;
 
     const crtOverlay = document.getElementById("crtOverlay");
     const homeScreen = document.getElementById("homeScreen");
@@ -1526,6 +1684,50 @@
     const screensModal = document.getElementById("screensModal");
     const showScreensBtn = document.getElementById("showScreensBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
+    const extraInfoModal = document.getElementById("extraInfoModal");
+    const openExtraInfoBtn = document.getElementById("openExtraInfoBtn");
+    const closeExtraModalBtn = document.getElementById("closeExtraModalBtn");
+    const extraInfoBody = document.getElementById("extraInfoBody");
+    const toggleChatNamesBtn = document.getElementById("toggleChatNamesBtn");
+    const pixelEyeIcon = document.getElementById("pixelEyeIcon");
+
+    function updatePixelEyeSvg() {
+      if (hideChatNames) {
+        pixelEyeIcon.innerHTML = `
+          <rect x="0" y="2" width="1" height="2" fill="currentColor" />
+          <rect x="1" y="4" width="2" height="1" fill="currentColor" />
+          <rect x="3" y="5" width="3" height="1" fill="currentColor" />
+          <rect x="6" y="4" width="2" height="1" fill="currentColor" />
+          <rect x="8" y="2" width="1" height="2" fill="currentColor" />
+          <rect x="2" y="1" width="1" height="1" fill="currentColor" />
+          <rect x="4" y="1" width="1" height="1" fill="currentColor" />
+          <rect x="6" y="1" width="1" height="1" fill="currentColor" />
+        `;
+      } else {
+        pixelEyeIcon.innerHTML = `
+          <rect x="2" y="0" width="5" height="1" fill="currentColor" />
+          <rect x="1" y="1" width="1" height="1" fill="currentColor" />
+          <rect x="7" y="1" width="1" height="1" fill="currentColor" />
+          <rect x="0" y="2" width="1" height="2" fill="currentColor" />
+          <rect x="8" y="2" width="1" height="2" fill="currentColor" />
+          <rect x="1" y="4" width="1" height="1" fill="currentColor" />
+          <rect x="7" y="4" width="1" height="1" fill="currentColor" />
+          <rect x="2" y="5" width="5" height="1" fill="currentColor" />
+          <rect x="3" y="2" width="3" height="2" fill="currentColor" />
+        `;
+      }
+      toggleChatNamesBtn.classList.toggle("hidden-names", hideChatNames);
+    }
+
+    toggleChatNamesBtn.addEventListener("click", () => {
+      hideChatNames = !hideChatNames;
+      updatePixelEyeSvg();
+      if (currentStats) {
+        renderStats(currentStats);
+      } else if (isPreviewMode) {
+        renderEmptyPreview();
+      }
+    });
 
     const nonRepeatingPatternPool = [
       [
@@ -1937,14 +2139,17 @@
       document.getElementById("mediaNote").textContent = t.mediaNote;
       document.getElementById("privacyNote").textContent = t.privacyNote;
       document.getElementById("modalTitle").textContent = t.modalTitle;
+      document.getElementById("extraModalTitle").textContent = t.extraModalTitle;
+      openExtraInfoBtn.textContent = t.openExtraInfoBtn;
+      document.getElementById("subExtraInfo").textContent = t.subExtraInfo;
       backBtn.textContent = t.backBtn;
       pngBtn.textContent = t.pngBtn;
       preDecBanner.textContent = t.preDecBanner;
 
       document.getElementById("lblTotalMsgs").textContent = t.lblTotalMsgs;
-      document.getElementById("lblActiveChats").textContent = t.lblActiveChats;
-      document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
       document.getElementById("lblMedia").textContent = t.lblMedia;
+      document.getElementById("lblPeakHour").textContent = t.lblPeakHour;
+      document.getElementById("lblExtraInfoCard").textContent = t.lblExtraInfoCard;
       document.getElementById("lblTopChats").textContent = t.lblTopChats;
       document.getElementById("lblAchievements").textContent = t.lblAchievements;
       document.getElementById("lblBestDay").textContent = t.lblBestDay;
@@ -1964,6 +2169,7 @@
         currentStats = analyzeExport(parsedData, selectedYear);
         renderStats(currentStats);
       }
+      renderExtraInfoModal();
       window.dispatchEvent(new Event("resize"));
     }
 
@@ -1992,6 +2198,24 @@
       if (e.target === screensModal) {
         screensModal.classList.remove("open");
         screensModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    openExtraInfoBtn.addEventListener("click", () => {
+      renderExtraInfoModal();
+      extraInfoModal.classList.add("open");
+      extraInfoModal.setAttribute("aria-hidden", "false");
+    });
+
+    closeExtraModalBtn.addEventListener("click", () => {
+      extraInfoModal.classList.remove("open");
+      extraInfoModal.setAttribute("aria-hidden", "true");
+    });
+
+    extraInfoModal.addEventListener("click", (e) => {
+      if (e.target === extraInfoModal) {
+        extraInfoModal.classList.remove("open");
+        extraInfoModal.setAttribute("aria-hidden", "true");
       }
     });
 
@@ -2045,6 +2269,7 @@
           homeScreenBody.style.display = "none";
           dashboard.classList.add("visible");
           renderEmptyPreview();
+          renderExtraInfoModal();
           window.dispatchEvent(new Event("resize"));
         }, 80);
       });
@@ -2128,6 +2353,35 @@
       return "";
     }
 
+    function computeLongestStreak(dayKeys) {
+      if (!dayKeys.length) return { days: 0, start: null, end: null };
+      const sorted = [...new Set(dayKeys)].sort();
+      let bestLen = 1;
+      let bestStart = sorted[0];
+      let bestEnd = sorted[0];
+
+      let curLen = 1;
+      let curStart = sorted[0];
+
+      for (let i = 1; i < sorted.length; i++) {
+        const prevDate = new Date(`${sorted[i - 1]}T00:00:00Z`);
+        const curDate = new Date(`${sorted[i]}T00:00:00Z`);
+        const diffDays = Math.round((curDate - prevDate) / 86400000);
+        if (diffDays === 1) {
+          curLen++;
+          if (curLen > bestLen) {
+            bestLen = curLen;
+            bestStart = curStart;
+            bestEnd = sorted[i];
+          }
+        } else {
+          curLen = 1;
+          curStart = sorted[i];
+        }
+      }
+      return { days: bestLen, start: bestStart, end: bestEnd };
+    }
+
     function initData(json, fileName) {
       parsedData = json;
       const list = json?.chats?.list || (Array.isArray(json?.chats) ? json.chats : []);
@@ -2149,6 +2403,7 @@
       renderYearTabs();
       currentStats = analyzeExport(parsedData, selectedYear);
       renderStats(currentStats);
+      renderExtraInfoModal();
       updateDecBanner(currentStats);
 
       homeScreen.classList.add("hidden");
@@ -2183,6 +2438,7 @@
             renderYearTabs();
             currentStats = analyzeExport(parsedData, selectedYear);
             renderStats(currentStats);
+            renderExtraInfoModal();
             updateDecBanner(currentStats);
           });
         });
@@ -2216,18 +2472,31 @@
       "the", "and", "for", "that", "with", "you", "this", "are", "was", "have", "not", "but", "from", "they", "what"
     ]);
 
+    function isOwnMessage(msg, ownId, ownName) {
+      const fId = msg.from_id != null ? String(msg.from_id) : "";
+      const fName = msg.from ? String(msg.from).trim() : "";
+      if (ownId && fId && fId === String(ownId)) return true;
+      if (ownName && fName && fName === ownName) return true;
+      return false;
+    }
+
     function analyzeExport(data, targetYear) {
       const t = i18n[currentLang];
       const list = data?.chats?.list || (Array.isArray(data?.chats) ? data.chats : []);
+      const ownId = data?.personal_information?.user_id ?? data?.user_id ?? null;
+      const ownName = (data?.personal_information?.name || "").trim();
+
       const chatMap = new Map();
       const hours = Array(24).fill(0);
       const months = Array(12).fill(0);
+      const weekdays = Array(7).fill(0);
       const dayMap = new Map();
       const wordMap = new Map();
       const emojiMap = new Map();
 
       let totalMsgs = 0;
       let totalChars = 0;
+      let totalMediaDurationSec = 0;
       let voiceCount = 0;
       let videoMsgCount = 0;
       let videoFileCount = 0;
@@ -2236,6 +2505,12 @@
       let pmCount = 0;
       let grpCount = 0;
       let earliestDate = null;
+
+      let longestMsg = null;
+      let questionMsgs = 0;
+      let exclamationMsgs = 0;
+      let mentionedYouCount = 0;
+      let youMentionedCount = 0;
 
       const emojiRe = /\p{Extended_Pictographic}/gu;
 
@@ -2255,9 +2530,16 @@
           inPeriod++;
           hours[dt.getHours()]++;
           months[dt.getMonth()]++;
+          weekdays[dt.getDay()]++;
 
           const dayKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
           dayMap.set(dayKey, (dayMap.get(dayKey) || 0) + 1);
+
+          if (typeof msg.duration_seconds === "number" && Number.isFinite(msg.duration_seconds)) {
+            totalMediaDurationSec += msg.duration_seconds;
+          } else if (typeof msg.duration === "number" && Number.isFinite(msg.duration)) {
+            totalMediaDurationSec += msg.duration;
+          }
 
           if (msg.media_type === "voice_message") voiceCount++;
           else if (msg.media_type === "video_message") videoMsgCount++;
@@ -2271,6 +2553,27 @@
           const txt = extractText(msg.text);
           if (txt) {
             totalChars += txt.length;
+            if (!longestMsg || txt.length > longestMsg.length) {
+              longestMsg = {
+                text: txt,
+                length: txt.length,
+                chatName: name,
+                dayKey
+              };
+            }
+
+            if (txt.includes("?")) questionMsgs++;
+            if (txt.includes("!")) exclamationMsgs++;
+
+            const mentionMatches = txt.match(/@[A-Za-z0-9_]{2,}/g) || [];
+            if (mentionMatches.length) {
+              if (isOwnMessage(msg, ownId, ownName)) {
+                youMentionedCount += mentionMatches.length;
+              } else {
+                mentionedYouCount += mentionMatches.length;
+              }
+            }
+
             const ems = txt.match(emojiRe);
             if (ems) {
               for (const em of ems) emojiMap.set(em, (emojiMap.get(em) || 0) + 1);
@@ -2297,15 +2600,40 @@
       const topWords = [...wordMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       const topEmojis = [...emojiMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
 
+      const rareWords = [...wordMap.entries()]
+        .filter(([, c]) => c === 1 || c === 2)
+        .sort((a, b) => b[0].length - a[0].length)
+        .slice(0, 8)
+        .map(([w, c]) => `${w} (${c})`);
+
       let peakHour = 0;
       for (let h = 1; h < 24; h++) {
         if (hours[h] > hours[peakHour]) peakHour = h;
       }
 
       let bestDay = null;
+      let quietDay = null;
       for (const [day, count] of dayMap.entries()) {
         if (!bestDay || count > bestDay.count) bestDay = { day, count };
+        if (!quietDay || count < quietDay.count) quietDay = { day, count };
       }
+
+      let quietMonthIdx = 0;
+      for (let m = 1; m < 12; m++) {
+        if (months[m] < months[quietMonthIdx]) quietMonthIdx = m;
+      }
+
+      let peakWeekdayIdx = 0;
+      for (let wd = 1; wd < 7; wd++) {
+        if (weekdays[wd] > weekdays[peakWeekdayIdx]) peakWeekdayIdx = wd;
+      }
+
+      const nightMsgs = hours.slice(0, 6).reduce((a, b) => a + b, 0);
+      const morningMsgs = hours.slice(6, 12).reduce((a, b) => a + b, 0);
+      const dayMsgs = hours.slice(12, 18).reduce((a, b) => a + b, 0);
+      const eveningMsgs = hours.slice(18, 24).reduce((a, b) => a + b, 0);
+
+      const streak = computeLongestStreak([...dayMap.keys()]);
 
       const hasPhotos = photoCount > 0;
       const hasVideos = videoMsgCount + videoFileCount > 0;
@@ -2343,6 +2671,7 @@
         grpCount,
         peakHour,
         peakHourCount: hours[peakHour],
+        totalMediaDurationSec,
         voiceCount,
         videoMsgCount,
         videoFileCount,
@@ -2352,6 +2681,21 @@
         hasVideos,
         avgLen: totalMsgs ? Math.round(totalChars / totalMsgs) : 0,
         bestDay,
+        quietDay,
+        quietMonthIdx,
+        peakWeekdayIdx,
+        weekdays,
+        nightMsgs,
+        morningMsgs,
+        dayMsgs,
+        eveningMsgs,
+        streak,
+        longestMsg,
+        questionMsgs,
+        exclamationMsgs,
+        mentionedYouCount,
+        youMentionedCount,
+        rareWords,
         topChats,
         topWords,
         topEmojis,
@@ -2361,41 +2705,39 @@
       };
     }
 
+    function formatDisplayName(rawName, idx) {
+      if (!hideChatNames) return rawName;
+      return currentLang === "ru" ? `УЧАСТНИК_${idx + 1}` : `USER_${idx + 1}`;
+    }
+
     function renderStats(s) {
       const t = i18n[currentLang];
       document.getElementById("valTotalMsgs").textContent = s.totalMsgs.toLocaleString("ru-RU");
       const perDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
       document.getElementById("subTotalMsgs").textContent = `~${perDay} ${t.perDaySuffix} · ${s.avgLen} ${t.charsWord}`;
 
-      document.getElementById("valActiveChats").textContent = s.activeChats.toLocaleString("ru-RU");
-      document.getElementById("subActiveChats").textContent = `${t.pmTag}: ${s.pmCount} · ${t.grpTag}: ${s.grpCount}`;
+      const mediaSum = (s.hasPhotos || s.hasVideos)
+        ? (s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount)
+        : (s.voiceCount + s.stickerCount);
+      document.getElementById("valMedia").textContent = mediaSum.toLocaleString("ru-RU");
+      const mediaHours = (s.totalMediaDurationSec / 3600).toFixed(2);
+      document.getElementById("subMedia").textContent = currentLang === "ru"
+        ? `Суммарно медиа: ${mediaHours} ч.`
+        : `Total media duration: ${mediaHours} h`;
 
       document.getElementById("valPeakHour").textContent = `${String(s.peakHour).padStart(2, "0")}:00`;
       document.getElementById("subPeakHour").textContent = `${s.peakHourCount.toLocaleString("ru-RU")} ${t.msgsWord}`;
 
-      if (s.hasPhotos || s.hasVideos) {
-        const sum = s.voiceCount + s.videoMsgCount + s.videoFileCount + s.photoCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = currentLang === "ru"
-          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
-          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
-      } else {
-        const sum = s.voiceCount + s.stickerCount;
-        document.getElementById("valMedia").textContent = sum.toLocaleString("ru-RU");
-        document.getElementById("subMedia").textContent = currentLang === "ru"
-          ? `${sum.toLocaleString("ru-RU")} медиафайлов (подробности в метках)`
-          : `${sum.toLocaleString("ru-RU")} media items (details in tags)`;
-      }
-
       const ul = document.getElementById("topChatsList");
       ul.innerHTML = "";
       s.topChats.forEach(([name, info], idx) => {
+        const displayN = formatDisplayName(name, idx);
         const li = document.createElement("li");
         li.className = "chat-item";
         li.innerHTML = `
           <div class="chat-left">
             <span>#${idx + 1}</span>
-            <span class="chat-name">${escapeHtml(name)}</span>
+            <span class="chat-name">${escapeHtml(displayN)}</span>
             <span class="chat-tag">${info.type}</span>
           </div>
           <span class="chat-num">${info.count.toLocaleString("ru-RU")} ${t.msgsWord}</span>
@@ -2455,9 +2797,7 @@
 
       const mGrid = document.getElementById("monthsGrid");
       mGrid.innerHTML = "";
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const mNames = t.monthsShort;
       const maxM = Math.max(...s.months, 1);
       s.months.forEach((val, i) => {
         const box = document.createElement("div");
@@ -2467,22 +2807,140 @@
       });
     }
 
+    function renderExtraInfoModal() {
+      const t = i18n[currentLang];
+      if (!currentStats) {
+        const emptySections = [
+          t.secStreak,
+          t.secQuietPeriod,
+          t.secAverages,
+          t.secLongestMsg,
+          t.secPunctuation,
+          t.secMentions,
+          t.secUniqueWords,
+          t.secTimeOfDay,
+          t.secWeekdayPeak
+        ];
+        extraInfoBody.innerHTML = emptySections.map((title) => `
+          <div class="extra-section">
+            <div class="extra-sec-title">${escapeHtml(title)}</div>
+            <div class="extra-sec-body">—</div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const s = currentStats;
+      const isAll = s.targetYear === "all";
+      const avgPerChat = s.activeChats ? (s.totalMsgs / s.activeChats).toFixed(1) : "0";
+      const avgPerDay = s.activeDays ? (s.totalMsgs / s.activeDays).toFixed(1) : "0";
+      const quietMonthName = t.monthsWords[s.quietMonthIdx];
+      const quietMonthCount = s.months[s.quietMonthIdx] || 0;
+      const quietDayStr = s.quietDay
+        ? `${formatRecordDayText(s.quietDay.day, isAll)} (${s.quietDay.count} ${t.msgsWord})`
+        : t.noData;
+
+      const streakText = s.streak.days > 0
+        ? (currentLang === "ru"
+          ? `${s.streak.days} дн. (${formatRecordDayText(s.streak.start, true)} — ${formatRecordDayText(s.streak.end, true)})`
+          : `${s.streak.days} days (${formatRecordDayText(s.streak.start, true)} — ${formatRecordDayText(s.streak.end, true)})`)
+        : t.noData;
+
+      const longestText = s.longestMsg
+        ? (currentLang === "ru"
+          ? `${s.longestMsg.length} ${t.charsWord}: «${escapeHtml(s.longestMsg.text.slice(0, 260))}${s.longestMsg.text.length > 260 ? "…" : ""}»`
+          : `${s.longestMsg.length} ${t.charsWord}: "${escapeHtml(s.longestMsg.text.slice(0, 260))}${s.longestMsg.text.length > 260 ? "…" : ""}"`)
+        : t.noData;
+
+      const punctText = currentLang === "ru"
+        ? `Сообщений с «?»: ${s.questionMsgs.toLocaleString("ru-RU")} · Сообщений с «!»: ${s.exclamationMsgs.toLocaleString("ru-RU")}`
+        : `Messages with "?": ${s.questionMsgs.toLocaleString("ru-RU")} · Messages with "!": ${s.exclamationMsgs.toLocaleString("ru-RU")}`;
+
+      const mentionsText = currentLang === "ru"
+        ? `Тегали тебя: ${s.mentionedYouCount.toLocaleString("ru-RU")} · Тегал ты: ${s.youMentionedCount.toLocaleString("ru-RU")}`
+        : `Mentioned you: ${s.mentionedYouCount.toLocaleString("ru-RU")} · You mentioned: ${s.youMentionedCount.toLocaleString("ru-RU")}`;
+
+      const rareText = s.rareWords.length
+        ? s.rareWords.map((w) => escapeHtml(w)).join(", ")
+        : t.noData;
+
+      const rhythmText = currentLang === "ru"
+        ? `Ночь (00–05): ${s.nightMsgs} · Утро (06–11): ${s.morningMsgs} · День (12–17): ${s.dayMsgs} · Вечер (18–23): ${s.eveningMsgs}`
+        : `Night (00–05): ${s.nightMsgs} · Morning (06–11): ${s.morningMsgs} · Day (12–17): ${s.dayMsgs} · Evening (18–23): ${s.eveningMsgs}`;
+
+      const peakWdName = t.weekdays[s.peakWeekdayIdx];
+      const peakWdCount = s.weekdays[s.peakWeekdayIdx] || 0;
+      const weekdayBreakdown = t.weekdays
+        .map((wd, idx) => `${wd.slice(0, 2)}: ${s.weekdays[idx]}`)
+        .join(" · ");
+
+      const sections = [
+        {
+          title: t.secStreak,
+          body: streakText
+        },
+        {
+          title: t.secQuietPeriod,
+          body: currentLang === "ru"
+            ? `Месяц: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · День: ${quietDayStr}`
+            : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`
+        },
+        {
+          title: t.secAverages,
+          body: currentLang === "ru"
+            ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
+            : `Per active chat: ${avgPerChat} · Per active day: ${avgPerDay}`
+        },
+        {
+          title: t.secLongestMsg,
+          body: longestText
+        },
+        {
+          title: t.secPunctuation,
+          body: punctText
+        },
+        {
+          title: t.secMentions,
+          body: mentionsText
+        },
+        {
+          title: t.secUniqueWords,
+          body: rareText
+        },
+        {
+          title: t.secTimeOfDay,
+          body: rhythmText
+        },
+        {
+          title: t.secWeekdayPeak,
+          body: `${peakWdName} — ${peakWdCount} ${t.msgsWord}`,
+          sub: weekdayBreakdown
+        }
+      ];
+
+      extraInfoBody.innerHTML = sections.map((sec) => `
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(sec.title)}</div>
+          <div class="extra-sec-body">${sec.body}</div>
+          ${sec.sub ? `<div class="extra-sec-sub">${escapeHtml(sec.sub)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
     function renderEmptyPreview() {
       currentStats = null;
       const t = i18n[currentLang];
       document.getElementById("valTotalMsgs").textContent = "—";
       document.getElementById("subTotalMsgs").textContent = "—";
-      document.getElementById("valActiveChats").textContent = "—";
-      document.getElementById("subActiveChats").textContent = "—";
-      document.getElementById("valPeakHour").textContent = "—";
-      document.getElementById("subPeakHour").textContent = "—";
       document.getElementById("valMedia").textContent = "—";
       document.getElementById("subMedia").textContent = "—";
+      document.getElementById("valPeakHour").textContent = "—";
+      document.getElementById("subPeakHour").textContent = "—";
       document.getElementById("valBestDay").textContent = "—";
 
       document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
         <li class="chat-item">
-          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">—</span><span class="chat-tag">—</span></div>
+          <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">${formatDisplayName("—", i)}</span><span class="chat-tag">—</span></div>
           <span class="chat-num">—</span>
         </li>
       `).join("");
@@ -2498,13 +2956,12 @@
         </div>
       `).join("");
 
-      const mNames = currentLang === "ru"
-        ? ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"]
-        : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const mNames = t.monthsShort;
       document.getElementById("monthsGrid").innerHTML = mNames.map((n) => `
         <div class="m-box"><div class="m-name">${n}</div><div class="m-num">—</div></div>
       `).join("");
       statusLine.textContent = t.previewBtn;
+      renderExtraInfoModal();
     }
 
     function exportPng(s) {
@@ -2556,9 +3013,9 @@
       const totalMedia = s.voiceCount + s.stickerCount + s.photoCount + s.videoMsgCount + s.videoFileCount;
       const blocks = [
         [t.lblTotalMsgs, `${s.totalMsgs.toLocaleString("ru-RU")}`],
-        [t.lblActiveChats, String(s.activeChats)],
+        [t.lblMedia, String(totalMedia)],
         [t.lblPeakHour, `${String(s.peakHour).padStart(2, "0")}:00`],
-        [t.lblMedia, String(totalMedia)]
+        [t.lblExtraInfoCard, t.openExtraInfoBtn]
       ];
 
       blocks.forEach(([label, val], i) => {
@@ -2574,12 +3031,13 @@
         ctx.font = "18px monospace";
         ctx.fillText(label, x + 22, y + 24);
         ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
-        ctx.font = "bold 40px monospace";
-        ctx.fillText(val, x + 22, y + 66);
+        ctx.font = "bold 36px monospace";
+        ctx.fillText(val, x + 22, y + 68);
       });
 
       s.topChats.slice(0, 5).forEach(([name, info], idx) => {
         const y = 556 + idx * 66;
+        const displayN = formatDisplayName(name, idx);
         ctx.fillStyle = isRust ? "rgba(17, 13, 9, 0.88)" : "rgba(14, 16, 19, 0.88)";
         ctx.fillRect(76, y, 928, 54);
         ctx.strokeStyle = isRust ? "rgba(182, 140, 82, 0.25)" : "rgba(138, 145, 158, 0.22)";
@@ -2588,7 +3046,7 @@
 
         ctx.fillStyle = isRust ? "#d4be95" : "#c9cfd9";
         ctx.font = "bold 22px monospace";
-        const shortN = name.length > 30 ? name.slice(0, 30) + "..." : name;
+        const shortN = displayN.length > 30 ? displayN.slice(0, 30) + "..." : displayN;
         ctx.fillText(`#${idx + 1} ${shortN} [${info.type}]`, 96, y + 16);
 
         ctx.fillStyle = isRust ? "#a8916b" : "#969da8";
@@ -2654,6 +3112,7 @@
         .replaceAll('"', "&quot;");
     }
 
+    updatePixelEyeSvg();
     applyTranslations();
   </script>
 </body>
