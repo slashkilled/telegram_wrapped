@@ -1505,15 +1505,14 @@
         monthsShort: ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"],
         weekdaysShort: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
         secStreak: "Самая длинная серия дней",
-        secQuietPeriod: "Самый «тихий» месяц и день",
         secRecordDay: "Рекордный день",
-        secAverages: "Среднее число сообщений на один активный чат и средний день",
+        secQuietPeriod: "Самый «тихий» месяц и день",
         secLongestMsg: "Самое длинное сообщение",
-        secMentions: "Ссылки и упоминания",
         secPunctuation: "Вопросы и восклицания",
+        secAverages: "Среднее число сообщений на один активный чат и средний день",
+        secCallsTop: "Звонки · Топ-3 по часам",
         secTimeOfDay: "Время суток и ритм жизни",
         secWeekdayPeak: "Пик активности по дням недели",
-        secCallsTop: "Звонки · Топ-3 по часам",
         secMonthlyStats: "Стата по месяцам"
       },
       en: {
@@ -1562,15 +1561,14 @@
         monthsShort: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
         weekdaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         secStreak: "Longest streak of active days",
-        secQuietPeriod: "Quiet month and quietest day",
         secRecordDay: "Record day",
-        secAverages: "Average messages per active chat and per day",
+        secQuietPeriod: "Quiet month and quietest day",
         secLongestMsg: "Longest message",
-        secMentions: "Mentions",
         secPunctuation: "Questions and exclamations",
+        secAverages: "Average messages per active chat and per day",
+        secCallsTop: "Calls · Top-3 by hours",
         secTimeOfDay: "Time of day and daily rhythm",
         secWeekdayPeak: "Peak activity by day of week",
-        secCallsTop: "Calls · Top-3 by hours",
         secMonthlyStats: "Monthly stats"
       }
     };
@@ -2826,8 +2824,6 @@
       let longestMsg = null;
       let questionMsgs = 0;
       let exclamationMsgs = 0;
-      let mentionedYouCount = 0;
-      let youMentionedCount = 0;
 
       const emojiRe = /\p{Extended_Pictographic}/gu;
 
@@ -2901,15 +2897,6 @@
 
             if (txt.includes("?")) questionMsgs++;
             if (txt.includes("!")) exclamationMsgs++;
-
-            const mentionMatches = txt.match(/@[A-Za-z0-9_]{2,}/g) || [];
-            if (mentionMatches.length) {
-              if (fromMe) {
-                youMentionedCount += mentionMatches.length;
-              } else {
-                mentionedYouCount += mentionMatches.length;
-              }
-            }
 
             const ems = txt.match(emojiRe);
             if (ems) {
@@ -3037,8 +3024,6 @@
         longestMsg,
         questionMsgs,
         exclamationMsgs,
-        mentionedYouCount,
-        youMentionedCount,
         topChats,
         topWords,
         topEmojis,
@@ -3146,21 +3131,21 @@
 
     function renderExtraInfoModal() {
       const t = i18n[currentLang];
+      const orderedTitles = [
+        t.secStreak,
+        t.secRecordDay,
+        t.secQuietPeriod,
+        t.secLongestMsg,
+        t.secPunctuation,
+        t.secAverages,
+        t.secCallsTop,
+        t.secTimeOfDay,
+        t.secWeekdayPeak,
+        t.secMonthlyStats
+      ];
+
       if (!currentStats) {
-        const emptySections = [
-          t.secStreak,
-          t.secQuietPeriod,
-          t.secRecordDay,
-          t.secAverages,
-          t.secLongestMsg,
-          t.secMentions,
-          t.secPunctuation,
-          t.secTimeOfDay,
-          t.secWeekdayPeak,
-          t.secCallsTop,
-          t.secMonthlyStats
-        ];
-        extraInfoBody.innerHTML = emptySections.map((title) => `
+        extraInfoBody.innerHTML = orderedTitles.map((title) => `
           <div class="extra-section">
             <div class="extra-sec-title">${escapeHtml(title)}</div>
             <div class="extra-sec-body">—</div>
@@ -3194,10 +3179,6 @@
           ? `${s.longestMsg.length} ${t.charsWord}: «${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}»`
           : `${s.longestMsg.length} ${t.charsWord}: "${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}"`)
         : t.noData;
-
-      const mentionsText = currentLang === "ru"
-        ? `Тегали тебя: ${s.mentionedYouCount.toLocaleString("ru-RU")} · Тегал ты: ${s.youMentionedCount.toLocaleString("ru-RU")}`
-        : `Mentioned you: ${s.mentionedYouCount.toLocaleString("ru-RU")} · You mentioned: ${s.youMentionedCount.toLocaleString("ru-RU")}`;
 
       const punctText = currentLang === "ru"
         ? `Сообщений с «?»: ${s.questionMsgs.toLocaleString("ru-RU")} · Сообщений с «!»: ${s.exclamationMsgs.toLocaleString("ru-RU")}`
@@ -3250,14 +3231,22 @@
           <div class="extra-sec-body">${escapeHtml(streakText)}</div>
         </div>
         <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
+          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
+        </div>
+        <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secQuietPeriod)}</div>
           <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
             ? `Месяц: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · День: ${quietDayStr}`
             : `Month: ${quietMonthName} (${quietMonthCount} ${t.msgsWord}) · Day: ${quietDayStr}`)}</div>
         </div>
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secRecordDay)}</div>
-          <div class="extra-sec-body">${escapeHtml(bestDayText)}</div>
+          <div class="extra-sec-title">${escapeHtml(t.secLongestMsg)}</div>
+          <div class="extra-sec-body">${longestText}</div>
+        </div>
+        <div class="extra-section">
+          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
+          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
         </div>
         <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secAverages)}</div>
@@ -3266,16 +3255,8 @@
             : `Per active chat: ${avgPerChat} · Per active day: ${avgPerDay}`)}</div>
         </div>
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secLongestMsg)}</div>
-          <div class="extra-sec-body">${longestText}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secMentions)}</div>
-          <div class="extra-sec-body">${escapeHtml(mentionsText)}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
-          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
+          <div class="extra-sec-title">${escapeHtml(t.secCallsTop)}</div>
+          ${callsTopHtml}
         </div>
         <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secTimeOfDay)}</div>
@@ -3285,10 +3266,6 @@
           <div class="extra-sec-title">${escapeHtml(t.secWeekdayPeak)}</div>
           <div class="extra-sec-body">${escapeHtml(`${peakWdShort} — ${peakWdCount} ${t.msgsWord}`)}</div>
           <div class="weekday-row">${weekdayCellsHtml}</div>
-        </div>
-        <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secCallsTop)}</div>
-          ${callsTopHtml}
         </div>
         <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secMonthlyStats)}</div>
