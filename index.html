@@ -1508,7 +1508,6 @@
         secRecordDay: "Рекордный день",
         secQuietPeriod: "Самый «тихий» месяц и день",
         secLongestMsg: "Самое длинное сообщение",
-        secPunctuation: "Вопросы и восклицания",
         secAverages: "Среднее число сообщений на один активный чат и средний день",
         secCallsTop: "Звонки · Топ-3 по часам",
         secTimeOfDay: "Время суток и ритм жизни",
@@ -1564,7 +1563,6 @@
         secRecordDay: "Record day",
         secQuietPeriod: "Quiet month and quietest day",
         secLongestMsg: "Longest message",
-        secPunctuation: "Questions and exclamations",
         secAverages: "Average messages per active chat and per day",
         secCallsTop: "Calls · Top-3 by hours",
         secTimeOfDay: "Time of day and daily rhythm",
@@ -2822,8 +2820,6 @@
       let earliestDate = null;
 
       let longestMsg = null;
-      let questionMsgs = 0;
-      let exclamationMsgs = 0;
 
       const emojiRe = /\p{Extended_Pictographic}/gu;
 
@@ -2894,9 +2890,6 @@
                 dayKey
               };
             }
-
-            if (txt.includes("?")) questionMsgs++;
-            if (txt.includes("!")) exclamationMsgs++;
 
             const ems = txt.match(emojiRe);
             if (ems) {
@@ -3022,8 +3015,6 @@
         eveningMsgs,
         streak,
         longestMsg,
-        questionMsgs,
-        exclamationMsgs,
         topChats,
         topWords,
         topEmojis,
@@ -3136,7 +3127,6 @@
         t.secRecordDay,
         t.secQuietPeriod,
         t.secLongestMsg,
-        t.secPunctuation,
         t.secAverages,
         t.secCallsTop,
         t.secTimeOfDay,
@@ -3179,10 +3169,6 @@
           ? `${s.longestMsg.length} ${t.charsWord}: «${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}»`
           : `${s.longestMsg.length} ${t.charsWord}: "${escapeHtml(s.longestMsg.text.slice(0, 240))}${s.longestMsg.text.length > 240 ? "…" : ""}"`)
         : t.noData;
-
-      const punctText = currentLang === "ru"
-        ? `Сообщений с «?»: ${s.questionMsgs.toLocaleString("ru-RU")} · Сообщений с «!»: ${s.exclamationMsgs.toLocaleString("ru-RU")}`
-        : `Messages with "?": ${s.questionMsgs.toLocaleString("ru-RU")} · Messages with "!": ${s.exclamationMsgs.toLocaleString("ru-RU")}`;
 
       const rhythmText = currentLang === "ru"
         ? `Ночь (00–05): ${s.nightMsgs} · Утро (06–11): ${s.morningMsgs} · День (12–17): ${s.dayMsgs} · Вечер (18–23): ${s.eveningMsgs}`
@@ -3245,10 +3231,6 @@
           <div class="extra-sec-body">${longestText}</div>
         </div>
         <div class="extra-section">
-          <div class="extra-sec-title">${escapeHtml(t.secPunctuation)}</div>
-          <div class="extra-sec-body">${escapeHtml(punctText)}</div>
-        </div>
-        <div class="extra-section">
           <div class="extra-sec-title">${escapeHtml(t.secAverages)}</div>
           <div class="extra-sec-body">${escapeHtml(currentLang === "ru"
             ? `На активный чат: ${avgPerChat} · В активный день: ${avgPerDay}`
@@ -3286,7 +3268,7 @@
       document.getElementById("valPeakHour").textContent = "—";
       document.getElementById("subPeakHour").textContent = "—";
 
-      document.getElementById("topChatsList").innerHTML = Array.from({ length: 5 }, (_, i) => `
+      document.getElementById("topChatsList").innerHTML = Array.from({ length: 8 }, (_, i) => `
         <li class="chat-item">
           <div class="chat-left"><span>#${i + 1}</span><span class="chat-name">${formatDisplayName("—", i)}</span><span class="chat-tag">—</span></div>
           <span class="chat-num">—</span>
